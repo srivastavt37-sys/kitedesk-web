@@ -4382,18 +4382,28 @@ function exportStockPulseCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function copyStockPulsePoBrief(btn) {
-  const m = computeStockPulseMetrics();
-  const brief = [
+function buildStockPulsePoBriefText(m) {
+  return [
     'Purchase Order Brief — ' + m.skuName + ' (StockPulse by KiteDesk)',
     'Current Stock on Hand: ' + m.currentStock.toLocaleString('en-IN') + ' units (' + (m.dailySales > 0 ? m.daysLeft.toFixed(1) + ' days cover' : '0 daily sales') + ')',
     'Reorder Point (ROP): ' + m.reorderPoint.toLocaleString('en-IN') + ' units (' + m.leadDays + 'd lead + ' + m.safetyDays + 'd safety)',
+    'Next PO Order-By Date: ' + m.orderByDateLabel,
     'Status: ' + m.stockStatus,
     'Requested 30-Day Order Quantity: ' + m.reorderQty.toLocaleString('en-IN') + ' units',
     'Estimated PO Value @ ' + spFmtInr(m.unitCost) + '/unit: ' + spFmtInr(m.poCash),
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
-  copyWithFallback(brief, btn);
+}
+
+function copyStockPulsePoBrief(btn) {
+  const m = computeStockPulseMetrics();
+  copyWithFallback(buildStockPulsePoBriefText(m), btn);
+}
+
+function openStockPulseWhatsAppPo() {
+  const m = computeStockPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildStockPulsePoBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 /* === AdPulse — Meta & Google Ad Spend, MER & Payback Planner === */
