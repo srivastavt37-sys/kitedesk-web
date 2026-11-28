@@ -160,7 +160,10 @@
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyAdPulseBrief(this)">Copy Media Buyer Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportAdPulseCsv()">Export Ad Plan (.csv)</button>
+            <button type="button" class="btn btn-outline" id="apScale25Btn" onclick="scaleAdPulseBudget(25)">+25% Budget Scale Sim</button>
+            <button type="button" class="btn btn-secondary" id="apResetScaleBtn" onclick="resetAdPulseScale()" style="display:none;">Reset Budget</button>
           </div>
+          <p class="muted" id="apScaleDelta" style="margin:6px 0 0;font-family:'JetBrains Mono',monospace;font-size:0.82rem;display:none;"></p>
           <p class="muted" id="apActionNote" style="margin:4px 0 0;"></p>
         </div>
       </div>
@@ -253,6 +256,7 @@
     function applyAdPulsePreset(key, btnEl) {
       const p = ADPULSE_PRESETS[key];
       if (!p) return;
+      if (typeof clearAdPulseScaleState === 'function') clearAdPulseScaleState();
       document.getElementById('apCampaignName').value = p.campaignName;
       document.getElementById('apAdSpend').value = p.adSpend;
       document.getElementById('apCpc').value = p.cpc;

@@ -4584,6 +4584,7 @@ function loadAdPulseCampaign(idx) {
   const list = getSavedAdPulseCampaigns();
   const item = list[idx];
   if (!item) return;
+  clearAdPulseScaleState();
   const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
   setVal('apCampaignName', item.campaignName);
   setVal('apAdSpend', item.adSpend);
@@ -4691,3 +4692,57 @@ function copyAdPulseBrief(btn) {
   copyWithFallback(brief, btn);
 }
 
+let apScaleBaseline = null;
+
+function clearAdPulseScaleState() {
+  apScaleBaseline = null;
+  const resetBtn = document.getElementById('apResetScaleBtn');
+  const deltaEl = document.getElementById('apScaleDelta');
+  if (resetBtn) resetBtn.style.display = 'none';
+  if (deltaEl) {
+    deltaEl.style.display = 'none';
+    deltaEl.textContent = '';
+  }
+}
+
+function scaleAdPulseBudget(pct) {
+  const spendEl = document.getElementById('apAdSpend');
+  if (!spendEl) return;
+  const stepPct = Number.isFinite(pct) ? pct : 25;
+  if (!apScaleBaseline) {
+    const base = computeAdPulseMetrics();
+    apScaleBaseline = {
+      adSpend: base.adSpend,
+      estOrders: base.estOrders,
+      firstOrderNetProfit: base.firstOrderNetProfit,
+      ltvNetProfit: base.ltvNetProfit
+    };
+  }
+  const baseSpend = apScaleBaseline.adSpend;
+  const scaledSpend = baseSpend > 0 ? Math.round((baseSpend * (1 + stepPct / 100)) / 100) * 100 : 0;
+  spendEl.value = scaledSpend;
+  calcAdPulse();
+  const after = computeAdPulseMetrics();
+  const profitDiff = after.firstOrderNetProfit - apScaleBaseline.firstOrderNetProfit;
+  const diffPrefix = profitDiff >= 0 ? '+' : '';
+  const resetBtn = document.getElementById('apResetScaleBtn');
+  const deltaEl = document.getElementById('apScaleDelta');
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+  if (deltaEl) {
+    deltaEl.style.display = 'block';
+    deltaEl.textContent =
+      'Scale Sim (+' + stepPct + '%): Budget ' + apFmtInr(apScaleBaseline.adSpend) + ' -> ' + apFmtInr(after.adSpend) +
+      ' | Orders ' + apScaleBaseline.estOrders.toLocaleString('en-IN') + ' -> ' + after.estOrders.toLocaleString('en-IN') +
+      ' | Day-1 Net Profit ' + apFmtInr(apScaleBaseline.firstOrderNetProfit) + ' -> ' + apFmtInr(after.firstOrderNetProfit) +
+      ' (' + diffPrefix + apFmtInr(profitDiff) + ')';
+  }
+}
+
+function resetAdPulseScale() {
+  const spendEl = document.getElementById('apAdSpend');
+  if (spendEl && apScaleBaseline) {
+    spendEl.value = apScaleBaseline.adSpend;
+  }
+  clearAdPulseScaleState();
+  calcAdPulse();
+}
