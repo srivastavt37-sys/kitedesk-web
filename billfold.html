@@ -124,6 +124,15 @@
               </div>
             </label>
             <label>Invoice Date <input type="date" class="mono-input" id="invDate" oninput="renderInvoice()" onchange="renderInvoice()" /></label>
+            <label>Payment Terms
+              <select id="invPaymentTerms" onchange="renderInvoice()">
+                <option value="0">Due on Receipt</option>
+                <option value="7">Net 7 Days</option>
+                <option value="15" selected>Net 15 Days</option>
+                <option value="30">Net 30 Days</option>
+                <option value="45">MSME 45d (Sec 43B(h))</option>
+              </select>
+            </label>
             <label>Currency
               <select id="invCurrency" onchange="renderInvoice()">
                 <option value="&#8377;">&#8377; INR</option>
