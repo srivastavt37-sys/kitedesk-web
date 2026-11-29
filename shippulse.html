@@ -173,7 +173,10 @@
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyShipPulseBrief(this)">Copy Packaging SOP Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportShipPulseCsv()">Export Shipping Audit (.csv)</button>
+            <button type="button" id="shpSimBtn" class="btn btn-outline" onclick="simulateShipPulseOptimization()">Simulate -1 cm + 20% UPI</button>
+            <button type="button" id="shpSimResetBtn" class="btn btn-secondary" onclick="resetShipPulseSim()" style="display:none;">Reset Baseline</button>
           </div>
+          <div id="shpSimBanner" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.86rem;line-height:1.45;"></div>
           <p class="muted" id="shpActionNote" style="margin:6px 0 0;"></p>
         </div>
       </div>

@@ -4922,6 +4922,9 @@ function loadShipPulseBox(idx) {
   setVal('shpCodFee', item.codFee);
   setVal('shpRtoRate', item.rtoRate);
   setVal('shpOrders', item.orders);
+  shpSimBaseline = null;
+  const simB = document.getElementById('shpSimBanner'); if (simB) { simB.style.display = 'none'; simB.textContent = ''; }
+  const simR = document.getElementById('shpSimResetBtn'); if (simR) simR.style.display = 'none';
   document.querySelectorAll('.shp-preset-btn').forEach(b => b.classList.remove('active'));
   calcShipPulse();
 }
@@ -5011,4 +5014,61 @@ function copyShipPulseBrief(btn) {
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings)
   ].join('\n');
   copyWithFallback(brief, btn);
+}
+
+let shpSimBaseline = null;
+
+function simulateShipPulseOptimization() {
+  const hEl = document.getElementById('shpHeight');
+  const csEl = document.getElementById('shpCodShare');
+  const rrEl = document.getElementById('shpRtoRate');
+  if (!hEl || !csEl || !rrEl) return;
+
+  if (!shpSimBaseline) {
+    const baseM = computeShipPulseMetrics();
+    shpSimBaseline = {
+      height: baseM.height,
+      codShare: baseM.codShare,
+      rtoRate: baseM.rtoRate,
+      monthlySpend: baseM.monthlySpend,
+      blendedLogistics: baseM.blendedLogistics
+    };
+  }
+
+  hEl.value = shpSimBaseline.height > 1 ? +(shpSimBaseline.height - 1).toFixed(1) : shpSimBaseline.height;
+  csEl.value = Math.max(0, Math.round(shpSimBaseline.codShare - 20));
+  rrEl.value = shpSimBaseline.codShare > 0 ? Math.max(0, Math.round(shpSimBaseline.rtoRate - 5)) : shpSimBaseline.rtoRate;
+
+  calcShipPulse();
+  const simM = computeShipPulseMetrics();
+  const monthlySavings = Math.max(0, shpSimBaseline.monthlySpend - simM.monthlySpend);
+  const annualSavings = monthlySavings * 12;
+
+  const banner = document.getElementById('shpSimBanner');
+  const resetBtn = document.getElementById('shpSimResetBtn');
+  if (banner) {
+    banner.style.display = 'block';
+    banner.textContent = 'Simulation Active (-1 cm Height + 20% UPI Shift): Monthly courier spend drops from ' + shpFmtInr(shpSimBaseline.monthlySpend) + ' to ' + shpFmtInr(simM.monthlySpend) + ' — saving ' + shpFmtInr(monthlySavings) + '/month (' + shpFmtInr(annualSavings) + '/year).';
+  }
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+}
+
+function resetShipPulseSim() {
+  if (!shpSimBaseline) return;
+  const hEl = document.getElementById('shpHeight');
+  const csEl = document.getElementById('shpCodShare');
+  const rrEl = document.getElementById('shpRtoRate');
+  if (hEl) hEl.value = shpSimBaseline.height;
+  if (csEl) csEl.value = shpSimBaseline.codShare;
+  if (rrEl) rrEl.value = shpSimBaseline.rtoRate;
+  shpSimBaseline = null;
+
+  const banner = document.getElementById('shpSimBanner');
+  const resetBtn = document.getElementById('shpSimResetBtn');
+  if (banner) {
+    banner.style.display = 'none';
+    banner.textContent = '';
+  }
+  if (resetBtn) resetBtn.style.display = 'none';
+  calcShipPulse();
 }
