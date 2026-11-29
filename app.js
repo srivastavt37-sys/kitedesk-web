@@ -2844,8 +2844,10 @@ function updateFormatter() {
 
   const ogStatusEl = document.getElementById('serpOgStatus');
   if (ogStatusEl) {
-    const ogTitleLen = serpTitle.trim().length;
-    const ogDescLen = cleanDesc.length;
+    const ogTitleRaw = (document.getElementById('ogTitleInput')?.value || '').trim();
+    const ogDescRaw = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim();
+    const ogTitleLen = (ogTitleRaw || serpTitle).trim().length;
+    const ogDescLen = (ogDescRaw || cleanDesc).length;
     if (ogDescLen === 0) {
       ogStatusEl.textContent = 'Add description for WhatsApp og:description';
       ogStatusEl.style.color = 'var(--muted)';
@@ -3148,6 +3150,10 @@ function saveCopyCraftDraft() {
     label: rawLabel.slice(0, 28),
     serpTitle: serpTitle,
     serpUrl: (document.getElementById('serpUrlInput')?.value || '').trim(),
+    ogTitle: (document.getElementById('ogTitleInput')?.value || '').trim(),
+    ogDesc: (document.getElementById('ogDescInput')?.value || '').trim(),
+    serpKeyword: (document.getElementById('serpKeyword')?.value || '').trim(),
+    schemaType: (document.getElementById('schemaTypeSelect')?.value || 'WebPage').trim(),
     fmtInput: fmtEl ? fmtEl.value : '',
     gbpCity: gbpCity,
     gbpService: (document.getElementById('gbpServiceInput')?.value || '').trim(),
@@ -3169,6 +3175,10 @@ function loadSavedCopyCraftDraft(idx) {
   if (!d) return;
   if (document.getElementById('serpTitleInput')) document.getElementById('serpTitleInput').value = d.serpTitle || '';
   if (document.getElementById('serpUrlInput')) document.getElementById('serpUrlInput').value = d.serpUrl || '';
+  if (document.getElementById('ogTitleInput')) document.getElementById('ogTitleInput').value = d.ogTitle || '';
+  if (document.getElementById('ogDescInput')) document.getElementById('ogDescInput').value = d.ogDesc || '';
+  if (document.getElementById('serpKeyword')) document.getElementById('serpKeyword').value = d.serpKeyword || '';
+  if (document.getElementById('schemaTypeSelect') && d.schemaType) document.getElementById('schemaTypeSelect').value = d.schemaType;
   if (document.getElementById('fmtInput')) document.getElementById('fmtInput').value = d.fmtInput || '';
   if (document.getElementById('gbpCityInput')) document.getElementById('gbpCityInput').value = d.gbpCity || '';
   if (document.getElementById('gbpServiceInput')) document.getElementById('gbpServiceInput').value = d.gbpService || '';
@@ -3660,7 +3670,9 @@ function copySerpMetaTags(btn) {
   const titleText = (document.getElementById('serpTitleInput')?.value || '').trim() || 'Your Brand — Official Store & Custom Orders';
   const descRaw = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim();
   const descText = descRaw || 'Shop quality products with fast pan-India dispatch and UPI support.';
-  const metaHtml = `<title>${escapeHtml(titleText)}</title>\n<meta name="description" content="${escapeHtml(descText)}" />\n<meta property="og:title" content="${escapeHtml(titleText)}" />\n<meta property="og:description" content="${escapeHtml(descText)}" />`;
+  const ogTitleText = (document.getElementById('ogTitleInput')?.value || '').trim() || titleText;
+  const ogDescText = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim() || descText;
+  const metaHtml = `<title>${escapeHtml(titleText)}</title>\n<meta name="description" content="${escapeHtml(descText)}" />\n<meta property="og:title" content="${escapeHtml(ogTitleText)}" />\n<meta property="og:description" content="${escapeHtml(ogDescText)}" />`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(metaHtml);
   } else {
@@ -3765,13 +3777,15 @@ function copyFullSeoHeadPack(btn) {
     schemaObj.publisher = { '@type': 'Organization', name: brandName };
   }
 
+  const ogTitleText = (document.getElementById('ogTitleInput')?.value || '').trim() || titleText;
+  const ogDescText = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim() || descText;
   const safeJson = JSON.stringify(schemaObj, null, 2).replace(/</g, '\\u003c');
   const headPack = [
     `<title>${escapeHtml(titleText)}</title>`,
     `<meta name="description" content="${escapeHtml(descText)}" />`,
     `<link rel="canonical" href="${escapeHtml(urlText)}" />`,
-    `<meta property="og:title" content="${escapeHtml(titleText)}" />`,
-    `<meta property="og:description" content="${escapeHtml(descText)}" />`,
+    `<meta property="og:title" content="${escapeHtml(ogTitleText)}" />`,
+    `<meta property="og:description" content="${escapeHtml(ogDescText)}" />`,
     `<meta property="og:url" content="${escapeHtml(urlText)}" />`,
     `<script type="application/ld+json">\n${safeJson}\n<\/script>`
   ].join('\n');
