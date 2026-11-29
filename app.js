@@ -4888,11 +4888,10 @@ function exportAdPulseCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function copyAdPulseBrief(btn) {
-  const m = computeAdPulseMetrics();
-  const brief = [
+function buildAdPulseBriefText(m) {
+  return [
     'Media Buyer Brief — ' + m.campaignName + ' (AdPulse by KiteDesk)',
-    'Monthly Ad Budget: ' + apFmtInr(m.adSpend) + ' | Target CPC: ' + apFmtInr(m.cpc) + ' | CVR: ' + m.cvr.toFixed(1) + '%',
+    'Monthly Ad Budget: ' + apFmtInr(m.adSpend) + ' | Target CPC: ₹' + m.cpc.toFixed(2) + ' | CVR: ' + m.cvr.toFixed(1) + '%',
     'Estimated Monthly Orders: ' + m.estOrders.toLocaleString('en-IN') + ' | Max Target CPA: ' + apFmtInr(m.blendedCpa),
     'Delivered MER (Net of ' + m.rtoRatePct.toFixed(0) + '% RTO): ' + m.blendedMer.toFixed(2) + 'x (Break-Even MER: ' + m.breakEvenMer.toFixed(2) + 'x | Platform ROAS Guardrail: ' + m.breakEvenRoas.toFixed(2) + 'x)',
     'Max Safe CPC (Day-1 Break-Even): ₹' + m.maxSafeCpc.toFixed(2),
@@ -4900,7 +4899,17 @@ function copyAdPulseBrief(btn) {
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
     'Payback Status: ' + m.paybackStatus
   ].join('\n');
-  copyWithFallback(brief, btn);
+}
+
+function copyAdPulseBrief(btn) {
+  const m = computeAdPulseMetrics();
+  copyWithFallback(buildAdPulseBriefText(m), btn);
+}
+
+function openAdPulseWhatsAppBrief() {
+  const m = computeAdPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildAdPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 let apScaleBaseline = null;
@@ -4916,19 +4925,24 @@ function clearAdPulseScaleState() {
   }
 }
 
-function scaleAdPulseBudget(pct) {
-  const spendEl = document.getElementById('apAdSpend');
-  if (!spendEl) return;
-  const stepPct = Number.isFinite(pct) ? pct : 25;
+function ensureAdPulseBaseline() {
   if (!apScaleBaseline) {
     const base = computeAdPulseMetrics();
     apScaleBaseline = {
       adSpend: base.adSpend,
+      cpc: base.cpc,
       estOrders: base.estOrders,
       firstOrderNetProfit: base.firstOrderNetProfit,
       ltvNetProfit: base.ltvNetProfit
     };
   }
+}
+
+function scaleAdPulseBudget(pct) {
+  const spendEl = document.getElementById('apAdSpend');
+  if (!spendEl) return;
+  const stepPct = Number.isFinite(pct) ? pct : 25;
+  ensureAdPulseBaseline();
   const baseSpend = apScaleBaseline.adSpend;
   const scaledSpend = baseSpend > 0 ? Math.round((baseSpend * (1 + stepPct / 100)) / 100) * 100 : 0;
   spendEl.value = scaledSpend;
@@ -4949,10 +4963,37 @@ function scaleAdPulseBudget(pct) {
   }
 }
 
+function stressTestAdPulseCpc(pct) {
+  const cpcEl = document.getElementById('apCpc');
+  if (!cpcEl) return;
+  const stepPct = Number.isFinite(pct) ? pct : 20;
+  ensureAdPulseBaseline();
+  const baseCpc = apScaleBaseline.cpc;
+  const stressedCpc = baseCpc > 0 ? Number((baseCpc * (1 + stepPct / 100)).toFixed(2)) : 0;
+  cpcEl.value = stressedCpc;
+  calcAdPulse();
+  const after = computeAdPulseMetrics();
+  const profitDiff = after.firstOrderNetProfit - apScaleBaseline.firstOrderNetProfit;
+  const diffPrefix = profitDiff >= 0 ? '+' : '';
+  const resetBtn = document.getElementById('apResetScaleBtn');
+  const deltaEl = document.getElementById('apScaleDelta');
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+  if (deltaEl) {
+    deltaEl.style.display = 'block';
+    deltaEl.textContent =
+      'CPC Fatigue (+' + stepPct + '%): CPC ₹' + apScaleBaseline.cpc.toFixed(2) + ' -> ₹' + after.cpc.toFixed(2) +
+      ' | Orders ' + apScaleBaseline.estOrders.toLocaleString('en-IN') + ' -> ' + after.estOrders.toLocaleString('en-IN') +
+      ' | Day-1 Net Profit ' + apFmtInr(apScaleBaseline.firstOrderNetProfit) + ' -> ' + apFmtInr(after.firstOrderNetProfit) +
+      ' (' + diffPrefix + apFmtInr(profitDiff) + ')';
+  }
+}
+
 function resetAdPulseScale() {
   const spendEl = document.getElementById('apAdSpend');
-  if (spendEl && apScaleBaseline) {
-    spendEl.value = apScaleBaseline.adSpend;
+  const cpcEl = document.getElementById('apCpc');
+  if (apScaleBaseline) {
+    if (spendEl) spendEl.value = apScaleBaseline.adSpend;
+    if (cpcEl) cpcEl.value = apScaleBaseline.cpc;
   }
   clearAdPulseScaleState();
   calcAdPulse();
