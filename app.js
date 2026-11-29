@@ -3956,6 +3956,57 @@ function shiftCashPulseUpi(deltaPct) {
   return { before, after, actualShift, floatUnlocked };
 }
 
+function shiftCashPulseCodLag(deltaDays) {
+  const lagEl = document.getElementById('cpCodLag');
+  if (!lagEl) return null;
+  const before = computeCashPulseMetrics();
+  const shift = Number.isFinite(Number(deltaDays)) ? Number(deltaDays) : -3;
+  const nextLag = Math.max(0, Math.min(45, Math.round((before.codLag + shift) * 10) / 10));
+  lagEl.value = String(nextLag);
+  calcCashPulse();
+  const after = computeCashPulseMetrics();
+  const daysSaved = Math.max(0, Math.round((before.codLag - after.codLag) * 10) / 10);
+  const floatFreed = Math.max(0, before.codTrapped - after.codTrapped);
+  const day90Gain = after.balance90 - before.balance90;
+  const noteEl = document.getElementById('cpActionNote');
+  if (noteEl) {
+    noteEl.textContent = 'Simulated -' + daysSaved + 'd COD remittance lag (' + before.codLag + 'd -> ' + after.codLag + 'd): freed '
+      + cpFmtInr(floatFreed) + ' in COD float; Day-90 cash ' + (day90Gain >= 0 ? '+' : '') + cpFmtInr(day90Gain)
+      + ' to ' + cpFmtInr(after.balance90) + ' (' + after.runwayStatus + ').';
+  }
+  return { before, after, daysSaved, floatFreed, day90Gain };
+}
+
+function resetCashPulseSim() {
+  const activeBtn = document.querySelector('.cp-preset-btn.active');
+  let key = 'd2c_apparel';
+  if (activeBtn) {
+    const oc = activeBtn.getAttribute('onclick') || '';
+    const m = oc.match(/applyCashPulsePreset\('([^']+)'/);
+    if (m && m[1]) key = m[1];
+  }
+  if (typeof applyCashPulsePreset === 'function') {
+    const targetBtn = activeBtn || document.querySelector('.cp-preset-btn');
+    applyCashPulsePreset(key, targetBtn);
+  } else {
+    const defaults = {
+      cpOpeningBank: 450000, cpMonthlyRev: 1800000, cpCodShare: 62, cpCodLag: 6,
+      cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000
+    };
+    Object.keys(defaults).forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.value = String(defaults[id]);
+    });
+    calcCashPulse();
+  }
+  const after = computeCashPulseMetrics();
+  const noteEl = document.getElementById('cpActionNote');
+  if (noteEl) {
+    noteEl.textContent = 'Reset CashPulse simulator to baseline (' + after.codShare + '% COD, ' + after.codLag + 'd lag, Day-90 balance ' + cpFmtInr(after.balance90) + ').';
+  }
+  return after;
+}
+
 function getSavedCashPulseSnapshots() {
   try {
     const raw = localStorage.getItem(CP_SAVED_KEY);
