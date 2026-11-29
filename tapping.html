@@ -132,14 +132,23 @@
               <button type="button" class="chip" style="border-style:dashed;color:var(--ink-secondary,#475569);" onclick="resetTapPingMsg()">Reset Message</button>
             </div>
           </div>
-          <label>Channel Source Tag <span class="muted">(Optional — appends [Ref: ...] to track where the chat came from)</span>
-            <select id="waSourceTag" onchange="buildWhatsApp()">
-              <option value="">None</option>
-              <option value="Instagram Reel">Instagram Reel</option>
-              <option value="Packaging QR">Packaging QR</option>
-              <option value="Google Maps">Google Maps</option>
-              <option value="Counter Standee">Counter Standee</option>
-            </select>
+          <div class="form-row">
+            <label>Channel Source Tag <span class="muted">(Appends [Ref: ...])</span>
+              <select id="waSourceTag" onchange="buildWhatsApp()">
+                <option value="">None</option>
+                <option value="WhatsApp Broadcast">WhatsApp Broadcast</option>
+                <option value="Instagram Reel">Instagram Reel</option>
+                <option value="Packaging QR">Packaging QR</option>
+                <option value="Google Maps">Google Maps</option>
+                <option value="Counter Standee">Counter Standee</option>
+              </select>
+            </label>
+            <label>Campaign Slug <span class="muted">(utm_campaign)</span>
+              <input type="text" class="mono-input" id="waUtmCampaign" value="" placeholder="e.g., nov-payday-vip" maxlength="48" oninput="buildWhatsApp()" />
+            </label>
+          </div>
+          <label>Store / Product URL <span class="muted">(Optional — auto-appends ?utm_source=whatsapp&amp;utm_medium=broadcast&amp;utm_campaign=...)</span>
+            <input type="url" class="mono-input" id="waUtmUrl" value="" placeholder="https://yourstore.in/products/hero-sku" maxlength="240" oninput="buildWhatsApp()" />
           </label>
           <label>
             <span style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -193,6 +202,7 @@
             <button type="button" class="btn btn-sm btn-outline" id="copyWaMdBtn" onclick="copyWaMarkdown(this)">Copy Markdown Link</button>
             <button type="button" class="btn btn-sm btn-outline" id="copyWaWidgetBtn" onclick="copyWaFloatingWidget(this)">Copy Floating Widget HTML</button>
             <button type="button" class="btn btn-sm btn-outline" id="copyWaInviteBtn" onclick="copyWaInvite(this)">Copy SMS / Bio Invite</button>
+            <button type="button" class="btn btn-sm btn-outline" id="copyWaBroadcastBtn" onclick="copyWaBroadcastPack(this)">Copy Broadcast Pack</button>
           </div>
         </div>
 

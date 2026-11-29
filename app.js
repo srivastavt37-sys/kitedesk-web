@@ -2199,6 +2199,68 @@ function insertWaToken(token) {
 }
 window.insertWaToken = insertWaToken;
 
+function sanitizeTapPingSlug(raw, fallback) {
+  const cleaned = String(raw || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || fallback || 'whatsapp-chat';
+}
+
+function buildTapPingUtmLink(rawUrl, campaignSlug, sourceTag) {
+  let clean = String(rawUrl || '').trim();
+  if (!clean) return '';
+  if (!/^https?:\/\//i.test(clean)) {
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(clean)) {
+      clean = 'https://' + clean;
+    } else {
+      return '';
+    }
+  }
+  const slug = sanitizeTapPingSlug(campaignSlug || sourceTag, 'whatsapp-broadcast');
+  try {
+    const u = new URL(clean);
+    u.searchParams.set('utm_source', 'whatsapp');
+    u.searchParams.set('utm_medium', 'broadcast');
+    u.searchParams.set('utm_campaign', slug);
+    return u.toString();
+  } catch (e) {
+    const sep = clean.includes('?') ? '&' : '?';
+    return `${clean}${sep}utm_source=whatsapp&utm_medium=broadcast&utm_campaign=${encodeURIComponent(slug)}`;
+  }
+}
+
+function copyWaBroadcastPack(btn) {
+  buildWhatsApp();
+  const brand = (document.getElementById('waBrand')?.value || 'Your Shop Name').trim();
+  const rawMsg = (document.getElementById('waMsg')?.value || '').trim();
+  const sourceTag = (document.getElementById('waSourceTag')?.value || '').trim();
+  const utmUrlRaw = (document.getElementById('waUtmUrl')?.value || '').trim();
+  const utmCampaignRaw = (document.getElementById('waUtmCampaign')?.value || '').trim();
+  const utmLink = buildTapPingUtmLink(utmUrlRaw, utmCampaignRaw, sourceTag);
+  const waUrl = document.getElementById('waOutput')?.value || '';
+  const slugLabel = sanitizeTapPingSlug(utmCampaignRaw || sourceTag, 'whatsapp-broadcast');
+  const lines = [
+    `*${brand} — Broadcast Pack (${slugLabel})*`,
+    rawMsg || 'Hi! Check out our latest drop and reply here to order.',
+    utmLink ? `Shop Link (UTM): ${utmLink}` : '',
+    waUrl ? `Reply on WhatsApp: ${waUrl}` : ''
+  ].filter(Boolean);
+  const pack = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pack).then(() => {
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied Broadcast Pack!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+    }).catch(() => {});
+  }
+  return pack;
+}
+window.copyWaBroadcastPack = copyWaBroadcastPack;
+
 function buildWhatsApp() {
   const phoneEl = document.getElementById('waPhone');
   const qrImgEl = document.getElementById('waQrImg');
@@ -2220,9 +2282,15 @@ function buildWhatsApp() {
   }
   const rawMsg = (document.getElementById('waMsg')?.value || '').trim();
   const sourceTag = (document.getElementById('waSourceTag')?.value || '').trim();
-  const taggedMsg = sourceTag
-    ? (rawMsg ? `${rawMsg} [Ref: ${sourceTag}]` : `[Ref: ${sourceTag}]`)
+  const utmUrlRaw = (document.getElementById('waUtmUrl')?.value || '').trim();
+  const utmCampaignRaw = (document.getElementById('waUtmCampaign')?.value || '').trim();
+  const utmTaggedUrl = buildTapPingUtmLink(utmUrlRaw, utmCampaignRaw, sourceTag);
+  const msgWithUtm = utmTaggedUrl
+    ? (rawMsg ? `${rawMsg} Link: ${utmTaggedUrl}` : `Link: ${utmTaggedUrl}`)
     : rawMsg;
+  const taggedMsg = sourceTag
+    ? (msgWithUtm ? `${msgWithUtm} [Ref: ${sourceTag}]` : `[Ref: ${sourceTag}]`)
+    : msgWithUtm;
   const msg = encodeURIComponent(taggedMsg);
   const url = `https://wa.me/${phone}${msg ? `?text=${msg}` : ''}`;
   const chatPreviewEl = document.getElementById('waChatPreview');
@@ -2316,7 +2384,9 @@ function formatTapPingUrlFromEntry(item) {
   }
   const rawMsg = String(item.msg || '').trim();
   const tag = String(item.sourceTag || '').trim();
-  const tagged = tag ? (rawMsg ? `${rawMsg} [Ref: ${tag}]` : `[Ref: ${tag}]`) : rawMsg;
+  const utmLink = buildTapPingUtmLink(item.utmUrl || '', item.utmCampaign || '', tag);
+  const withUtm = utmLink ? (rawMsg ? `${rawMsg} Link: ${utmLink}` : `Link: ${utmLink}`) : rawMsg;
+  const tagged = tag ? (withUtm ? `${withUtm} [Ref: ${tag}]` : `[Ref: ${tag}]`) : withUtm;
   const q = encodeURIComponent(tagged);
   return `https://wa.me/${phone}${q ? `?text=${q}` : ''}`;
 }
@@ -2413,6 +2483,8 @@ function saveTapPingLink() {
     brand: document.getElementById('waBrand')?.value || 'Your Shop Name',
     cta: document.getElementById('waStandeeCta')?.value || 'Scan to Order on WhatsApp',
     sourceTag: document.getElementById('waSourceTag')?.value || '',
+    utmUrl: (document.getElementById('waUtmUrl')?.value || '').trim(),
+    utmCampaign: (document.getElementById('waUtmCampaign')?.value || '').trim(),
     msg: document.getElementById('waMsg')?.value || ''
   };
   const list = getSavedTapPingLinks().filter(item => item.label.toLowerCase() !== entry.label.toLowerCase());
@@ -2521,6 +2593,8 @@ function loadSavedTapPingLink(idx) {
   setVal('waBrand', item.brand || 'Your Shop Name');
   setVal('waStandeeCta', item.cta || 'Scan to Order on WhatsApp');
   setVal('waSourceTag', item.sourceTag || '');
+  setVal('waUtmUrl', item.utmUrl || '');
+  setVal('waUtmCampaign', item.utmCampaign || '');
   setVal('waMsg', item.msg || '');
   buildWhatsApp();
   if (typeof updateStandeeBrand === 'function') updateStandeeBrand();
