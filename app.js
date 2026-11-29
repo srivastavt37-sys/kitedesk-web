@@ -3524,6 +3524,50 @@ function copyMarginSummary(btn) {
   }
 }
 
+
+function copyMarginMintBrief(btn) {
+  calcMargin();
+  const cur = document.getElementById('mmCur')?.value || '₹';
+  const sell = Number(document.getElementById('mmSell')?.value) || 0;
+  const rawSku = (document.getElementById('mmSaveLabel')?.value || '').trim();
+  const activePreset = document.querySelector('.mm-preset-btn.active')?.textContent?.trim() || '';
+  const skuName = rawSku || activePreset || 'Custom D2C SKU';
+  const cm2Text = document.getElementById('mmContribProfit')?.textContent?.trim() || `${cur}0.00`;
+  const net100Text = document.getElementById('mmNet100AfterRto')?.textContent?.trim() || `${cur}0`;
+  const roasText = document.getElementById('mmBreakEvenRoas')?.textContent?.trim() || 'N/A';
+  const winnerText = document.getElementById('mmOfferVerdict')?.textContent?.trim() || 'N/A';
+
+  const briefText = [
+    `MarginMint — Margin & ROAS Brief (${skuName})`,
+    `• Selling Price: ${cur}${sell.toLocaleString('en-IN')}`,
+    `• CM2 / Order (Before Ads): ${cm2Text}`,
+    `• 100-Order Net Profit After RTO: ${net100Text}`,
+    `• Break-Even ROAS: ${roasText}`,
+    `• Prepaid vs Free Shipping Winner: ${winnerText}`,
+    `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
+  ].join('\n');
+
+  const finish = () => {
+    const statusEl = document.getElementById('mmCopyStatus');
+    if (btn) {
+      if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+      btn.textContent = 'Brief Copied!';
+      setTimeout(() => { btn.textContent = btn.dataset.origText; }, 1800);
+    }
+    if (statusEl) {
+      statusEl.textContent = 'Margin & ROAS Brief copied to clipboard.';
+      setTimeout(() => { statusEl.textContent = ''; }, 2400);
+    }
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(briefText).then(finish).catch(() => finish());
+  } else {
+    finish();
+  }
+  return briefText;
+}
+
 function copySerpMetaTags(btn) {
   const titleText = (document.getElementById('serpTitleInput')?.value || '').trim() || 'Your Brand — Official Store & Custom Orders';
   const descRaw = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim();
