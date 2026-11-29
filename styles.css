@@ -69,6 +69,12 @@ body[data-brand="adpulse"] {
   --brand-soft: #ffe4e6;
   --brand-accent: #f59e0b;
 }
+body[data-brand="shippulse"] {
+  --brand: #0284c7;
+  --brand-dark: #0369a1;
+  --brand-soft: #e0f2fe;
+  --brand-accent: #f97316;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -357,6 +363,7 @@ a:hover { color: var(--brand-dark); }
 .subbrand-card.is-cashpulse { border-top-color: #0369a1; }
 .subbrand-card.is-stockpulse { border-top-color: #4f46e5; }
 .subbrand-card.is-adpulse { border-top-color: #be123c; }
+.subbrand-card.is-shippulse { border-top-color: #0284c7; }
 .subbrand-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .subbrand-title-wrap { display: flex; align-items: center; gap: 12px; }
 .subbrand-icon {
@@ -377,6 +384,7 @@ a:hover { color: var(--brand-dark); }
 .is-cashpulse .subbrand-icon { background: #0369a1; }
 .is-stockpulse .subbrand-icon { background: #4f46e5; }
 .is-adpulse .subbrand-icon { background: #be123c; }
+.is-shippulse .subbrand-icon { background: #0284c7; }
 .subbrand-head h3 { margin: 0; font-size: 1.25rem; }
 .subbrand-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .subbrand-features {

@@ -533,6 +533,10 @@ buildWhatsApp();
     calcAdPulse();
     renderSavedAdPulseBar();
   }
+  if (document.getElementById("shpLength")) {
+    calcShipPulse();
+    renderSavedShipPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -4755,4 +4759,256 @@ function resetAdPulseScale() {
   }
   clearAdPulseScaleState();
   calcAdPulse();
+}
+
+/* === ShipPulse — Volumetric Weight, Shipping Slab & COD RTO Calculator === */
+const SHP_SAVED_KEY = 'shp_saved_boxes';
+
+function shpFmtInr(n) {
+  const num = Number.isFinite(n) ? n : 0;
+  const sign = num < 0 ? '-' : '';
+  return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+}
+
+function computeShipPulseMetrics() {
+  const gVal = (id, def) => {
+    const el = document.getElementById(id);
+    if (!el) return def;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : def;
+  };
+  const nameEl = document.getElementById('shpName');
+  const name = (nameEl && nameEl.value ? nameEl.value : 'Custom Box').trim();
+  const length = Math.max(0, gVal('shpLength', 32));
+  const width = Math.max(0, gVal('shpWidth', 24));
+  const height = Math.max(0, gVal('shpHeight', 4));
+  const deadWeight = Math.max(0, gVal('shpDeadWeight', 0.38));
+  const divisor = Math.max(1, gVal('shpDivisor', 5000));
+  const baseRate = Math.max(0, gVal('shpBaseRate', 58));
+  const addonRate = Math.max(0, gVal('shpAddonRate', 42));
+  const codShare = Math.max(0, Math.min(100, gVal('shpCodShare', 65)));
+  const codFee = Math.max(0, gVal('shpCodFee', 35));
+  const rtoRate = Math.max(0, Math.min(100, gVal('shpRtoRate', 18)));
+  const orders = Math.max(0, Math.round(gVal('shpOrders', 600)));
+
+  const volWeight = (length * width * height) / divisor;
+  const chargeableWeight = Math.max(deadWeight, volWeight);
+  const chargeableGrams = Math.ceil(chargeableWeight * 1000);
+  const slabCount = chargeableWeight > 0 ? Math.max(1, Math.ceil(chargeableGrams / 500)) : 0;
+  const slabGrams = slabCount * 500;
+  const forwardCost = chargeableWeight > 0 ? baseRate + (slabCount - 1) * addonRate : 0;
+
+  const blendedCodFee = (codShare / 100) * codFee;
+  const rtoReverseDrag = (rtoRate / 100) * forwardCost;
+  const blendedLogistics = forwardCost + blendedCodFee + rtoReverseDrag;
+  const monthlySpend = blendedLogistics * orders;
+
+  const trimmedHeight = height > 1 ? height - 1 : height;
+  const trimmedVolWeight = (length * width * trimmedHeight) / divisor;
+  const trimmedChargeable = Math.max(deadWeight, trimmedVolWeight);
+  const trimmedSlabCount = trimmedChargeable > 0 ? Math.max(1, Math.ceil(Math.ceil(trimmedChargeable * 1000) / 500)) : 0;
+  const trimmedForwardCost = trimmedChargeable > 0 ? baseRate + (trimmedSlabCount - 1) * addonRate : 0;
+  const trimmedBlended = trimmedForwardCost + blendedCodFee + (rtoRate / 100) * trimmedForwardCost;
+  const heightTrimAnnualSavings = Math.max(0, (blendedLogistics - trimmedBlended) * orders * 12);
+
+  const isVolOvercharge = volWeight > deadWeight + 0.001;
+  const slabStatus = isVolOvercharge ? 'Volumetric Overcharge' : 'Dead-Weight Optimal';
+
+  return {
+    name, length, width, height, deadWeight, divisor, baseRate, addonRate,
+    codShare, codFee, rtoRate, orders,
+    volWeight, chargeableWeight, chargeableGrams, slabGrams, forwardCost,
+    blendedCodFee, rtoReverseDrag, blendedLogistics, monthlySpend,
+    heightTrimAnnualSavings, slabStatus, isVolOvercharge
+  };
+}
+
+function calcShipPulse() {
+  if (!document.getElementById('shpLength')) return;
+  const m = computeShipPulseMetrics();
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setText('shpVolWeight', m.volWeight.toFixed(3) + ' kg');
+  setText('shpChargeableSlab', m.chargeableGrams.toLocaleString('en-IN') + 'g (' + m.slabGrams.toLocaleString('en-IN') + 'g slab)');
+  setText('shpForwardCost', shpFmtInr(m.forwardCost));
+  setText('shpBlendedLogistics', shpFmtInr(m.blendedLogistics));
+  setText('shpMonthlySpend', shpFmtInr(m.monthlySpend));
+  setText('shpHeightTrimSavings', shpFmtInr(m.heightTrimAnnualSavings));
+  setText('shpBlendedCodFee', shpFmtInr(m.blendedCodFee));
+  setText('shpRtoReverseDrag', shpFmtInr(m.rtoReverseDrag));
+
+  const statusEl = document.getElementById('shpSlabStatus');
+  if (statusEl) {
+    statusEl.textContent = m.slabStatus;
+    statusEl.style.color = m.isVolOvercharge ? '#dc2626' : '#059669';
+  }
+
+  const noteEl = document.getElementById('shpActionNote');
+  if (noteEl) {
+    if (m.heightTrimAnnualSavings > 0) {
+      noteEl.textContent = 'Trimming box height by 1 cm drops your billing slab and saves ' + shpFmtInr(m.heightTrimAnnualSavings) + '/year across ' + m.orders.toLocaleString('en-IN') + ' monthly orders.';
+    } else if (m.isVolOvercharge) {
+      noteEl.textContent = 'Volumetric weight (' + m.volWeight.toFixed(3) + ' kg) exceeds dead weight (' + m.deadWeight.toFixed(3) + ' kg). Test a tighter mailer or custom box width.';
+    } else {
+      noteEl.textContent = 'Box dimensions are dead-weight optimal. Focus on shifting COD (' + m.codShare.toFixed(0) + '%) to prepaid UPI to cut RTO drag.';
+    }
+  }
+}
+
+function getSavedShipPulseBoxes() {
+  try {
+    const raw = localStorage.getItem(SHP_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(0, 8);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function renderSavedShipPulseBar() {
+  const container = document.getElementById('shpSavedList');
+  const clearBtn = document.getElementById('shpClearSavedBtn');
+  if (!container) return;
+  const list = getSavedShipPulseBoxes();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved box specs yet. Click "+ Save Box Spec" to compare SKUs.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const label = escapeHtml(item.name || 'Box Spec');
+    const slab = escapeHtml((item.slabGrams || 500) + 'g');
+    const cost = escapeHtml(shpFmtInr(item.blendedLogistics || 0));
+    return `<span class="bf-saved-chip" onclick="loadShipPulseBox(${idx})" title="Click to load box spec">${label} &bull; ${slab} (${cost}) <button type="button" class="bf-chip-del" aria-label="Delete saved box" onclick="deleteShipPulseBox(${idx}, event)">&times;</button></span>`;
+  }).join('');
+}
+
+function saveShipPulseBox() {
+  const m = computeShipPulseMetrics();
+  const list = getSavedShipPulseBoxes();
+  const existingIdx = list.findIndex(x => (x.name || '').toLowerCase() === m.name.toLowerCase());
+  const entry = {
+    name: m.name, length: m.length, width: m.width, height: m.height,
+    deadWeight: m.deadWeight, divisor: m.divisor, baseRate: m.baseRate, addonRate: m.addonRate,
+    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders,
+    slabGrams: m.slabGrams, blendedLogistics: Math.round(m.blendedLogistics),
+    savedAt: Date.now()
+  };
+  if (existingIdx >= 0) list.splice(existingIdx, 1);
+  list.unshift(entry);
+  try {
+    localStorage.setItem(SHP_SAVED_KEY, JSON.stringify(list.slice(0, 8)));
+  } catch (e) {}
+  renderSavedShipPulseBar();
+}
+
+function loadShipPulseBox(idx) {
+  const list = getSavedShipPulseBoxes();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  setVal('shpName', item.name);
+  setVal('shpLength', item.length);
+  setVal('shpWidth', item.width);
+  setVal('shpHeight', item.height);
+  setVal('shpDeadWeight', item.deadWeight);
+  setVal('shpDivisor', item.divisor);
+  setVal('shpBaseRate', item.baseRate);
+  setVal('shpAddonRate', item.addonRate);
+  setVal('shpCodShare', item.codShare);
+  setVal('shpCodFee', item.codFee);
+  setVal('shpRtoRate', item.rtoRate);
+  setVal('shpOrders', item.orders);
+  document.querySelectorAll('.shp-preset-btn').forEach(b => b.classList.remove('active'));
+  calcShipPulse();
+}
+
+function deleteShipPulseBox(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const list = getSavedShipPulseBoxes();
+  list.splice(idx, 1);
+  try {
+    localStorage.setItem(SHP_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+  renderSavedShipPulseBar();
+}
+
+function clearShipPulseSaved() {
+  try {
+    localStorage.removeItem(SHP_SAVED_KEY);
+  } catch (e) {}
+  renderSavedShipPulseBar();
+}
+
+function exportShipPulseCsv() {
+  const saved = getSavedShipPulseBoxes();
+  const m = computeShipPulseMetrics();
+  const items = saved.length ? saved : [m];
+  const headers = [
+    'SKU / Box Name', 'L (cm)', 'W (cm)', 'H (cm)', 'Dead Weight (kg)', 'Volumetric Weight (kg)',
+    'Billing Slab (g)', 'Forward Rate (INR)', 'Blended COD + RTO / Order (INR)',
+    'Monthly Spend (INR)', '1-cm Height Trim Annual Savings (INR)', 'Slab Status'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(item => {
+    const l = Math.max(0, parseFloat(item.length) || 0);
+    const w = Math.max(0, parseFloat(item.width) || 0);
+    const h = Math.max(0, parseFloat(item.height) || 0);
+    const dw = Math.max(0, parseFloat(item.deadWeight) || 0);
+    const div = Math.max(1, parseFloat(item.divisor) || 5000);
+    const br = Math.max(0, parseFloat(item.baseRate) || 0);
+    const ar = Math.max(0, parseFloat(item.addonRate) || 0);
+    const cs = Math.max(0, Math.min(100, parseFloat(item.codShare) || 0));
+    const cf = Math.max(0, parseFloat(item.codFee) || 0);
+    const rr = Math.max(0, Math.min(100, parseFloat(item.rtoRate) || 0));
+    const ord = Math.max(0, Math.round(parseFloat(item.orders) || 0));
+
+    const vw = (l * w * h) / div;
+    const chg = Math.max(dw, vw);
+    const sc = chg > 0 ? Math.max(1, Math.ceil(Math.ceil(chg * 1000) / 500)) : 0;
+    const sg = sc * 500;
+    const fwd = chg > 0 ? br + (sc - 1) * ar : 0;
+    const bl = fwd + (cs / 100) * cf + (rr / 100) * fwd;
+    const msp = bl * ord;
+
+    const th = h > 1 ? h - 1 : h;
+    const tvw = (l * w * th) / div;
+    const tchg = Math.max(dw, tvw);
+    const tsc = tchg > 0 ? Math.max(1, Math.ceil(Math.ceil(tchg * 1000) / 500)) : 0;
+    const tfwd = tchg > 0 ? br + (tsc - 1) * ar : 0;
+    const tbl = tfwd + (cs / 100) * cf + (rr / 100) * tfwd;
+    const sav = Math.max(0, (bl - tbl) * ord * 12);
+    const st = vw > dw + 0.001 ? 'Volumetric Overcharge' : 'Dead-Weight Optimal';
+
+    rows.push([
+      item.name || 'Box Spec', l, w, h, dw.toFixed(3), vw.toFixed(3),
+      sg, Math.round(fwd), Math.round(bl), Math.round(msp), Math.round(sav), st
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-shippulse-audit.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function copyShipPulseBrief(btn) {
+  const m = computeShipPulseMetrics();
+  const brief = [
+    'Packaging SOP Brief — ' + m.name + ' (ShipPulse by KiteDesk)',
+    'Dimensions: ' + m.length + 'x' + m.width + 'x' + m.height + ' cm | Dead Weight: ' + m.deadWeight.toFixed(3) + ' kg | Volumetric Weight: ' + m.volWeight.toFixed(3) + ' kg',
+    'Billing Slab: ' + m.slabGrams + 'g (' + m.slabStatus + ') | Forward Shipping: ' + shpFmtInr(m.forwardCost),
+    'COD (' + m.codShare.toFixed(0) + '% @ ' + shpFmtInr(m.codFee) + ') + RTO (' + m.rtoRate.toFixed(0) + '%) Blended Logistics / Order: ' + shpFmtInr(m.blendedLogistics),
+    'Monthly Courier Spend (' + m.orders.toLocaleString('en-IN') + ' orders): ' + shpFmtInr(m.monthlySpend),
+    '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings)
+  ].join('\n');
+  copyWithFallback(brief, btn);
 }

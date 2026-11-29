@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>ShipPulse by KiteDesk — Indian D2C Volumetric Weight, Shipping Slab &amp; COD RTO Cost Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian D2C volumetric weight, courier 500g slab, blended COD + RTO logistics cost, and 1-cm box height trim savings calculator." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html" />
+  <meta property="og:title" content="ShipPulse by KiteDesk — Indian D2C Volumetric Weight, Shipping Slab & COD RTO Cost Calculator" />
+  <meta property="og:description" content="Calculate volumetric weight, 500g courier billing slab, blended COD + RTO logistics cost per order, monthly courier spend, and 1-cm height trim annual savings." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ShipPulse Indian D2C Volumetric Weight, Shipping Slab & COD RTO Cost Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side volumetric weight, 500g courier slab, blended COD + RTO logistics cost, and 1-cm height trim savings calculator for Indian D2C brands.",
+  "featureList": [
+    "Volumetric weight vs dead weight comparison with 5000 divisor default",
+    "500g courier billing slab and forward shipping cost per order in INR",
+    "Blended COD fee and RTO reverse logistics cost per order and monthly courier spend",
+    "1-cm box height trim annual savings estimator and Slab Status Badge",
+    "3 Indian D2C presets, localStorage Save Box Spec, CSV shipping audit export, and Packaging SOP Brief copy"
+  ]
+}
+  </script>
+</head>
+<body data-brand="shippulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="shippulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+          <span>ShipPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="stockpulse.html">StockPulse</a>
+        <a href="adpulse.html">AdPulse</a>
+        <a href="shippulse.html" class="active">ShipPulse</a>
+        <a href="tools.html">Tools</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <div>
+            <h1>ShipPulse — Volumetric Weight, Shipping Slab &amp; COD RTO Calculator</h1>
+            <p>Catch silent 500g courier slab jumps, blended COD + RTO drag, and 1-cm box trim savings before dispatching a single parcel.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian D2C Packaging Presets">
+          <button type="button" class="chip shp-preset-btn active" onclick="applyShipPulsePreset('apparel_polybag', this)">Apparel Polybag 500g</button>
+          <button type="button" class="chip shp-preset-btn" onclick="applyShipPulsePreset('skincare_box', this)">Skincare Rigid Box 1kg</button>
+          <button type="button" class="chip shp-preset-btn" onclick="applyShipPulsePreset('homeware_2kg', this)">Homeware 2kg Slab</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="shpSavedBar" aria-label="Saved Box Specs" style="margin-bottom: 14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Box Specs</span>
+          <div id="shpSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveShipPulseBox()">+ Save Box Spec</button>
+          <button type="button" id="shpClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearShipPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Box Dimensions &amp; Weight Inputs</h3>
+          <div class="form-row">
+            <label>SKU / Box Name
+              <input type="text" id="shpName" value="Cotton Kurta Polybag (32x24x4 cm)" maxlength="48" oninput="calcShipPulse()" />
+            </label>
+            <label>Dead Weight (kg)
+              <input type="number" class="mono-input" id="shpDeadWeight" value="0.38" min="0" step="0.01" oninput="calcShipPulse()" />
+            </label>
+          </div>
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+            <label>Length (cm)
+              <input type="number" class="mono-input" id="shpLength" value="32" min="0" step="0.5" oninput="calcShipPulse()" />
+            </label>
+            <label>Width (cm)
+              <input type="number" class="mono-input" id="shpWidth" value="24" min="0" step="0.5" oninput="calcShipPulse()" />
+            </label>
+            <label>Height (cm)
+              <input type="number" class="mono-input" id="shpHeight" value="4" min="0" step="0.5" oninput="calcShipPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Volumetric Divisor
+              <input type="number" class="mono-input" id="shpDivisor" value="5000" min="1000" step="500" oninput="calcShipPulse()" />
+            </label>
+            <label>Monthly Orders
+              <input type="number" class="mono-input" id="shpOrders" value="600" min="0" step="10" oninput="calcShipPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Courier Slab, COD &amp; RTO Rates</h3>
+          <div class="form-row">
+            <label>Base 500g Forward Rate (&#8377;)
+              <input type="number" class="mono-input" id="shpBaseRate" value="58" min="0" step="1" oninput="calcShipPulse()" />
+            </label>
+            <label>Add-on Per 500g Slab (&#8377;)
+              <input type="number" class="mono-input" id="shpAddonRate" value="42" min="0" step="1" oninput="calcShipPulse()" />
+            </label>
+          </div>
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+            <label>COD Share (%)
+              <input type="number" class="mono-input" id="shpCodShare" value="65" min="0" max="100" step="1" oninput="calcShipPulse()" />
+            </label>
+            <label>COD Fee (&#8377;)
+              <input type="number" class="mono-input" id="shpCodFee" value="35" min="0" step="1" oninput="calcShipPulse()" />
+            </label>
+            <label>RTO Rate (%)
+              <input type="number" class="mono-input" id="shpRtoRate" value="18" min="0" max="100" step="1" oninput="calcShipPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Indian couriers bill on <strong>max(Dead Weight, Volumetric Weight)</strong> rounded up to the next <strong>500g slab</strong>. Every RTO order also triggers reverse freight.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. Slab Audit, COD + RTO &amp; Savings Output</h3>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span>Volumetric Weight</span><strong id="shpVolWeight">0.000 kg</strong></div>
+            <div class="kpi-box"><span>Chargeable &amp; Slab</span><strong id="shpChargeableSlab">0g (0g slab)</strong></div>
+            <div class="kpi-box"><span>Forward Shipping / Order</span><strong id="shpForwardCost">&#8377;0</strong></div>
+            <div class="kpi-box"><span>Slab Status</span><strong id="shpSlabStatus">Dead-Weight Optimal</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Blended COD + RTO Logistics Cost / Order</span><strong id="shpBlendedLogistics" style="color:var(--brand);">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Monthly Total Courier Spend</span><strong id="shpMonthlySpend">&#8377;0</strong></div>
+            <div style="width:100%;"><span>1-cm Height Trim Annual Savings</span><strong id="shpHeightTrimSavings" style="color:#059669;">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Blended COD Fee / Order</span><strong id="shpBlendedCodFee">&#8377;0</strong></div>
+            <div style="width:100%;"><span>RTO Reverse Freight Drag / Order</span><strong id="shpRtoReverseDrag">&#8377;0</strong></div>
+          </div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="copyShipPulseBrief(this)">Copy Packaging SOP Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportShipPulseCsv()">Export Shipping Audit (.csv)</button>
+          </div>
+          <p class="muted" id="shpActionNote" style="margin:6px 0 0;"></p>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian D2C Courier Benchmarks</span>
+        <h2 style="margin-top:4px;">Volumetric Slab &amp; Packaging Guardrails by Category</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">D2C Category</th>
+                <th style="padding:10px 8px;">Common Packaging Leak</th>
+                <th style="padding:10px 8px;">Target Slab</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Apparel &amp; Softlines</strong></td>
+                <td style="padding:10px 8px;">Loose polybag air pocket inflating height to 4&ndash;5 cm</td>
+                <td style="padding:10px 8px;">500g (compress to &le;3 cm)</td>
+                <td style="padding:10px 8px;">Model full SKU margin in <a href="marginmint.html">MarginMint</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Skincare &amp; Cosmetics</strong></td>
+                <td style="padding:10px 8px;">Oversized mono-cartons with 35% honeycomb void fill</td>
+                <td style="padding:10px 8px;">500g&ndash;1000g</td>
+                <td style="padding:10px 8px;">Check COD cash lag in <a href="cashpulse.html">CashPulse</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Homeware &amp; Fragile</strong></td>
+                <td style="padding:10px 8px;">Single 26&times;20&times;16 cm box jumping from 1.5 kg to 2.0 kg slab</td>
+                <td style="padding:10px 8px;">1500g&ndash;2000g</td>
+                <td style="padding:10px 8px;">Generate GST waybill invoices in <a href="billfold.html">BillFold</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, and ShipPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+
+  <script>
+    const SHIPPULSE_PRESETS = {
+      apparel_polybag: { name: 'Cotton Kurta Polybag (32x24x4 cm)', length: 32, width: 24, height: 4,  deadWeight: 0.38, divisor: 5000, baseRate: 58, addonRate: 42, codShare: 65, codFee: 35, rtoRate: 18, orders: 600 },
+      skincare_box:    { name: 'Serum Trio Rigid Box (22x18x12 cm)', length: 22, width: 18, height: 12, deadWeight: 0.62, divisor: 5000, baseRate: 62, addonRate: 45, codShare: 45, codFee: 30, rtoRate: 12, orders: 900 },
+      homeware_2kg:    { name: 'Brass Decor Carton (26x20x16 cm)',   length: 26, width: 20, height: 16, deadWeight: 1.85, divisor: 5000, baseRate: 65, addonRate: 48, codShare: 55, codFee: 40, rtoRate: 14, orders: 350 }
+    };
+
+    function applyShipPulsePreset(key, btnEl) {
+      const p = SHIPPULSE_PRESETS[key];
+      if (!p) return;
+      document.getElementById('shpName').value = p.name;
+      document.getElementById('shpLength').value = p.length;
+      document.getElementById('shpWidth').value = p.width;
+      document.getElementById('shpHeight').value = p.height;
+      document.getElementById('shpDeadWeight').value = p.deadWeight;
+      document.getElementById('shpDivisor').value = p.divisor;
+      document.getElementById('shpBaseRate').value = p.baseRate;
+      document.getElementById('shpAddonRate').value = p.addonRate;
+      document.getElementById('shpCodShare').value = p.codShare;
+      document.getElementById('shpCodFee').value = p.codFee;
+      document.getElementById('shpRtoRate').value = p.rtoRate;
+      document.getElementById('shpOrders').value = p.orders;
+
+      document.querySelectorAll('.shp-preset-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+
+      if (typeof calcShipPulse === 'function') {
+        calcShipPulse();
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
