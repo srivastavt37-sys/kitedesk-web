@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>TaxPulse by KiteDesk — Indian SMB &amp; D2C GST Liability, ITC Offset &amp; Advance Tax Estimator</title>
+  <meta name="description" content="Free 100% client-side Indian SMB & D2C GST liability, GSTR-2B ITC offset, Net GSTR-3B cash payable, and monthly Advance Tax reserve estimator." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/taxpulse.html" />
+  <meta property="og:title" content="TaxPulse by KiteDesk — Indian SMB & D2C GST Liability, ITC Offset & Advance Tax Estimator" />
+  <meta property="og:description" content="Calculate Gross Output GST, claimable GSTR-2B Input Tax Credit, Net GSTR-3B cash payable, monthly Advance Tax reserve, and ITC Shield Ratio in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/taxpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-gst-invoicing.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-gst-invoicing.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TaxPulse Indian SMB & D2C GST Liability, ITC Offset & Advance Tax Estimator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/taxpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Indian SMB and D2C GST liability, GSTR-2B ITC offset, Net GSTR-3B cash payable, and monthly Advance Tax reserve estimator.",
+  "featureList": [
+    "Gross Output GST and claimable GSTR-2B Input Tax Credit (ITC) offset in INR",
+    "Blocked or mismatched GSTR-2B ITC haircut and Opening Electronic Credit Ledger adjustment",
+    "Net GSTR-3B cash payable, Monthly Advance / Income Tax reserve, and Total Monthly Tax Cash Set-Aside",
+    "ITC Shield Ratio (%) and live Compliance Status Badge",
+    "3 Indian D2C/SMB presets, localStorage Save Month Estimate, CSV tax reserve export, and CA / GSTR-3B Brief copy"
+  ]
+}
+  </script>
+</head>
+<body data-brand="taxpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="taxpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span>TaxPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="stockpulse.html">StockPulse</a>
+        <a href="adpulse.html">AdPulse</a>
+        <a href="shippulse.html">ShipPulse</a>
+        <a href="taxpulse.html" class="active">TaxPulse</a>
+        <a href="tools.html">Tools</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div>
+            <h1>TaxPulse &mdash; GST Liability, ITC Offset &amp; Advance Tax Estimator</h1>
+            <p>Ring-fence your Net GSTR-3B cash outflow, GSTR-2B ITC haircut, and monthly Advance Tax reserve before spending bank cash.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian D2C and SMB Tax Presets">
+          <button type="button" class="chip tx-preset-btn active" onclick="applyTaxPulsePreset('apparel_inverted', this)">D2C Apparel (5%/18% Inverted ITC)</button>
+          <button type="button" class="chip tx-preset-btn" onclick="applyTaxPulsePreset('skincare_ads', this)">Skincare Brand (18% + Meta Ads ITC)</button>
+          <button type="button" class="chip tx-preset-btn" onclick="applyTaxPulsePreset('b2b_agency', this)">B2B Agency / SaaS (18% GST)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="txSavedBar" aria-label="Saved Month Estimates" style="margin-bottom: 14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Month Estimates</span>
+          <div id="txSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveTaxPulseEstimate()">+ Save Month Estimate</button>
+          <button type="button" id="txClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearTaxPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Monthly Sales, Purchases &amp; ITC Inputs</h3>
+          <div class="form-row">
+            <label>Business / Month Label
+              <input type="text" id="txLabel" value="Nov 2026 — D2C Apparel (5%/18% Inverted ITC)" maxlength="56" oninput="calcTaxPulse()" />
+            </label>
+            <label>Monthly Taxable Sales (&#8377;)
+              <input type="number" class="mono-input" id="txSales" value="1800000" min="0" step="10000" oninput="calcTaxPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Output GST Rate (%)
+              <input type="number" class="mono-input" id="txOutRate" value="5" min="0" max="28" step="0.5" oninput="calcTaxPulse()" />
+            </label>
+            <label>Eligible Purchase &amp; Ad Spend with GST (&#8377;)
+              <input type="number" class="mono-input" id="txPurchases" value="950000" min="0" step="10000" oninput="calcTaxPulse()" />
+            </label>
+          </div>
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+            <label>Input GST Rate (%)
+              <input type="number" class="mono-input" id="txInRate" value="18" min="0" max="28" step="0.5" oninput="calcTaxPulse()" />
+            </label>
+            <label>Blocked / Mismatched GSTR-2B ITC (%)
+              <input type="number" class="mono-input" id="txBlockedPct" value="8" min="0" max="100" step="1" oninput="calcTaxPulse()" />
+            </label>
+            <label>Opening Electronic Credit Ledger (&#8377;)
+              <input type="number" class="mono-input" id="txCreditBal" value="45000" min="0" step="1000" oninput="calcTaxPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Advance / Income Tax Reserve Inputs</h3>
+          <div class="form-row">
+            <label>Net Profit Margin (%)
+              <input type="number" class="mono-input" id="txProfitMargin" value="14" min="0" max="100" step="0.5" oninput="calcTaxPulse()" />
+            </label>
+            <label>Income Tax Rate (%)
+              <input type="number" class="mono-input" id="txIncomeTaxRate" value="25" min="0" max="45" step="0.5" oninput="calcTaxPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Claimable ITC reflects only GSTR-2B matched vendor &amp; Meta/Google ad invoices after your blocked/mismatched haircut. Ring-fence the total monthly tax cash before deploying into inventory or ads.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. GSTR-3B Cash Payable &amp; Advance Tax Reserve</h3>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span>Gross Output GST</span><strong id="txGrossOutputGst">&#8377;0</strong></div>
+            <div class="kpi-box"><span>Claimable Input Tax Credit</span><strong id="txClaimableItc">&#8377;0</strong></div>
+            <div class="kpi-box"><span>ITC Shield Ratio</span><strong id="txItcShieldRatio">0%</strong></div>
+            <div class="kpi-box"><span>Compliance Status</span><strong id="txComplianceBadge">ITC Surplus &mdash; &#8377;0 GST Cash</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Net GSTR-3B Cash Payable</span><strong id="txNetGstCash" style="color:var(--brand);">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Monthly Advance / Income Tax Reserve</span><strong id="txAdvanceTaxReserve">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Total Monthly Tax Cash Set-Aside</span><strong id="txTotalTaxCash" style="color:#059669;">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Closing Credit Ledger Carry-Forward</span><strong id="txClosingCredit">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Blocked GSTR-2B ITC Leak</span><strong id="txBlockedItcAmt" style="color:#dc2626;">&#8377;0</strong></div>
+          </div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="copyTaxPulseBrief(this)">Copy CA / GSTR-3B Brief</button>
+            <button type="button" class="btn btn-outline" onclick="openTaxPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="exportTaxPulseCsv()">Export Tax Reserve (.csv)</button>
+          </div>
+          <p class="muted" id="txActionNote" style="margin:6px 0 0;"></p>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian GST &amp; Advance Tax Guardrails</span>
+        <h2 style="margin-top:4px;">GSTR-3B Offset, Inverted Duty &amp; Quarterly Advance Tax Calendar</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">Tax Bucket</th>
+                <th style="padding:10px 8px;">Due Date / Rule</th>
+                <th style="padding:10px 8px;">Common D2C Cash Trap</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>GSTR-1 &amp; GSTR-3B</strong></td>
+                <td style="padding:10px 8px;">11th &amp; 20th of following month</td>
+                <td style="padding:10px 8px;">Missing vendor GSTR-2B filings (5&ndash;12% ITC haircut) turning expected surplus into cash outflow</td>
+                <td style="padding:10px 8px;">Generate GST-ready invoices in <a href="billfold.html">BillFold</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Meta / Google Ads ITC</strong></td>
+                <td style="padding:10px 8px;">18% GST on Indian billing entities</td>
+                <td style="padding:10px 8px;">Forgetting GSTIN on ad accounts forfeits &#8377;54,000 ITC on every &#8377;3,00,000 ad spend</td>
+                <td style="padding:10px 8px;">Audit ad MER &amp; ROAS in <a href="adpulse.html">AdPulse</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Advance Tax (Sec 208)</strong></td>
+                <td style="padding:10px 8px;">15th Jun (15%), Sep (45%), Dec (75%), Mar (100%)</td>
+                <td style="padding:10px 8px;">Spending Q3 festive profit on inventory before Dec 15 (75% cumulative) installment</td>
+                <td style="padding:10px 8px;">Ring-fence 90-day cash in <a href="cashpulse.html">CashPulse</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, and TaxPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+
+  <script>
+    const TAXPULSE_PRESETS = {
+      apparel_inverted: { label: 'Nov 2026 — D2C Apparel (5%/18% Inverted ITC)', sales: 1800000, outRate: 5,  purchases: 950000,  inRate: 18, blockedPct: 8, creditBal: 45000, profitMargin: 14, incomeTaxRate: 25 },
+      skincare_ads:     { label: 'Nov 2026 — Skincare Brand (18% + Meta Ads ITC)', sales: 2500000, outRate: 18, purchases: 1200000, inRate: 18, blockedPct: 8, creditBal: 30000, profitMargin: 18, incomeTaxRate: 25 },
+      b2b_agency:       { label: 'Nov 2026 — B2B Agency / SaaS (18% GST)',        sales: 1200000, outRate: 18, purchases: 280000,  inRate: 18, blockedPct: 5, creditBal: 0,     profitMargin: 32, incomeTaxRate: 25 }
+    };
+
+    function applyTaxPulsePreset(key, btnEl) {
+      const p = TAXPULSE_PRESETS[key];
+      if (!p) return;
+      document.getElementById('txLabel').value = p.label;
+      document.getElementById('txSales').value = p.sales;
+      document.getElementById('txOutRate').value = p.outRate;
+      document.getElementById('txPurchases').value = p.purchases;
+      document.getElementById('txInRate').value = p.inRate;
+      document.getElementById('txBlockedPct').value = p.blockedPct;
+      document.getElementById('txCreditBal').value = p.creditBal;
+      document.getElementById('txProfitMargin').value = p.profitMargin;
+      document.getElementById('txIncomeTaxRate').value = p.incomeTaxRate;
+
+      document.querySelectorAll('.tx-preset-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+
+      if (typeof calcTaxPulse === 'function') {
+        calcTaxPulse();
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -5377,3 +5377,244 @@ function resetShipPulseSim() {
   if (resetBtn) resetBtn.style.display = 'none';
   calcShipPulse();
 }
+
+/* === TaxPulse — Indian SMB & D2C GST Liability, ITC Offset & Advance Tax Estimator === */
+const TX_SAVED_KEY = 'tx_saved_estimates';
+
+function txFmtInr(n) {
+  const num = Number.isFinite(n) ? n : 0;
+  const sign = num < 0 ? '-' : '';
+  return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+}
+
+function computeTaxPulseMetrics() {
+  const gVal = (id, def) => {
+    const el = document.getElementById(id);
+    if (!el) return def;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : def;
+  };
+  const labelEl = document.getElementById('txLabel');
+  const label = (labelEl && labelEl.value ? labelEl.value : 'Current Month').trim();
+  const sales = Math.max(0, gVal('txSales', 1800000));
+  const outRate = Math.max(0, Math.min(28, gVal('txOutRate', 5)));
+  const purchases = Math.max(0, gVal('txPurchases', 950000));
+  const inRate = Math.max(0, Math.min(28, gVal('txInRate', 18)));
+  const blockedPct = Math.max(0, Math.min(100, gVal('txBlockedPct', 8)));
+  const creditBal = Math.max(0, gVal('txCreditBal', 45000));
+  const profitMargin = Math.max(0, Math.min(100, gVal('txProfitMargin', 14)));
+  const incomeTaxRate = Math.max(0, Math.min(45, gVal('txIncomeTaxRate', 25)));
+
+  const grossOutputGst = sales * (outRate / 100);
+  const rawInputGst = purchases * (inRate / 100);
+  const blockedItcAmt = rawInputGst * (blockedPct / 100);
+  const claimableItc = rawInputGst - blockedItcAmt;
+  const totalAvailableCredit = claimableItc + creditBal;
+
+  const netGstCash = Math.max(0, grossOutputGst - totalAvailableCredit);
+  const closingCredit = Math.max(0, totalAvailableCredit - grossOutputGst);
+  const advanceTaxReserve = Math.max(0, sales * (profitMargin / 100) * (incomeTaxRate / 100));
+  const totalTaxCash = netGstCash + advanceTaxReserve;
+  const itcShieldRatio = grossOutputGst > 0 ? Math.min(100, (totalAvailableCredit / grossOutputGst) * 100) : 0;
+
+  let complianceBadge = 'High Cash GST Outflow';
+  let badgeColor = '#dc2626';
+  if (netGstCash <= 0.5) {
+    complianceBadge = 'ITC Surplus — ₹0 GST Cash';
+    badgeColor = '#059669';
+  } else if (itcShieldRatio >= 50) {
+    complianceBadge = 'Balanced GSTR-3B Outflow';
+    badgeColor = '#d97706';
+  }
+
+  return {
+    label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate,
+    grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
+    netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
+    complianceBadge, badgeColor
+  };
+}
+
+function calcTaxPulse() {
+  if (!document.getElementById('txSales')) return;
+  const m = computeTaxPulseMetrics();
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setText('txGrossOutputGst', txFmtInr(m.grossOutputGst));
+  setText('txClaimableItc', txFmtInr(m.claimableItc));
+  setText('txItcShieldRatio', m.itcShieldRatio.toFixed(1) + '%');
+  setText('txNetGstCash', txFmtInr(m.netGstCash));
+  setText('txAdvanceTaxReserve', txFmtInr(m.advanceTaxReserve));
+  setText('txTotalTaxCash', txFmtInr(m.totalTaxCash));
+  setText('txClosingCredit', txFmtInr(m.closingCredit));
+  setText('txBlockedItcAmt', txFmtInr(m.blockedItcAmt));
+
+  const badgeEl = document.getElementById('txComplianceBadge');
+  if (badgeEl) {
+    badgeEl.textContent = m.complianceBadge;
+    badgeEl.style.color = m.badgeColor;
+  }
+
+  const noteEl = document.getElementById('txActionNote');
+  if (noteEl) {
+    if (m.netGstCash <= 0.5) {
+      noteEl.textContent = 'Your claimable ITC + opening ledger fully covers Output GST, leaving ' + txFmtInr(m.closingCredit) + ' carry-forward. Ring-fence ' + txFmtInr(m.advanceTaxReserve) + ' for quarterly Advance Tax.';
+    } else {
+      noteEl.textContent = 'Set aside ' + txFmtInr(m.totalTaxCash) + ' this month (' + txFmtInr(m.netGstCash) + ' GSTR-3B due by the 20th + ' + txFmtInr(m.advanceTaxReserve) + ' Advance Tax reserve). Reconcile ' + txFmtInr(m.blockedItcAmt) + ' in GSTR-2B mismatches.';
+    }
+  }
+}
+
+function getSavedTaxPulseEstimates() {
+  try {
+    const raw = localStorage.getItem(TX_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(0, 8);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function renderSavedTaxPulseBar() {
+  const container = document.getElementById('txSavedList');
+  const clearBtn = document.getElementById('txClearSavedBtn');
+  if (!container) return;
+  const list = getSavedTaxPulseEstimates();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved months yet. Click "+ Save Month Estimate" to track GSTR-3B &amp; Advance Tax reserves.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const label = escapeHtml(item.label || 'Month Estimate');
+    const total = escapeHtml(txFmtInr(item.totalTaxCash || 0));
+    return `<span class="bf-saved-chip" onclick="loadTaxPulseEstimate(${idx})" title="Click to load estimate">${label} &bull; ${total} <button type="button" class="bf-chip-del" aria-label="Delete saved estimate" onclick="deleteTaxPulseEstimate(${idx}, event)">&times;</button></span>`;
+  }).join('');
+}
+
+function saveTaxPulseEstimate() {
+  const m = computeTaxPulseMetrics();
+  const list = getSavedTaxPulseEstimates();
+  const existingIdx = list.findIndex(x => (x.label || '').toLowerCase() === m.label.toLowerCase());
+  const entry = {
+    label: m.label, sales: m.sales, outRate: m.outRate, purchases: m.purchases,
+    inRate: m.inRate, blockedPct: m.blockedPct, creditBal: m.creditBal,
+    profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate,
+    totalTaxCash: Math.round(m.totalTaxCash), savedAt: Date.now()
+  };
+  if (existingIdx >= 0) list.splice(existingIdx, 1);
+  list.unshift(entry);
+  try {
+    localStorage.setItem(TX_SAVED_KEY, JSON.stringify(list.slice(0, 8)));
+  } catch (e) {}
+  renderSavedTaxPulseBar();
+}
+
+function loadTaxPulseEstimate(idx) {
+  const list = getSavedTaxPulseEstimates();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  setVal('txLabel', item.label);
+  setVal('txSales', item.sales);
+  setVal('txOutRate', item.outRate);
+  setVal('txPurchases', item.purchases);
+  setVal('txInRate', item.inRate);
+  setVal('txBlockedPct', item.blockedPct);
+  setVal('txCreditBal', item.creditBal);
+  setVal('txProfitMargin', item.profitMargin);
+  setVal('txIncomeTaxRate', item.incomeTaxRate);
+  document.querySelectorAll('.tx-preset-btn').forEach(b => b.classList.remove('active'));
+  calcTaxPulse();
+}
+
+function deleteTaxPulseEstimate(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const list = getSavedTaxPulseEstimates();
+  list.splice(idx, 1);
+  try {
+    localStorage.setItem(TX_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+  renderSavedTaxPulseBar();
+}
+
+function clearTaxPulseSaved() {
+  try {
+    localStorage.removeItem(TX_SAVED_KEY);
+  } catch (e) {}
+  renderSavedTaxPulseBar();
+}
+
+function exportTaxPulseCsv() {
+  const saved = getSavedTaxPulseEstimates();
+  const m = computeTaxPulseMetrics();
+  const items = saved.length ? saved : [m];
+  const headers = [
+    'Business / Month Label', 'Taxable Sales (INR)', 'Output GST (%)', 'Eligible Purchases + Ads (INR)',
+    'Input GST (%)', 'Blocked GSTR-2B ITC (%)', 'Opening Credit Ledger (INR)',
+    'Gross Output GST (INR)', 'Claimable ITC (INR)', 'Net GSTR-3B Cash Payable (INR)',
+    'Monthly Advance Tax Reserve (INR)', 'Total Monthly Tax Cash Set-Aside (INR)',
+    'ITC Shield Ratio (%)', 'Compliance Status'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(item => {
+    const s = Math.max(0, parseFloat(item.sales) || 0);
+    const orate = Math.max(0, Math.min(28, parseFloat(item.outRate) || 0));
+    const p = Math.max(0, parseFloat(item.purchases) || 0);
+    const irate = Math.max(0, Math.min(28, parseFloat(item.inRate) || 0));
+    const bpct = Math.max(0, Math.min(100, parseFloat(item.blockedPct) || 0));
+    const cb = Math.max(0, parseFloat(item.creditBal) || 0);
+    const pm = Math.max(0, Math.min(100, parseFloat(item.profitMargin) || 0));
+    const itr = Math.max(0, Math.min(45, parseFloat(item.incomeTaxRate) || 0));
+
+    const gOut = s * (orate / 100);
+    const cItc = p * (irate / 100) * (1 - bpct / 100);
+    const avail = cItc + cb;
+    const netGst = Math.max(0, gOut - avail);
+    const advTax = Math.max(0, s * (pm / 100) * (itr / 100));
+    const totCash = netGst + advTax;
+    const shield = gOut > 0 ? Math.min(100, (avail / gOut) * 100) : 0;
+    const status = netGst <= 0.5 ? 'ITC Surplus — ₹0 GST Cash' : (shield >= 50 ? 'Balanced GSTR-3B Outflow' : 'High Cash GST Outflow');
+
+    rows.push([
+      item.label || 'Month Estimate', Math.round(s), orate, Math.round(p), irate, bpct, Math.round(cb),
+      Math.round(gOut), Math.round(cItc), Math.round(netGst), Math.round(advTax), Math.round(totCash),
+      shield.toFixed(1), status
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-taxpulse-reserve.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildTaxPulseBriefText(m) {
+  return [
+    'GST & Advance Tax Reserve Brief — ' + m.label + ' (TaxPulse by KiteDesk)',
+    'Taxable Sales: ' + txFmtInr(m.sales) + ' @ ' + m.outRate + '% -> Gross Output GST: ' + txFmtInr(m.grossOutputGst),
+    'Eligible Purchases & Ads: ' + txFmtInr(m.purchases) + ' @ ' + m.inRate + '% (Blocked GSTR-2B: ' + m.blockedPct + '%) -> Claimable ITC: ' + txFmtInr(m.claimableItc),
+    'Opening Credit Ledger: ' + txFmtInr(m.creditBal) + ' | ITC Shield Ratio: ' + m.itcShieldRatio.toFixed(1) + '% (' + m.complianceBadge + ')',
+    'Net GSTR-3B Cash Payable: ' + txFmtInr(m.netGstCash) + ' | Monthly Advance Tax Reserve: ' + txFmtInr(m.advanceTaxReserve),
+    'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit)
+  ].join('\n');
+}
+
+function copyTaxPulseBrief(btn) {
+  const m = computeTaxPulseMetrics();
+  copyWithFallback(buildTaxPulseBriefText(m), btn);
+}
+
+function openTaxPulseWhatsAppBrief() {
+  const m = computeTaxPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildTaxPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}

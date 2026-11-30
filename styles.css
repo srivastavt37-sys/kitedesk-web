@@ -75,6 +75,12 @@ body[data-brand="shippulse"] {
   --brand-soft: #e0f2fe;
   --brand-accent: #f97316;
 }
+[data-brand="taxpulse"] {
+  --brand: #047857;
+  --brand-dark: #065f46;
+  --brand-soft: #d1fae5;
+  --brand-accent: #d97706;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
