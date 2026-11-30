@@ -804,6 +804,10 @@ buildWhatsApp();
     calcShipPulse();
     renderSavedShipPulseBar();
   }
+  if (document.getElementById("txSales")) {
+    calcTaxPulse();
+    renderSavedTaxPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -5451,6 +5455,12 @@ function calcTaxPulse() {
   setText('txClosingCredit', txFmtInr(m.closingCredit));
   setText('txBlockedItcAmt', txFmtInr(m.blockedItcAmt));
 
+  const annualAdv = m.advanceTaxReserve * 12;
+  setText('txAdvJun15', txFmtInr(annualAdv * 0.15));
+  setText('txAdvSep15', txFmtInr(annualAdv * 0.45));
+  setText('txAdvDec15', txFmtInr(annualAdv * 0.75));
+  setText('txAdvMar15', txFmtInr(annualAdv));
+
   const badgeEl = document.getElementById('txComplianceBadge');
   if (badgeEl) {
     badgeEl.textContent = m.complianceBadge;
@@ -5598,13 +5608,15 @@ function exportTaxPulseCsv() {
 }
 
 function buildTaxPulseBriefText(m) {
+  const annualAdv = m.advanceTaxReserve * 12;
   return [
     'GST & Advance Tax Reserve Brief — ' + m.label + ' (TaxPulse by KiteDesk)',
     'Taxable Sales: ' + txFmtInr(m.sales) + ' @ ' + m.outRate + '% -> Gross Output GST: ' + txFmtInr(m.grossOutputGst),
     'Eligible Purchases & Ads: ' + txFmtInr(m.purchases) + ' @ ' + m.inRate + '% (Blocked GSTR-2B: ' + m.blockedPct + '%) -> Claimable ITC: ' + txFmtInr(m.claimableItc),
     'Opening Credit Ledger: ' + txFmtInr(m.creditBal) + ' | ITC Shield Ratio: ' + m.itcShieldRatio.toFixed(1) + '% (' + m.complianceBadge + ')',
     'Net GSTR-3B Cash Payable: ' + txFmtInr(m.netGstCash) + ' | Monthly Advance Tax Reserve: ' + txFmtInr(m.advanceTaxReserve),
-    'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit)
+    'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit),
+    'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
   ].join('\n');
 }
 
@@ -5617,4 +5629,52 @@ function openTaxPulseWhatsAppBrief() {
   const m = computeTaxPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildTaxPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+let txSimBaseline = null;
+
+function simulateTaxPulseItcCleanup() {
+  const bpEl = document.getElementById('txBlockedPct');
+  if (!bpEl) return;
+
+  if (!txSimBaseline) {
+    const baseM = computeTaxPulseMetrics();
+    txSimBaseline = {
+      blockedPct: baseM.blockedPct,
+      netGstCash: baseM.netGstCash,
+      claimableItc: baseM.claimableItc,
+      closingCredit: baseM.closingCredit
+    };
+  }
+
+  bpEl.value = 0;
+  calcTaxPulse();
+  const simM = computeTaxPulseMetrics();
+  const monthlyCashSaved = Math.max(0, txSimBaseline.netGstCash - simM.netGstCash);
+  const annualCashSaved = monthlyCashSaved * 12;
+  const itcReclaimed = Math.max(0, simM.claimableItc - txSimBaseline.claimableItc);
+
+  const banner = document.getElementById('txSimBanner');
+  const resetBtn = document.getElementById('txSimResetBtn');
+  if (banner) {
+    banner.style.display = 'block';
+    banner.textContent = 'GSTR-2B Cleanup Active (0% Blocked ITC): Reclaims ' + txFmtInr(itcReclaimed) + '/month in vendor ITC. Net GSTR-3B cash drops from ' + txFmtInr(txSimBaseline.netGstCash) + ' to ' + txFmtInr(simM.netGstCash) + ' — saving ' + txFmtInr(monthlyCashSaved) + '/month (' + txFmtInr(annualCashSaved) + '/year).';
+  }
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+}
+
+function resetTaxPulseSim() {
+  if (!txSimBaseline) return;
+  const bpEl = document.getElementById('txBlockedPct');
+  if (bpEl) bpEl.value = txSimBaseline.blockedPct;
+  txSimBaseline = null;
+
+  const banner = document.getElementById('txSimBanner');
+  const resetBtn = document.getElementById('txSimResetBtn');
+  if (banner) {
+    banner.style.display = 'none';
+    banner.textContent = '';
+  }
+  if (resetBtn) resetBtn.style.display = 'none';
+  calcTaxPulse();
 }

@@ -160,10 +160,24 @@
             <div style="width:100%;"><span>Blocked GSTR-2B ITC Leak</span><strong id="txBlockedItcAmt" style="color:#dc2626;">&#8377;0</strong></div>
           </div>
 
+          <div style="margin-top:4px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary,#475569);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Annualized Sec 208 Advance Tax Cumulative Schedule</div>
+            <div class="kpi-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;">
+              <div class="kpi-box" style="padding:8px 10px;"><span>Jun 15 &middot; 15%</span><strong id="txAdvJun15" style="font-size:0.92rem;">&#8377;0</strong></div>
+              <div class="kpi-box" style="padding:8px 10px;"><span>Sep 15 &middot; 45%</span><strong id="txAdvSep15" style="font-size:0.92rem;">&#8377;0</strong></div>
+              <div class="kpi-box" style="padding:8px 10px;"><span>Dec 15 &middot; 75%</span><strong id="txAdvDec15" style="font-size:0.92rem;">&#8377;0</strong></div>
+              <div class="kpi-box" style="padding:8px 10px;"><span>Mar 15 &middot; 100%</span><strong id="txAdvMar15" style="font-size:0.92rem;">&#8377;0</strong></div>
+            </div>
+          </div>
+
+          <div id="txSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
+
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyTaxPulseBrief(this)">Copy CA / GSTR-3B Brief</button>
             <button type="button" class="btn btn-outline" onclick="openTaxPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="exportTaxPulseCsv()">Export Tax Reserve (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="simulateTaxPulseItcCleanup()">Simulate 0% Blocked ITC</button>
+            <button type="button" id="txSimResetBtn" class="btn btn-secondary" onclick="resetTaxPulseSim()" style="display:none;">Reset Simulator</button>
           </div>
           <p class="muted" id="txActionNote" style="margin:6px 0 0;"></p>
         </div>
@@ -274,6 +288,13 @@
       });
       if (btnEl) btnEl.classList.add('active');
 
+      if (typeof resetTaxPulseSim === 'function') {
+        txSimBaseline = null;
+        var b = document.getElementById('txSimBanner');
+        var rb = document.getElementById('txSimResetBtn');
+        if (b) { b.style.display = 'none'; b.textContent = ''; }
+        if (rb) rb.style.display = 'none';
+      }
       if (typeof calcTaxPulse === 'function') {
         calcTaxPulse();
       }
