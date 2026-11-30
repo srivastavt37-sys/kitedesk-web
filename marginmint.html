@@ -244,9 +244,15 @@
             <div style="width:100%;"><span>Offer B: Free Shipping Only (30% UPI, 100 Orders)</span><strong id="mmOfferFreeShip100">&#8377;0</strong></div>
             <div style="width:100%;"><span>Prepaid vs Free Shipping Verdict</span><strong id="mmOfferVerdict">Calculating...</strong></div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;">
-            <button type="button" class="btn btn-sm btn-outline" id="mmCopyBtn" onclick="copyMarginSummary(this)">Copy Margin Breakdown</button>
-            <button type="button" class="btn btn-sm btn-primary" id="mmCopyBriefBtn" onclick="copyMarginMintBrief(this)">Copy Margin &amp; ROAS Brief</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;background:var(--bg-alt,#f8fafc);border:1px solid var(--border);border-radius:8px;">
+            <button type="button" class="btn btn-sm btn-outline" id="mmDiscountStressBtn" onclick="stressTestMarginDiscount(10)">Stress-Test -10% Promo (100 Orders)</button>
+            <button type="button" class="btn btn-sm btn-outline" id="mmResetSimBtn" onclick="resetMarginSim()" style="display:none;">Reset Sim</button>
+            <span id="mmSimStatus" class="muted" style="font-size:0.8rem;" aria-live="polite"></span>
+          </div>
+          <div class="tool-actions" style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="mmCopyBriefBtn" onclick="copyMarginMintBrief(this)">Copy Margin &amp; ROAS Brief</button>
+            <button type="button" class="btn btn-outline" id="mmWaBriefBtn" onclick="openMarginMintWhatsAppBrief()">1-Tap WhatsApp SKU Brief</button>
+            <button type="button" class="btn btn-outline" id="mmCopyBtn" onclick="copyMarginSummary(this)">Copy Full Breakdown</button>
             <span id="mmCopyStatus" class="muted" style="font-size:0.82rem;" aria-live="polite"></span>
           </div>
         </div>
@@ -373,6 +379,9 @@
       });
       if (btnEl) btnEl.classList.add('active');
 
+      if (typeof window.resetMarginSimState === 'function') {
+        window.resetMarginSimState();
+      }
       if (typeof calcMargin === 'function') {
         calcMargin();
       }

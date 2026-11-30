@@ -3627,7 +3627,53 @@ function copyMarginSummary(btn) {
 }
 
 
-function copyMarginMintBrief(btn) {
+let mmSimBaseline = null;
+
+function resetMarginSimState() {
+  mmSimBaseline = null;
+  const resetBtn = document.getElementById('mmResetSimBtn');
+  const statusEl = document.getElementById('mmSimStatus');
+  if (resetBtn) resetBtn.style.display = 'none';
+  if (statusEl) statusEl.textContent = '';
+}
+window.resetMarginSimState = resetMarginSimState;
+
+function stressTestMarginDiscount(pct = 10) {
+  const sellEl = document.getElementById('mmSell');
+  if (!sellEl) return;
+  const stepPct = Number.isFinite(pct) && pct > 0 && pct < 90 ? pct : 10;
+  calcMargin();
+  if (!mmSimBaseline) {
+    mmSimBaseline = {
+      sell: Number(sellEl.value) || 0,
+      blended100Text: document.getElementById('mmBlended100')?.textContent?.trim() || '₹0',
+      roasText: document.getElementById('mmBreakEvenRoas')?.textContent?.trim() || 'N/A'
+    };
+  }
+  const discountedSell = Math.max(1, Math.round(mmSimBaseline.sell * (1 - stepPct / 100)));
+  sellEl.value = String(discountedSell);
+  calcMargin();
+  const afterBlended = document.getElementById('mmBlended100')?.textContent?.trim() || '₹0';
+  const afterRoas = document.getElementById('mmBreakEvenRoas')?.textContent?.trim() || 'N/A';
+  const resetBtn = document.getElementById('mmResetSimBtn');
+  const statusEl = document.getElementById('mmSimStatus');
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+  if (statusEl) {
+    statusEl.textContent = `-${stepPct}% promo active (MRP ${discountedSell}): 100-order blended ${mmSimBaseline.blended100Text} → ${afterBlended} | Break-even ROAS ${mmSimBaseline.roasText} → ${afterRoas}`;
+  }
+}
+window.stressTestMarginDiscount = stressTestMarginDiscount;
+
+function resetMarginSim() {
+  if (!mmSimBaseline) return;
+  const sellEl = document.getElementById('mmSell');
+  if (sellEl) sellEl.value = String(mmSimBaseline.sell);
+  resetMarginSimState();
+  calcMargin();
+}
+window.resetMarginSim = resetMarginSim;
+
+function buildMarginMintBriefText() {
   calcMargin();
   const cur = document.getElementById('mmCur')?.value || '₹';
   const sell = Number(document.getElementById('mmSell')?.value) || 0;
@@ -3636,19 +3682,25 @@ function copyMarginMintBrief(btn) {
   const skuName = rawSku || activePreset || 'Custom D2C SKU';
   const cm2Text = document.getElementById('mmContribProfit')?.textContent?.trim() || `${cur}0.00`;
   const net100Text = document.getElementById('mmNet100AfterRto')?.textContent?.trim() || `${cur}0`;
+  const blended100Text = document.getElementById('mmBlended100')?.textContent?.trim() || `${cur}0`;
   const roasText = document.getElementById('mmBreakEvenRoas')?.textContent?.trim() || 'N/A';
+  const maxCpaText = document.getElementById('mmMaxCpa')?.textContent?.trim() || `${cur}0.00`;
   const winnerText = document.getElementById('mmOfferVerdict')?.textContent?.trim() || 'N/A';
 
-  const briefText = [
-    `MarginMint — Margin & ROAS Brief (${skuName})`,
-    `• Selling Price: ${cur}${sell.toLocaleString('en-IN')}`,
+  return [
+    `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
+    `• Selling Price (incl. GST): ${cur}${sell.toLocaleString('en-IN')}`,
     `• CM2 / Order (Before Ads): ${cm2Text}`,
     `• 100-Order Net Profit After RTO: ${net100Text}`,
-    `• Break-Even ROAS: ${roasText}`,
+    `• 100-Order Blended Profit (UPI + COD): ${blended100Text}`,
+    `• Break-Even ROAS (CM2): ${roasText} | Max Safe Ad CPA: ${maxCpaText}`,
     `• Prepaid vs Free Shipping Winner: ${winnerText}`,
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
+}
 
+function copyMarginMintBrief(btn) {
+  const briefText = buildMarginMintBriefText();
   const finish = () => {
     const statusEl = document.getElementById('mmCopyStatus');
     if (btn) {
@@ -3669,6 +3721,19 @@ function copyMarginMintBrief(btn) {
   }
   return briefText;
 }
+
+function openMarginMintWhatsAppBrief() {
+  const briefText = buildMarginMintBriefText();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(briefText);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  const statusEl = document.getElementById('mmCopyStatus');
+  if (statusEl) {
+    statusEl.textContent = 'WhatsApp SKU Margin Brief opened.';
+    setTimeout(() => { statusEl.textContent = ''; }, 2400);
+  }
+  return url;
+}
+window.openMarginMintWhatsAppBrief = openMarginMintWhatsAppBrief;
 
 function copySerpMetaTags(btn) {
   const titleText = (document.getElementById('serpTitleInput')?.value || '').trim() || 'Your Brand — Official Store & Custom Orders';
