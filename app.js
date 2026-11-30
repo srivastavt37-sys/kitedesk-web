@@ -5241,17 +5241,26 @@ function exportShipPulseCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function copyShipPulseBrief(btn) {
-  const m = computeShipPulseMetrics();
-  const brief = [
-    'Packaging SOP Brief — ' + m.name + ' (ShipPulse by KiteDesk)',
+function buildShipPulseBriefText(m) {
+  return [
+    'Packaging & Courier Brief — ' + m.name + ' (ShipPulse by KiteDesk)',
     'Dimensions: ' + m.length + 'x' + m.width + 'x' + m.height + ' cm | Dead Weight: ' + m.deadWeight.toFixed(3) + ' kg | Volumetric Weight: ' + m.volWeight.toFixed(3) + ' kg',
-    'Billing Slab: ' + m.slabGrams + 'g (' + m.slabStatus + ') | Forward Shipping: ' + shpFmtInr(m.forwardCost),
+    'Chargeable Slab: ' + m.slabGrams + 'g (' + m.slabStatus + ') | Forward Shipping: ' + shpFmtInr(m.forwardCost),
     'COD (' + m.codShare.toFixed(0) + '% @ ' + shpFmtInr(m.codFee) + ') + RTO (' + m.rtoRate.toFixed(0) + '%) Blended Logistics / Order: ' + shpFmtInr(m.blendedLogistics),
     'Monthly Courier Spend (' + m.orders.toLocaleString('en-IN') + ' orders): ' + shpFmtInr(m.monthlySpend),
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings)
   ].join('\n');
-  copyWithFallback(brief, btn);
+}
+
+function copyShipPulseBrief(btn) {
+  const m = computeShipPulseMetrics();
+  copyWithFallback(buildShipPulseBriefText(m), btn);
+}
+
+function openShipPulseWhatsAppBrief() {
+  const m = computeShipPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildShipPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 let shpSimBaseline = null;
