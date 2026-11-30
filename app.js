@@ -4471,6 +4471,10 @@ function clearStockPulseWatchlist() {
 }
 
 let spDelayStressActive = false;
+let spDemandSpikeActive = false;
+let spBaseLeadDays = null;
+let spBaseDailySales = null;
+
 function stressTestStockPulseDelay(days) {
   const leadEl = document.getElementById('spLeadDays');
   const btn = document.getElementById('spDelayStressBtn');
@@ -4479,18 +4483,72 @@ function stressTestStockPulseDelay(days) {
   const cur = Math.max(0, parseFloat(leadEl.value) || 0);
   const delta = Number(days) || 7;
   if (!spDelayStressActive) {
+    spBaseLeadDays = cur;
     leadEl.value = String(Math.min(120, cur + delta));
     spDelayStressActive = true;
     if (btn) btn.textContent = `Reset +${delta}d Delay`;
-    if (noteEl) noteEl.textContent = `Stress-test active: simulated +${delta}-day supplier delay.`;
+    calcStockPulse();
+    if (noteEl) noteEl.textContent = `Stress-test active: simulated +${delta}-day supplier delay (${spBaseLeadDays}d → ${leadEl.value}d).`;
   } else {
-    leadEl.value = String(Math.max(0, cur - delta));
+    leadEl.value = String(spBaseLeadDays !== null ? spBaseLeadDays : Math.max(0, cur - delta));
+    spBaseLeadDays = null;
     spDelayStressActive = false;
     if (btn) btn.textContent = `+${delta}d Supplier Delay Stress-Test`;
+    calcStockPulse();
     if (noteEl) noteEl.textContent = 'Supplier delay stress-test cleared.';
   }
-  calcStockPulse();
 }
+
+function stressTestStockPulseDemand(pct) {
+  const salesEl = document.getElementById('spDailySales');
+  const btn = document.getElementById('spDemandSpikeBtn');
+  const noteEl = document.getElementById('spActionNote');
+  if (!salesEl) return;
+  const cur = Math.max(0, parseFloat(salesEl.value) || 0);
+  const spikePct = Number(pct) || 40;
+  if (!spDemandSpikeActive) {
+    spBaseDailySales = cur;
+    const spiked = cur > 0 ? Math.max(1, Math.round(cur * (1 + spikePct / 100))) : 0;
+    salesEl.value = String(spiked);
+    spDemandSpikeActive = true;
+    if (btn) btn.textContent = `Reset +${spikePct}% Spike`;
+    calcStockPulse();
+    if (noteEl) noteEl.textContent = `Festive spike active: +${spikePct}% daily demand (${spBaseDailySales} → ${spiked} units/day).`;
+  } else {
+    salesEl.value = String(spBaseDailySales !== null ? spBaseDailySales : Math.max(0, Math.round(cur / (1 + spikePct / 100))));
+    spBaseDailySales = null;
+    spDemandSpikeActive = false;
+    if (btn) btn.textContent = `+${spikePct}% Festive Demand Spike`;
+    calcStockPulse();
+    if (noteEl) noteEl.textContent = 'Festive demand spike cleared.';
+  }
+}
+
+function resetStockPulseSim() {
+  const leadEl = document.getElementById('spLeadDays');
+  const salesEl = document.getElementById('spDailySales');
+  const delayBtn = document.getElementById('spDelayStressBtn');
+  const demandBtn = document.getElementById('spDemandSpikeBtn');
+  const noteEl = document.getElementById('spActionNote');
+  if (spDelayStressActive && leadEl) {
+    const curLead = Math.max(0, parseFloat(leadEl.value) || 0);
+    leadEl.value = String(spBaseLeadDays !== null ? spBaseLeadDays : Math.max(0, curLead - 7));
+  }
+  if (spDemandSpikeActive && salesEl) {
+    const curSales = Math.max(0, parseFloat(salesEl.value) || 0);
+    salesEl.value = String(spBaseDailySales !== null ? spBaseDailySales : Math.max(0, Math.round(curSales / 1.4)));
+  }
+  spDelayStressActive = false;
+  spDemandSpikeActive = false;
+  spBaseLeadDays = null;
+  spBaseDailySales = null;
+  if (delayBtn) delayBtn.textContent = '+7d Supplier Delay Stress-Test';
+  if (demandBtn) demandBtn.textContent = '+40% Festive Demand Spike';
+  calcStockPulse();
+  if (noteEl) noteEl.textContent = 'All simulations reset to baseline.';
+}
+window.stressTestStockPulseDemand = stressTestStockPulseDemand;
+window.resetStockPulseSim = resetStockPulseSim;
 
 function saveStockPulseWatchlist() {
   if (!document.getElementById('spDailySales')) return;
