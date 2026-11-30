@@ -3878,7 +3878,7 @@ function handleContact(e) {
 const CP_SAVED_KEY = 'kitedesk_cashpulse_snapshots_v1';
 const CP_FIELD_IDS = [
   'cpOpeningBank', 'cpMonthlyRev', 'cpCodShare', 'cpCodLag',
-  'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow'
+  'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve'
 ];
 
 function cpNum(id) {
@@ -3903,10 +3903,11 @@ function computeCashPulseMetrics() {
   const cogsPack = cpNum('cpCogsPack');
   const fixedOverheads = cpNum('cpFixedOverheads');
   const gstOutflow = cpNum('cpGstOutflow');
+  const taxReserve = cpNum('cpTaxReserve');
 
   const dailyRev = monthlyRev / 30;
   const dailyCodSales = dailyRev * (codShare / 100);
-  const monthlyOutflow = adSpend + cogsPack + fixedOverheads + gstOutflow;
+  const monthlyOutflow = adSpend + cogsPack + fixedOverheads + gstOutflow + taxReserve;
   const dailyOutflow = monthlyOutflow / 30;
   const dailyNet = dailyRev - dailyOutflow;
 
@@ -3941,7 +3942,7 @@ function computeCashPulseMetrics() {
 
   return {
     openingBank, monthlyRev, codShare, codLag,
-    adSpend, cogsPack, fixedOverheads, gstOutflow,
+    adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
     dailyRev, dailyCodSales, monthlyOutflow, dailyOutflow, dailyNet,
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
     prepaidUnlock, safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus
@@ -4019,7 +4020,7 @@ function calcCashPulse() {
   const base = Math.max(m.monthlyRev, m.monthlyOutflow, 1);
   const cogsPct = Math.min(100, (m.cogsPack / base) * 100);
   const adsPct = Math.min(100 - cogsPct, (m.adSpend / base) * 100);
-  const fixedGstPct = Math.min(100 - cogsPct - adsPct, ((m.fixedOverheads + m.gstOutflow) / base) * 100);
+  const fixedGstPct = Math.min(100 - cogsPct - adsPct, ((m.fixedOverheads + m.gstOutflow + m.taxReserve) / base) * 100);
   const netPct = Math.max(0, 100 - cogsPct - adsPct - fixedGstPct);
 
   const bCogs = document.getElementById('cpBarCogs');
@@ -4097,7 +4098,7 @@ function resetCashPulseSim() {
   } else {
     const defaults = {
       cpOpeningBank: 450000, cpMonthlyRev: 1800000, cpCodShare: 62, cpCodLag: 6,
-      cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000
+      cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000, cpTaxReserve: 0
     };
     Object.keys(defaults).forEach(function(id) {
       const el = document.getElementById(id);
@@ -4195,10 +4196,11 @@ function clearSavedCashPulseSnapshots() {
 
 function exportCashPulseCsv() {
   const m = computeCashPulseMetrics();
-  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR'];
+  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR'];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
   const dailyPrepaid = m.dailyRev * (1 - m.codShare / 100);
+  const dailyTaxRes = m.taxReserve / 30;
   let bal = m.openingBank;
   for (let day = 1; day <= 90; day++) {
     const codSettled = day > m.codLag ? m.dailyCodSales : 0;
@@ -4209,6 +4211,7 @@ function exportCashPulseCsv() {
       dailyPrepaid.toFixed(2),
       codSettled.toFixed(2),
       m.dailyOutflow.toFixed(2),
+      dailyTaxRes.toFixed(2),
       closing.toFixed(2),
       m.codTrapped.toFixed(2)
     ].map(escapeCsvCell).join(','));
@@ -4227,19 +4230,18 @@ function exportCashPulseCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function copyCashPulseSummary(btn) {
-  const m = computeCashPulseMetrics();
+function buildCashPulseBriefText(m) {
   const adRatio = m.monthlyRev > 0 ? ((m.adSpend / m.monthlyRev) * 100).toFixed(1) + '%' : (m.adSpend > 0 ? 'No Revenue' : '0.0%');
   const adStatus = (m.monthlyRev > 0 && (m.adSpend / m.monthlyRev) * 100 <= 25) ? 'Safe <= 25%' : 'High > 25% cap';
   const bufStatus = m.belowSafeBuffer
     ? 'Below 15d Safe Buffer (-' + cpFmtInr(Math.abs(m.safeBufferGap)) + ')'
     : 'Safe (+' + cpFmtInr(m.safeBufferGap) + ' cushion)';
-  const summary = [
-    'CashPulse Founder Cashflow & Runway Brief (KiteDesk Studio)',
+  return [
+    'CashPulse CFO Cashflow & Runway Brief (KiteDesk Studio)',
     'Opening Bank Balance: ' + cpFmtInr(m.openingBank) + ' | Buffer After COD Float: ' + cpFmtInr(m.bufferAfterFloat),
     '15-Day Safe Opening Cash: ' + cpFmtInr(m.safeBuffer15d) + ' (' + bufStatus + ')',
     'Monthly Revenue: ' + cpFmtInr(m.monthlyRev) + ' (' + m.codShare + '% COD @ T+' + m.codLag + 'd lag)',
-    'Monthly Outflow: ' + cpFmtInr(m.monthlyOutflow) + ' | Break-Even Daily Rev: ' + cpFmtInr(m.dailyOutflow) + '/day',
+    'Monthly Outflow: ' + cpFmtInr(m.monthlyOutflow) + ' (incl. Tax Reserve ' + cpFmtInr(m.taxReserve) + ') | Break-Even Daily Rev: ' + cpFmtInr(m.dailyOutflow) + '/day',
     'Ad Spend % of Revenue: ' + adRatio + ' (' + adStatus + ')',
     'Daily Cash Surplus/Burn: ' + (m.dailyNet >= 0 ? '+' : '') + cpFmtInr(m.dailyNet) + '/day',
     'Cash Trapped in COD Transit: ' + cpFmtInr(m.codTrapped),
@@ -4247,7 +4249,17 @@ function copyCashPulseSummary(btn) {
     'Runway Status: ' + m.runwayStatus,
     'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock)
   ].join('\n');
-  copyWithFallback(summary, btn);
+}
+
+function copyCashPulseSummary(btn) {
+  const m = computeCashPulseMetrics();
+  copyWithFallback(buildCashPulseBriefText(m), btn);
+}
+
+function openCashPulseWhatsAppBrief() {
+  const m = computeCashPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildCashPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 

@@ -141,6 +141,11 @@
               <input type="number" class="mono-input" id="cpGstOutflow" value="145000" min="0" step="5000" oninput="calcCashPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>Monthly Tax Reserve (&#8377;/mo)
+              <input type="number" class="mono-input" id="cpTaxReserve" value="0" min="0" step="5000" oninput="calcCashPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Models T+1 UPI settlements vs. T+N courier COD payouts, daily Meta/Google ad debits, COGS restocking, fixed salaries, and GSTR-3B outflow.</p>
         </div>
 
@@ -182,6 +187,7 @@
 
           <div class="tool-actions">
             <button type="button" id="cpCopyBriefBtn" class="btn btn-primary" onclick="copyCashPulseSummary(this)">Copy Founder Cashflow Brief</button>
+            <button type="button" id="cpWaBriefBtn" class="btn btn-outline" onclick="openCashPulseWhatsAppBrief()">1-Tap WhatsApp CFO Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportCashPulseCsv()">Download 90-Day CSV</button>
           </div>
           <p class="muted" id="cpActionNote" style="margin:4px 0 0;"></p>
@@ -269,9 +275,9 @@
 
   <script>
     const CASHPULSE_PRESETS = {
-      d2c_apparel: { openingBank: 450000, monthlyRev: 1800000, codShare: 62, codLag: 6, adSpend: 360000, cogsPack: 680000, fixedOverheads: 240000, gstOutflow: 145000 },
-      kirana:      { openingBank: 180000, monthlyRev: 750000,  codShare: 35, codLag: 2, adSpend: 25000,  cogsPack: 560000, fixedOverheads: 65000,  gstOutflow: 28000 },
-      agency:      { openingBank: 320000, monthlyRev: 480000,  codShare: 20, codLag: 15, adSpend: 30000, cogsPack: 45000,  fixedOverheads: 140000, gstOutflow: 62000 }
+      d2c_apparel: { openingBank: 450000, monthlyRev: 1800000, codShare: 62, codLag: 6, adSpend: 360000, cogsPack: 680000, fixedOverheads: 240000, gstOutflow: 145000, taxReserve: 0 },
+      kirana:      { openingBank: 180000, monthlyRev: 750000,  codShare: 35, codLag: 2, adSpend: 25000,  cogsPack: 560000, fixedOverheads: 65000,  gstOutflow: 28000,  taxReserve: 0 },
+      agency:      { openingBank: 320000, monthlyRev: 480000,  codShare: 20, codLag: 15, adSpend: 30000, cogsPack: 45000,  fixedOverheads: 140000, gstOutflow: 62000,  taxReserve: 0 }
     };
 
     function applyCashPulsePreset(key, btnEl) {
@@ -285,6 +291,8 @@
       document.getElementById('cpCogsPack').value = p.cogsPack;
       document.getElementById('cpFixedOverheads').value = p.fixedOverheads;
       document.getElementById('cpGstOutflow').value = p.gstOutflow;
+      var taxResEl = document.getElementById('cpTaxReserve');
+      if (taxResEl) taxResEl.value = p.taxReserve !== undefined ? p.taxReserve : 0;
 
       document.querySelectorAll('.cp-preset-btn').forEach(function(b) {
         b.classList.remove('active');
