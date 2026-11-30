@@ -2080,6 +2080,38 @@ function copyBillfoldPaymentReminder(btn) {
 }
 window.copyBillfoldPaymentReminder = copyBillfoldPaymentReminder;
 
+function openBillfoldWhatsAppReminder(btn) {
+  const toName = (document.getElementById('invTo')?.value || 'there').trim() || 'there';
+  const fromName = (document.getElementById('invFrom')?.value || 'Our Store').trim() || 'Our Store';
+  const invNum = (document.getElementById('invNum')?.value || 'Invoice').trim() || 'Invoice';
+  const invDate = (document.getElementById('invDate')?.value || '').trim();
+  const totalText = (document.getElementById('prevTotal')?.textContent || '₹0.00').trim();
+  const advPaid = Number(window._currentBillfoldAdvancePaid) || 0;
+  const balPay = Number(window._currentBillfoldBalancePayable);
+  const curSym = window._currentBillfoldCurrency || '₹';
+  const upiId = (document.getElementById('invUpi')?.value || '').trim();
+  const dueText = advPaid > 0 && Number.isFinite(balPay) ? `${curSym}${balPay.toFixed(2)}` : totalText;
+  const dateNote = invDate ? ` dated ${invDate}` : '';
+  const dueLine = window._currentBillfoldDueDateText
+    ? `\nDue Date: ${window._currentBillfoldDueDateText}${window._currentBillfoldTermsLabel ? ` (${window._currentBillfoldTermsLabel})` : ''}`
+    : '';
+  const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
+  const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window._lastBillfoldWaUrl = waUrl;
+  if (typeof window.open === 'function') {
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  }
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'Opening WhatsApp...';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  }
+  return waUrl;
+}
+window.openBillfoldWhatsAppReminder = openBillfoldWhatsAppReminder;
+
 function copyBillfoldWaMsg(btn) {
   const uri = window._currentBillfoldUpiUri || '';
   if (!uri) return;
