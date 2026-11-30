@@ -5570,6 +5570,31 @@ function calcTaxPulse() {
   setText('txAdvDec15', txFmtInr(annualAdv * 0.75));
   setText('txAdvMar15', txFmtInr(annualAdv));
 
+  const verdictEl = document.getElementById('tx44adVerdict');
+  if (verdictEl) {
+    const annualSales = m.sales * 12;
+    const tax44ad = annualSales * 0.06 * (m.incomeTaxRate / 100);
+    if (annualSales <= 0) {
+      verdictEl.textContent = 'Sec 44AD (6% Digital) vs Regular Books: Enter monthly taxable sales to check eligibility (up to ₹3 Cr/yr) and annual tax savings.';
+      verdictEl.style.borderColor = 'var(--border)';
+      verdictEl.style.background = '#f8fafc';
+    } else if (annualSales > 30000000) {
+      verdictEl.textContent = 'Sec 44AD Ineligible (> ₹3 Cr/yr): Annualized sales of ' + txFmtInr(annualSales) + ' exceed the ₹3 Cr Sec 44AD digital limit — Regular Books + Sec 44AB tax audit apply (' + txFmtInr(annualAdv) + '/yr tax at ' + m.profitMargin + '% margin).';
+      verdictEl.style.borderColor = '#fed7aa';
+      verdictEl.style.background = '#fff7ed';
+    } else if (m.profitMargin > 6) {
+      const saved44ad = Math.max(0, annualAdv - tax44ad);
+      verdictEl.textContent = 'Sec 44AD (6% Digital) Wins — Eligible (≤ ₹3 Cr): Presumptive tax is ' + txFmtInr(tax44ad) + '/yr vs ' + txFmtInr(annualAdv) + '/yr under Regular Books (' + m.profitMargin + '% margin), saving ' + txFmtInr(saved44ad) + '/yr with no Sec 44AB audit.';
+      verdictEl.style.borderColor = '#a7f3d0';
+      verdictEl.style.background = '#ecfdf5';
+    } else {
+      const savedReg = Math.max(0, tax44ad - annualAdv);
+      verdictEl.textContent = 'Regular Books Lower (Eligible ≤ ₹3 Cr): At ' + m.profitMargin + '% net margin, Regular Books tax (' + txFmtInr(annualAdv) + '/yr) is ' + txFmtInr(savedReg) + '/yr lower than Sec 44AD 6% (' + txFmtInr(tax44ad) + '/yr); declaring under 6% requires books & Sec 44AB audit.';
+      verdictEl.style.borderColor = '#bfdbfe';
+      verdictEl.style.background = '#eff6ff';
+    }
+  }
+
   const badgeEl = document.getElementById('txComplianceBadge');
   if (badgeEl) {
     badgeEl.textContent = m.complianceBadge;
@@ -5726,6 +5751,8 @@ function buildTaxPulseBriefText(m) {
     'Net GSTR-3B Cash Payable: ' + txFmtInr(m.netGstCash) + ' | Monthly Advance Tax Reserve: ' + txFmtInr(m.advanceTaxReserve),
     'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit),
     'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
+  ,
+    'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || '')
   ].join('\n');
 }
 
