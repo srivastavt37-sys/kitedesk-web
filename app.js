@@ -5345,12 +5345,17 @@ function computeShipPulseMetrics() {
   const isVolOvercharge = volWeight > deadWeight + 0.001;
   const slabStatus = isVolOvercharge ? 'Volumetric Overcharge' : 'Dead-Weight Optimal';
 
+  const gramsToNextSlab = chargeableGrams > 0 ? Math.max(0, slabGrams - chargeableGrams) : 500;
+  const gramsOverPrevSlab = slabCount > 1 ? Math.max(0, chargeableGrams - ((slabCount - 1) * 500)) : 0;
+  const monthlySlabStepDelta = addonRate * (1 + rtoRate / 100) * orders;
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
     codShare, codFee, rtoRate, orders,
-    volWeight, chargeableWeight, chargeableGrams, slabGrams, forwardCost,
+    volWeight, chargeableWeight, chargeableGrams, slabCount, slabGrams, forwardCost,
     blendedCodFee, rtoReverseDrag, blendedLogistics, monthlySpend,
-    heightTrimAnnualSavings, slabStatus, isVolOvercharge
+    heightTrimAnnualSavings, slabStatus, isVolOvercharge,
+    gramsToNextSlab, gramsOverPrevSlab, monthlySlabStepDelta
   };
 }
 
@@ -5374,6 +5379,39 @@ function calcShipPulse() {
   if (statusEl) {
     statusEl.textContent = m.slabStatus;
     statusEl.style.color = m.isVolOvercharge ? '#dc2626' : '#059669';
+  }
+
+  const slabAlertEl = document.getElementById('spSlabAlert');
+  if (slabAlertEl) {
+    if (m.chargeableGrams <= 0) {
+      slabAlertEl.textContent = 'Enter box dimensions or dead weight to check 500g courier slab headroom.';
+      slabAlertEl.style.background = '#f8fafc';
+      slabAlertEl.style.borderColor = 'var(--border)';
+      slabAlertEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.slabCount > 1 && m.gramsOverPrevSlab <= 100) {
+      const prevSlab = (m.slabCount - 1) * 500;
+      slabAlertEl.textContent = 'Slab Jump Alert: ' + m.gramsOverPrevSlab.toLocaleString('en-IN') + 'g over the ' + prevSlab.toLocaleString('en-IN') + 'g slab. Trimming ' + m.gramsOverPrevSlab.toLocaleString('en-IN') + 'g of packaging saves ' + shpFmtInr(m.monthlySlabStepDelta) + '/month (' + shpFmtInr(m.monthlySlabStepDelta * 12) + '/year).';
+      slabAlertEl.style.background = '#fef2f2';
+      slabAlertEl.style.borderColor = '#fecaca';
+      slabAlertEl.style.color = '#991b1b';
+    } else if (m.slabCount > 1) {
+      const prevSlab = (m.slabCount - 1) * 500;
+      slabAlertEl.textContent = 'Slab Margin: ' + m.gramsToNextSlab.toLocaleString('en-IN') + 'g left before the ' + (m.slabGrams + 500).toLocaleString('en-IN') + 'g slab (' + m.gramsOverPrevSlab.toLocaleString('en-IN') + 'g above ' + prevSlab.toLocaleString('en-IN') + 'g; dropping 1 slab saves ' + shpFmtInr(m.monthlySlabStepDelta) + '/month).';
+      slabAlertEl.style.background = '#fffbeb';
+      slabAlertEl.style.borderColor = '#fde68a';
+      slabAlertEl.style.color = '#92400e';
+    } else {
+      slabAlertEl.textContent = 'Slab Headroom: ' + m.gramsToNextSlab.toLocaleString('en-IN') + 'g remaining before hitting the 1,000g slab (+' + shpFmtInr(m.monthlySlabStepDelta) + '/month if crossed).';
+      if (m.gramsToNextSlab < 80) {
+        slabAlertEl.style.background = '#fffbeb';
+        slabAlertEl.style.borderColor = '#fde68a';
+        slabAlertEl.style.color = '#92400e';
+      } else {
+        slabAlertEl.style.background = '#f0fdf4';
+        slabAlertEl.style.borderColor = '#bbf7d0';
+        slabAlertEl.style.color = '#166534';
+      }
+    }
   }
 
   const noteEl = document.getElementById('shpActionNote');
@@ -5541,6 +5579,7 @@ function buildShipPulseBriefText(m) {
     'Chargeable Slab: ' + m.slabGrams + 'g (' + m.slabStatus + ') | Forward Shipping: ' + shpFmtInr(m.forwardCost),
     'COD (' + m.codShare.toFixed(0) + '% @ ' + shpFmtInr(m.codFee) + ') + RTO (' + m.rtoRate.toFixed(0) + '%) Blended Logistics / Order: ' + shpFmtInr(m.blendedLogistics),
     'Monthly Courier Spend (' + m.orders.toLocaleString('en-IN') + ' orders): ' + shpFmtInr(m.monthlySpend),
+    'Next-Slab Headroom: ' + m.gramsToNextSlab + 'g before ' + (m.slabGrams + 500) + 'g slab (1-slab step = ' + shpFmtInr(m.monthlySlabStepDelta) + '/mo)',
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings)
   ].join('\n');
 }
