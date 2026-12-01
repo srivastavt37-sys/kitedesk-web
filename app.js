@@ -4938,6 +4938,9 @@ function computeAdPulseMetrics() {
   const breakEvenMer = grossMarginPct > 0 ? 100 / grossMarginPct : 0;
   const breakEvenRoas = (grossMarginPct > 0 && rtoRatePct < 100) ? breakEvenMer / (1 - rtoRatePct / 100) : 0;
   const maxSafeCpc = (cvr / 100) * (1 - rtoRatePct / 100) * aov * (grossMarginPct / 100);
+  const perOrderContrib = estOrders > 0 ? firstOrderContrib / estOrders : 0;
+  const cacHeadroom = perOrderContrib - blendedCpa;
+  const requiredRepeatMult = (firstOrderContrib > 0 && adSpend > 0) ? (adSpend / firstOrderContrib) : 0;
 
   let paybackStatus = 'Negative Unit Economics';
   if (estOrders > 0 && adSpend > 0) {
@@ -4971,6 +4974,9 @@ function computeAdPulseMetrics() {
     breakEvenMer,
     breakEvenRoas,
     maxSafeCpc,
+    perOrderContrib,
+    cacHeadroom,
+    requiredRepeatMult,
     paybackStatus
   };
 }
@@ -4990,7 +4996,7 @@ function calcAdPulse() {
   const beMerEl = document.getElementById('apBreakEvenMer');
   const beRoasEl = document.getElementById('apBreakEvenRoas');
   const maxCpcEl = document.getElementById('apMaxSafeCpc');
-  const noteEl = document.getElementById('apActionNote');
+  const verdictEl = document.getElementById('apPaybackVerdict');
 
   if (ordersEl) ordersEl.textContent = m.estOrders.toLocaleString('en-IN') + ' orders';
   if (cpaEl) cpaEl.textContent = m.estOrders > 0 ? apFmtInr(m.blendedCpa) : '₹0';
@@ -5018,13 +5024,27 @@ function calcAdPulse() {
     maxCpcEl.style.color = (m.cpc > 0 && m.cpc <= m.maxSafeCpc) ? '#059669' : '#b91c1c';
   }
 
-  if (noteEl) {
-    if (m.paybackStatus === 'Profitable Day 1') {
-      noteEl.textContent = 'Scale-ready: Delivered MER (' + m.blendedMer.toFixed(2) + '×) clears your ' + m.breakEvenMer.toFixed(2) + '× break-even MER on Day 1, generating ' + apFmtInr(m.firstOrderNetProfit) + ' net ad profit.';
+  if (verdictEl) {
+    if (m.adSpend <= 0 || m.estOrders <= 0) {
+      verdictEl.textContent = 'Enter monthly ad budget, CPC, and CVR to check whether Order 1 covers Blended CAC.';
+      verdictEl.style.background = '#f8fafc';
+      verdictEl.style.borderColor = 'var(--border)';
+      verdictEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.paybackStatus === 'Profitable Day 1') {
+      verdictEl.textContent = 'Order-1 Payback Guardrail PASS: Net contribution (' + apFmtInr(m.perOrderContrib) + '/order after ' + m.rtoRatePct.toFixed(0) + '% RTO) covers Blended CAC (' + apFmtInr(m.blendedCpa) + ') with +' + apFmtInr(m.cacHeadroom) + '/order headroom. Delivered MER ' + m.blendedMer.toFixed(2) + '× clears ' + m.breakEvenMer.toFixed(2) + '× break-even.';
+      verdictEl.style.background = '#f0fdf4';
+      verdictEl.style.borderColor = '#bbf7d0';
+      verdictEl.style.color = '#166534';
     } else if (m.paybackStatus === 'Breaks Even via Repeat') {
-      noteEl.textContent = 'Repeat-dependent: First orders lose ' + apFmtInr(Math.abs(m.firstOrderNetProfit)) + ', but ' + m.repeatMult.toFixed(2) + '× 90-day repeat lifts cohort net profit to ' + apFmtInr(m.ltvNetProfit) + '. Check CashPulse runway before scaling.';
+      verdictEl.textContent = 'Order-1 Payback Guardrail WARN (Repeat-Dependent): Order 1 contribution (' + apFmtInr(m.perOrderContrib) + '/order) falls ' + apFmtInr(Math.abs(m.cacHeadroom)) + '/order short of CAC (' + apFmtInr(m.blendedCpa) + '). Needs ' + m.requiredRepeatMult.toFixed(2) + '× 90-day repeat to break even; ' + m.repeatMult.toFixed(2) + '× yields ' + apFmtInr(m.ltvNetProfit) + ' cohort profit.';
+      verdictEl.style.background = '#fffbeb';
+      verdictEl.style.borderColor = '#fde68a';
+      verdictEl.style.color = '#92400e';
     } else {
-      noteEl.textContent = 'Stop-loss alert: Blended MER (' + m.blendedMer.toFixed(2) + '×) sits below your ' + m.breakEvenMer.toFixed(2) + '× break-even MER. Lower RTO, lift AOV via bundles, or cut CPC before adding budget.';
+      verdictEl.textContent = 'Order-1 Payback Guardrail FAIL (Stop-Loss): Order 1 loses ' + apFmtInr(Math.abs(m.cacHeadroom)) + '/order and ' + m.repeatMult.toFixed(2) + '× 90-day repeat still loses ' + apFmtInr(Math.abs(m.ltvNetProfit)) + '/mo. Cut CPC below ₹' + m.maxSafeCpc.toFixed(2) + ' or trim RTO before scaling.';
+      verdictEl.style.background = '#fef2f2';
+      verdictEl.style.borderColor = '#fecaca';
+      verdictEl.style.color = '#991b1b';
     }
   }
 }
@@ -5190,7 +5210,7 @@ function buildAdPulseBriefText(m) {
     'Max Safe CPC (Day-1 Break-Even): ₹' + m.maxSafeCpc.toFixed(2),
     'First-Order Net Ad Profit: ' + apFmtInr(m.firstOrderNetProfit),
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
-    'Payback Status: ' + m.paybackStatus
+    'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)'
   ].join('\n');
 }
 
