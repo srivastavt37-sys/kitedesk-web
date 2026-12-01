@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>RetainPulse by KiteDesk &mdash; Indian D2C Customer LTV, Repeat-Rate &amp; WhatsApp Retention ROI Calculator</title>
+  <meta name="description" content="Free 100% client-side Customer LTV, Repeat-Rate & WhatsApp Retention ROI Calculator for Indian D2C brands. Model 12-month Net Contribution LTV, LTV:CAC, Order-1 vs Repeat profit split, and +5% retention uplift in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/retainpulse.html" />
+  <meta property="og:title" content="RetainPulse by KiteDesk — Indian D2C Customer LTV & WhatsApp Retention ROI Calculator" />
+  <meta property="og:description" content="Calculate 12-Month Net Contribution LTV, LTV:CAC Ratio, Order-1 vs Repeat Profit Split, Retention ROI, and +5% Repeat Rate Uplift in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/retainpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RetainPulse Indian D2C Customer LTV, Repeat-Rate & WhatsApp Retention ROI Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/retainpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Customer LTV, Repeat-Rate & WhatsApp Retention ROI Calculator for Indian D2C brands.",
+  "featureList": [
+    "12-Month Net Contribution LTV and LTV:CAC Ratio in INR",
+    "Order-1 vs Repeat Profit Split and WhatsApp Retention ROI",
+    "+5% Repeat Rate Uplift Simulator showing extra monthly and annual net profit",
+    "3 Indian D2C category presets (Skincare Refill, Specialty Coffee, Apparel/Footwear)",
+    "localStorage saved cohort scenarios, CSV export, and 1-Tap WhatsApp Retention Brief"
+  ]
+}
+  </script>
+</head>
+<body data-brand="retainpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="retainpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></span>
+          <span>RetainPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="stockpulse.html">StockPulse</a>
+        <a href="adpulse.html">AdPulse</a>
+        <a href="shippulse.html">ShipPulse</a>
+        <a href="taxpulse.html">TaxPulse</a>
+        <a href="retainpulse.html" class="active">RetainPulse</a>
+        <a href="tools.html">Tools</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
+          <div>
+            <h1>RetainPulse &mdash; Customer LTV, Repeat-Rate &amp; WhatsApp Retention ROI</h1>
+            <p>Measure 12-month Net Contribution LTV, Order-1 vs Repeat profit split, and how much extra profit a +5% repeat lift prints in INR.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian D2C Cohort Presets">
+          <button type="button" class="chip rp-preset-btn active" onclick="applyRetainPulsePreset('skincare_refill', this)">Skincare Refill (45d)</button>
+          <button type="button" class="chip rp-preset-btn" onclick="applyRetainPulsePreset('specialty_coffee', this)">Specialty Coffee (30d)</button>
+          <button type="button" class="chip rp-preset-btn" onclick="applyRetainPulsePreset('apparel_footwear', this)">Apparel / Footwear (90d)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="rpSavedBar" aria-label="Saved Cohort Scenarios" style="margin-bottom: 14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Cohort Scenarios</span>
+          <div id="rpSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveRetainPulseCohort()">+ Save Cohort</button>
+          <button type="button" id="rpClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearRetainPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Monthly Acquisition &amp; Unit Economics</h3>
+          <div class="form-row">
+            <label>Cohort / Brand Label
+              <input type="text" id="rpLabel" value="Skincare Refill (45d) — Serum &amp; Cleanser" maxlength="56" oninput="calcRetainPulse()" />
+            </label>
+            <label>Monthly New Buyers
+              <input type="number" class="mono-input" id="rpNewBuyers" value="800" min="1" step="10" oninput="calcRetainPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Order-1 AOV (&#8377;)
+              <input type="number" class="mono-input" id="rpOrder1Aov" value="1199" min="0" step="50" oninput="calcRetainPulse()" />
+            </label>
+            <label>Gross Margin (%)
+              <input type="number" class="mono-input" id="rpMarginPct" value="62" min="0" max="100" step="1" oninput="calcRetainPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Avg Acquisition CAC (&#8377;)
+              <input type="number" class="mono-input" id="rpCac" value="650" min="0" step="25" oninput="calcRetainPulse()" />
+            </label>
+            <label>Monthly Retention / WhatsApp Spend (&#8377;)
+              <input type="number" class="mono-input" id="rpRetentionSpend" value="18000" min="0" step="500" oninput="calcRetainPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. 12-Month Repeat Cohort Behaviour</h3>
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+            <label>Repeat Purchase Rate (%)
+              <input type="number" class="mono-input" id="rpRepeatRate" value="28" min="0" max="100" step="1" oninput="calcRetainPulse()" />
+            </label>
+            <label>Avg Repeat Orders / Retained Buyer
+              <input type="number" class="mono-input" id="rpRepeatOrders" value="2.2" min="0" max="24" step="0.1" oninput="calcRetainPulse()" />
+            </label>
+            <label>Repeat AOV (&#8377;)
+              <input type="number" class="mono-input" id="rpRepeatAov" value="1349" min="0" step="50" oninput="calcRetainPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">12-Month Net Contribution LTV subtracts Acquisition CAC and per-buyer WhatsApp/retention spend from total gross contribution across Order 1 and repeat orders.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. 12-Month LTV, Profit Split &amp; Retention ROI</h3>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span>12-Month Net Contribution LTV</span><strong id="rpLtv12m">&#8377;0</strong></div>
+            <div class="kpi-box"><span>LTV : CAC Ratio (Gross Contrib)</span><strong id="rpLtvCacRatio">0.0x</strong></div>
+            <div class="kpi-box"><span>WhatsApp Retention ROI</span><strong id="rpRetentionRoi">0.0x</strong></div>
+            <div class="kpi-box"><span>Cohort Health</span><strong id="rpVerdictBadge">Healthy Cohort</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Order-1 Net Profit (After CAC)</span><strong id="rpOrder1Profit">&#8377;0</strong></div>
+            <div style="width:100%;"><span>12-Month Repeat Contribution Profit</span><strong id="rpRepeatProfit" style="color:#059669;">&#8377;0</strong></div>
+            <div style="width:100%;"><span>Order-1 vs Repeat Profit Split</span><strong id="rpProfitSplitPct">0% / 0%</strong></div>
+            <div style="width:100%;"><span>Net Cohort Profit (After CAC &amp; Retention)</span><strong id="rpNetCohortProfit" style="color:var(--brand);">&#8377;0</strong></div>
+            <div style="width:100%;"><span>+5% Repeat Rate Uplift Potential</span><strong id="rpUpliftPreview" style="color:#059669;">+&#8377;0/mo (+&#8377;0/yr)</strong></div>
+          </div>
+
+          <div id="rpSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="simulateRetainPulseUplift()">Simulate +5% Repeat Rate</button>
+            <button type="button" id="rpSimResetBtn" class="btn btn-secondary" onclick="resetRetainPulseSim()" style="display:none;">Reset Simulator</button>
+            <button type="button" class="btn btn-outline" onclick="openRetainPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="copyRetainPulseBrief(this)">Copy Retention Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportRetainPulseCsv()">Export Cohort (.csv)</button>
+          </div>
+          <p class="muted" id="rpActionNote" style="margin:6px 0 0;"></p>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian D2C Cohort Benchmarks</span>
+        <h2 style="margin-top:4px;">90-Day &amp; 12-Month Repeat-Rate Guardrails Across Indian Categories</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">D2C Category</th>
+                <th style="padding:10px 8px;">Replenishment Window</th>
+                <th style="padding:10px 8px;">Healthy Repeat Rate</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Skincare &amp; Personal Care</strong></td>
+                <td style="padding:10px 8px;">40&ndash;55 days</td>
+                <td style="padding:10px 8px;">26%&ndash;36% in 12 months</td>
+                <td style="padding:10px 8px;">Send day-38 WhatsApp refill flows via <a href="tapping.html">TapPing</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Specialty Coffee &amp; Gourmet F&amp;B</strong></td>
+                <td style="padding:10px 8px;">25&ndash;35 days</td>
+                <td style="padding:10px 8px;">34%&ndash;45% in 12 months</td>
+                <td style="padding:10px 8px;">Check paid acquisition payback in <a href="adpulse.html">AdPulse</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Apparel &amp; Footwear</strong></td>
+                <td style="padding:10px 8px;">75&ndash;110 days</td>
+                <td style="padding:10px 8px;">18%&ndash;25% in 12 months</td>
+                <td style="padding:10px 8px;">Verify RTO &amp; courier slab impact in <a href="marginmint.html">MarginMint</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, and RetainPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+
+  <script>
+    const RETAINPULSE_PRESETS = {
+      skincare_refill:  { label: 'Skincare Refill (45d) — Serum & Cleanser', newBuyers: 800,  order1Aov: 1199, marginPct: 62, repeatRate: 28, repeatOrders: 2.2, repeatAov: 1349, cac: 650, retentionSpend: 18000 },
+      specialty_coffee: { label: 'Specialty Coffee (30d) — Roast Subscription', newBuyers: 600,  order1Aov: 799,  marginPct: 54, repeatRate: 38, repeatOrders: 3.1, repeatAov: 899,  cac: 420, retentionSpend: 14000 },
+      apparel_footwear: { label: 'Apparel / Footwear (90d) — Core Sneakers',  newBuyers: 1000, order1Aov: 1899, marginPct: 52, repeatRate: 19, repeatOrders: 1.5, repeatAov: 1999, cac: 820, retentionSpend: 22000 }
+    };
+
+    function applyRetainPulsePreset(key, btnEl) {
+      const p = RETAINPULSE_PRESETS[key];
+      if (!p) return;
+      document.getElementById('rpLabel').value = p.label;
+      document.getElementById('rpNewBuyers').value = p.newBuyers;
+      document.getElementById('rpOrder1Aov').value = p.order1Aov;
+      document.getElementById('rpMarginPct').value = p.marginPct;
+      document.getElementById('rpRepeatRate').value = p.repeatRate;
+      document.getElementById('rpRepeatOrders').value = p.repeatOrders;
+      document.getElementById('rpRepeatAov').value = p.repeatAov;
+      document.getElementById('rpCac').value = p.cac;
+      document.getElementById('rpRetentionSpend').value = p.retentionSpend;
+
+      document.querySelectorAll('.rp-preset-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+
+      if (typeof resetRetainPulseSim === 'function') {
+        rpSimBaseline = null;
+        var b = document.getElementById('rpSimBanner');
+        var rb = document.getElementById('rpSimResetBtn');
+        if (b) { b.style.display = 'none'; b.textContent = ''; }
+        if (rb) rb.style.display = 'none';
+      }
+      if (typeof calcRetainPulse === 'function') {
+        calcRetainPulse();
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

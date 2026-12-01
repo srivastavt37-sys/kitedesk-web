@@ -81,6 +81,12 @@ body[data-brand="shippulse"] {
   --brand-soft: #d1fae5;
   --brand-accent: #d97706;
 }
+body[data-brand="retainpulse"] {
+  --brand: #7c3aed;
+  --brand-dark: #5b21b6;
+  --brand-soft: #ede9fe;
+  --brand-accent: #f59e0b;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }

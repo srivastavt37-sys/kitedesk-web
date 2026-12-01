@@ -808,6 +808,10 @@ buildWhatsApp();
     calcTaxPulse();
     renderSavedTaxPulseBar();
   }
+  if (document.getElementById("rpNewBuyers")) {
+    calcRetainPulse();
+    renderSavedRetainPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -5994,4 +5998,294 @@ function resetTaxPulseSim() {
   }
   if (resetBtn) resetBtn.style.display = 'none';
   calcTaxPulse();
+}
+
+
+/* === RetainPulse — Indian D2C Customer LTV, Repeat-Rate & WhatsApp Retention ROI === */
+const RP_SAVED_KEY = 'rp_saved_cohorts';
+
+function rpFmtInr(n) {
+  const v = Number.isFinite(n) ? n : 0;
+  const sign = v < 0 ? '-' : '';
+  return sign + '\u20b9' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+}
+
+function computeRetainPulseMetrics(overrideRepeatRate) {
+  const label = (document.getElementById('rpLabel')?.value || 'Skincare Refill (45d)').trim();
+  const newBuyers = Math.max(1, parseFloat(document.getElementById('rpNewBuyers')?.value) || 0);
+  const order1Aov = Math.max(0, parseFloat(document.getElementById('rpOrder1Aov')?.value) || 0);
+  const marginPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('rpMarginPct')?.value) || 0));
+  const rawRepeat = overrideRepeatRate !== undefined ? overrideRepeatRate : (parseFloat(document.getElementById('rpRepeatRate')?.value) || 0);
+  const repeatRate = Math.max(0, Math.min(100, rawRepeat));
+  const repeatOrders = Math.max(0, parseFloat(document.getElementById('rpRepeatOrders')?.value) || 0);
+  const repeatAov = Math.max(0, parseFloat(document.getElementById('rpRepeatAov')?.value) || 0);
+  const cac = Math.max(0, parseFloat(document.getElementById('rpCac')?.value) || 0);
+  const retentionSpend = Math.max(0, parseFloat(document.getElementById('rpRetentionSpend')?.value) || 0);
+
+  const mFrac = marginPct / 100;
+  const rFrac = repeatRate / 100;
+
+  const order1GrossContribPerBuyer = order1Aov * mFrac;
+  const repeatGrossContribPerBuyer = rFrac * repeatOrders * repeatAov * mFrac;
+  const grossLtv12m = order1GrossContribPerBuyer + repeatGrossContribPerBuyer;
+  const retentionPerBuyer = retentionSpend / newBuyers;
+  const netLtv12m = grossLtv12m - cac - retentionPerBuyer;
+
+  const ltvCacRatio = cac > 0 ? (grossLtv12m / cac) : (grossLtv12m > 0 ? 99.9 : 0);
+
+  const order1NetProfit = (order1GrossContribPerBuyer - cac) * newBuyers;
+  const repeatContribProfit = repeatGrossContribPerBuyer * newBuyers;
+  const netCohortProfit = order1NetProfit + repeatContribProfit - retentionSpend;
+
+  const totalPositiveProfit = Math.max(0, order1NetProfit) + Math.max(0, repeatContribProfit);
+  const order1SharePct = totalPositiveProfit > 0 ? (Math.max(0, order1NetProfit) / totalPositiveProfit) * 100 : 0;
+  const repeatSharePct = totalPositiveProfit > 0 ? (Math.max(0, repeatContribProfit) / totalPositiveProfit) * 100 : 0;
+
+  const retentionRoi = retentionSpend > 0 ? (repeatContribProfit / retentionSpend) : (repeatContribProfit > 0 ? 99.9 : 0);
+
+  // +5% repeat rate uplift math
+  const upliftRate = Math.min(100, repeatRate + 5);
+  const upliftRepeatContrib = (upliftRate / 100) * repeatOrders * repeatAov * mFrac * newBuyers;
+  const upliftMonthlyProfit = Math.max(0, upliftRepeatContrib - repeatContribProfit);
+  const upliftAnnualProfit = upliftMonthlyProfit * 12;
+
+  let verdict = 'Healthy LTV:CAC (>3.0x)';
+  let verdictColor = '#059669';
+  if (netCohortProfit < 0) {
+    verdict = 'Loss-Making Cohort';
+    verdictColor = '#dc2626';
+  } else if (ltvCacRatio < 2.0) {
+    verdict = 'Thin LTV:CAC (<2.0x)';
+    verdictColor = '#d97706';
+  } else if (ltvCacRatio < 3.0) {
+    verdict = 'Payback Watch (2-3x)';
+    verdictColor = '#0284c7';
+  }
+
+  return {
+    label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
+    grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
+    order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
+    verdict, verdictColor
+  };
+}
+
+function calcRetainPulse() {
+  const m = computeRetainPulseMetrics();
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  setTxt('rpLtv12m', rpFmtInr(m.netLtv12m));
+  setTxt('rpLtvCacRatio', m.ltvCacRatio.toFixed(1) + 'x');
+  setTxt('rpRetentionRoi', m.retentionRoi.toFixed(1) + 'x');
+  setTxt('rpOrder1Profit', rpFmtInr(m.order1NetProfit));
+  setTxt('rpRepeatProfit', rpFmtInr(m.repeatContribProfit));
+  setTxt('rpProfitSplitPct', Math.round(m.order1SharePct) + '% Order-1 / ' + Math.round(m.repeatSharePct) + '% Repeat');
+  setTxt('rpNetCohortProfit', rpFmtInr(m.netCohortProfit));
+  setTxt('rpUpliftPreview', '+' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr)');
+
+  const badgeEl = document.getElementById('rpVerdictBadge');
+  if (badgeEl) {
+    badgeEl.textContent = m.verdict;
+    badgeEl.style.color = m.verdictColor;
+  }
+
+  const noteEl = document.getElementById('rpActionNote');
+  if (noteEl) {
+    noteEl.textContent = 'Each cohort of ' + m.newBuyers + ' buyers generates ' + rpFmtInr(m.netCohortProfit) + ' 12-month net profit (' + rpFmtInr(m.netLtv12m) + ' net LTV/buyer). Lifting repeat rate by +5% adds ' + rpFmtInr(m.upliftMonthlyProfit) + '/mo.';
+  }
+}
+
+function getSavedRetainPulseCohorts() {
+  try {
+    const raw = localStorage.getItem(RP_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(0, 8);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function renderSavedRetainPulseBar() {
+  const container = document.getElementById('rpSavedList');
+  const clearBtn = document.getElementById('rpClearSavedBtn');
+  if (!container) return;
+  const list = getSavedRetainPulseCohorts();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved cohorts yet. Click "+ Save Cohort" to compare category LTV scenarios.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const label = escapeHtml(item.label || 'Cohort');
+    const ltv = escapeHtml(rpFmtInr(item.netLtv12m || 0));
+    return `<span class="bf-saved-chip" onclick="loadRetainPulseCohort(${idx})" title="Click to load cohort">${label} &bull; ${ltv} <button type="button" class="bf-chip-del" aria-label="Delete saved cohort" onclick="deleteRetainPulseCohort(${idx}, event)">&times;</button></span>`;
+  }).join('');
+}
+
+function saveRetainPulseCohort() {
+  const m = computeRetainPulseMetrics();
+  const list = getSavedRetainPulseCohorts();
+  const existingIdx = list.findIndex(x => (x.label || '').toLowerCase() === m.label.toLowerCase());
+  const entry = {
+    label: m.label, newBuyers: m.newBuyers, order1Aov: m.order1Aov, marginPct: m.marginPct,
+    repeatRate: m.repeatRate, repeatOrders: m.repeatOrders, repeatAov: m.repeatAov,
+    cac: m.cac, retentionSpend: m.retentionSpend, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
+  };
+  if (existingIdx >= 0) list.splice(existingIdx, 1);
+  list.unshift(entry);
+  try {
+    localStorage.setItem(RP_SAVED_KEY, JSON.stringify(list.slice(0, 8)));
+  } catch (e) {}
+  renderSavedRetainPulseBar();
+}
+
+function loadRetainPulseCohort(idx) {
+  const list = getSavedRetainPulseCohorts();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  setVal('rpLabel', item.label);
+  setVal('rpNewBuyers', item.newBuyers);
+  setVal('rpOrder1Aov', item.order1Aov);
+  setVal('rpMarginPct', item.marginPct);
+  setVal('rpRepeatRate', item.repeatRate);
+  setVal('rpRepeatOrders', item.repeatOrders);
+  setVal('rpRepeatAov', item.repeatAov);
+  setVal('rpCac', item.cac);
+  setVal('rpRetentionSpend', item.retentionSpend);
+  document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
+  calcRetainPulse();
+}
+
+function deleteRetainPulseCohort(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const list = getSavedRetainPulseCohorts();
+  list.splice(idx, 1);
+  try {
+    localStorage.setItem(RP_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+  renderSavedRetainPulseBar();
+}
+
+function clearRetainPulseSaved() {
+  try {
+    localStorage.removeItem(RP_SAVED_KEY);
+  } catch (e) {}
+  renderSavedRetainPulseBar();
+}
+
+function exportRetainPulseCsv() {
+  const saved = getSavedRetainPulseCohorts();
+  const m = computeRetainPulseMetrics();
+  const items = saved.length ? saved : [m];
+  const headers = [
+    'Cohort Label', 'Monthly New Buyers', 'Order-1 AOV (INR)', 'Gross Margin (%)',
+    'Repeat Rate (%)', 'Repeat Orders / Retained', 'Repeat AOV (INR)', 'CAC (INR)',
+    'Monthly Retention Spend (INR)', '12M Net LTV (INR)', 'LTV:CAC Ratio', 'Retention ROI',
+    'Net Cohort Profit (INR)', '+5% Uplift Profit/Mo (INR)'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(item => {
+    const nb = Math.max(1, parseFloat(item.newBuyers) || 1);
+    const o1 = Math.max(0, parseFloat(item.order1Aov) || 0);
+    const mp = Math.max(0, Math.min(100, parseFloat(item.marginPct) || 0)) / 100;
+    const rr = Math.max(0, Math.min(100, parseFloat(item.repeatRate) || 0)) / 100;
+    const ro = Math.max(0, parseFloat(item.repeatOrders) || 0);
+    const ra = Math.max(0, parseFloat(item.repeatAov) || 0);
+    const cac = Math.max(0, parseFloat(item.cac) || 0);
+    const rs = Math.max(0, parseFloat(item.retentionSpend) || 0);
+    const gLtv = o1 * mp + rr * ro * ra * mp;
+    const nLtv = gLtv - cac - (rs / nb);
+    const ratio = cac > 0 ? gLtv / cac : 0;
+    const repProf = rr * ro * ra * mp * nb;
+    const rRoi = rs > 0 ? repProf / rs : 0;
+    const netProf = (o1 * mp - cac) * nb + repProf - rs;
+    const upProf = Math.max(0, (Math.min(1, rr + 0.05) - rr) * ro * ra * mp * nb);
+    rows.push([
+      item.label || 'Cohort', Math.round(nb), Math.round(o1), Math.round(mp * 100),
+      Math.round(rr * 100), ro, Math.round(ra), Math.round(cac), Math.round(rs),
+      Math.round(nLtv), ratio.toFixed(1) + 'x', rRoi.toFixed(1) + 'x', Math.round(netProf), Math.round(upProf)
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-retainpulse-cohorts.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildRetainPulseBriefText(m) {
+  return [
+    'D2C Cohort LTV & Retention Brief — ' + m.label + ' (RetainPulse by KiteDesk)',
+    'New Buyers/mo: ' + m.newBuyers + ' | Order-1 AOV: ' + rpFmtInr(m.order1Aov) + ' | Margin: ' + m.marginPct + '% | CAC: ' + rpFmtInr(m.cac),
+    'Repeat Rate: ' + m.repeatRate + '% | Repeat Orders/Retained: ' + m.repeatOrders + 'x @ ' + rpFmtInr(m.repeatAov),
+    '12-Month Net Contribution LTV: ' + rpFmtInr(m.netLtv12m) + ' | LTV:CAC: ' + m.ltvCacRatio.toFixed(1) + 'x (' + m.verdict + ')',
+    'Order-1 Net Profit: ' + rpFmtInr(m.order1NetProfit) + ' | 12M Repeat Profit: ' + rpFmtInr(m.repeatContribProfit),
+    'WhatsApp/Retention Spend: ' + rpFmtInr(m.retentionSpend) + '/mo -> Retention ROI: ' + m.retentionRoi.toFixed(1) + 'x',
+    '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)'
+  ].join('\n');
+}
+
+function copyRetainPulseBrief(btn) {
+  const m = computeRetainPulseMetrics();
+  copyWithFallback(buildRetainPulseBriefText(m), btn);
+}
+
+function openRetainPulseWhatsAppBrief() {
+  const m = computeRetainPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildRetainPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+let rpSimBaseline = null;
+
+function simulateRetainPulseUplift() {
+  const rrEl = document.getElementById('rpRepeatRate');
+  if (!rrEl) return;
+
+  if (!rpSimBaseline) {
+    const baseM = computeRetainPulseMetrics();
+    rpSimBaseline = {
+      repeatRate: baseM.repeatRate,
+      netCohortProfit: baseM.netCohortProfit,
+      netLtv12m: baseM.netLtv12m
+    };
+  }
+
+  const nextRate = Math.min(100, rpSimBaseline.repeatRate + 5);
+  rrEl.value = nextRate;
+  calcRetainPulse();
+  const simM = computeRetainPulseMetrics();
+  const extraMo = Math.max(0, simM.netCohortProfit - rpSimBaseline.netCohortProfit);
+  const extraYr = extraMo * 12;
+
+  const banner = document.getElementById('rpSimBanner');
+  const resetBtn = document.getElementById('rpSimResetBtn');
+  if (banner) {
+    banner.style.display = 'block';
+    banner.textContent = '+5% Repeat Uplift Active (' + rpSimBaseline.repeatRate + '% -> ' + nextRate + '%): Net Cohort Profit rises from ' + rpFmtInr(rpSimBaseline.netCohortProfit) + ' to ' + rpFmtInr(simM.netCohortProfit) + ' — adding +' + rpFmtInr(extraMo) + '/month (+' + rpFmtInr(extraYr) + '/year).';
+  }
+  if (resetBtn) resetBtn.style.display = 'inline-flex';
+}
+
+function resetRetainPulseSim() {
+  if (!rpSimBaseline) return;
+  const rrEl = document.getElementById('rpRepeatRate');
+  if (rrEl) rrEl.value = rpSimBaseline.repeatRate;
+  rpSimBaseline = null;
+
+  const banner = document.getElementById('rpSimBanner');
+  const resetBtn = document.getElementById('rpSimResetBtn');
+  if (banner) {
+    banner.style.display = 'none';
+    banner.textContent = '';
+  }
+  if (resetBtn) resetBtn.style.display = 'none';
+  calcRetainPulse();
 }
