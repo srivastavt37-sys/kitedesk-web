@@ -6062,10 +6062,31 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
     verdictColor = '#0284c7';
   }
 
+  const cacGapPerBuyer = Math.max(0, cac - order1GrossContribPerBuyer);
+  const monthlyRepeatContribPerBuyer = repeatGrossContribPerBuyer / 12;
+  let paybackMonths = 0;
+  let paybackLabel = 'Order 1 (0.0 mo)';
+  if (cacGapPerBuyer > 0) {
+    if (monthlyRepeatContribPerBuyer > 0) {
+      paybackMonths = cacGapPerBuyer / monthlyRepeatContribPerBuyer;
+      paybackLabel = paybackMonths.toFixed(1) + ' mo' + (paybackMonths > 12 ? ' (>12m Watch)' : '');
+    } else {
+      paybackMonths = 999;
+      paybackLabel = 'Unrecovered (0 repeat)';
+    }
+  }
+
+  const preRetentionCohortProfit = order1NetProfit + repeatContribProfit;
+  const maxSafeMonthlyRetentionBudget = Math.max(0, preRetentionCohortProfit);
+  const retainedBuyersCount = newBuyers * rFrac;
+  const maxSafePerRetainedBuyer = retainedBuyersCount > 0 ? (maxSafeMonthlyRetentionBudget / retainedBuyersCount) : 0;
+  const overRetentionCap = retentionSpend > maxSafeMonthlyRetentionBudget;
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
     order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
+    paybackMonths, paybackLabel, maxSafeMonthlyRetentionBudget, maxSafePerRetainedBuyer, overRetentionCap,
     verdict, verdictColor
   };
 }
@@ -6082,6 +6103,12 @@ function calcRetainPulse() {
   setTxt('rpProfitSplitPct', Math.round(m.order1SharePct) + '% Order-1 / ' + Math.round(m.repeatSharePct) + '% Repeat');
   setTxt('rpNetCohortProfit', rpFmtInr(m.netCohortProfit));
   setTxt('rpUpliftPreview', '+' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr)');
+  setTxt('rpPaybackMonths', m.paybackLabel);
+  const guardrailEl = document.getElementById('rpPaybackGuardrail');
+  if (guardrailEl) {
+    guardrailEl.textContent = rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo cap)' + (m.overRetentionCap ? ' — Over Cap!' : '');
+    guardrailEl.style.color = m.overRetentionCap ? '#dc2626' : 'var(--brand)';
+  }
 
   const badgeEl = document.getElementById('rpVerdictBadge');
   if (badgeEl) {
@@ -6228,7 +6255,8 @@ function buildRetainPulseBriefText(m) {
     '12-Month Net Contribution LTV: ' + rpFmtInr(m.netLtv12m) + ' | LTV:CAC: ' + m.ltvCacRatio.toFixed(1) + 'x (' + m.verdict + ')',
     'Order-1 Net Profit: ' + rpFmtInr(m.order1NetProfit) + ' | 12M Repeat Profit: ' + rpFmtInr(m.repeatContribProfit),
     'WhatsApp/Retention Spend: ' + rpFmtInr(m.retentionSpend) + '/mo -> Retention ROI: ' + m.retentionRoi.toFixed(1) + 'x',
-    '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)'
+    '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)',
+    'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)'
   ].join('\n');
 }
 
