@@ -131,7 +131,15 @@
               <input type="number" class="mono-input" id="spUnitCost" value="240" min="0" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Includes factory price, inward freight, and box/label cost per unit. Reorder Point = Daily Sales &times; (Lead Time + Safety Buffer).</p>
+          <div class="form-row">
+            <label>Supplier MOQ (Units)
+              <input type="number" class="mono-input" id="spMoqUnits" value="600" min="0" step="10" oninput="calcStockPulse()" />
+            </label>
+            <label>MOQ Bulk Discount (%)
+              <input type="number" class="mono-input" id="spMoqDiscountPct" value="8" min="0" max="60" step="0.5" oninput="calcStockPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Includes factory price, inward freight &amp; packaging. MOQ break-even weighs bulk savings against an 18% p.a. working-capital cost.</p>
         </div>
 
         <div class="card form-card">
@@ -151,6 +159,7 @@
             <div style="width:100%;"><span>Lead-Time Demand (Units)</span><strong id="spLeadDemand">0 units</strong></div>
             <div style="width:100%;"><span>Safety Stock Reserve (Units)</span><strong id="spSafetyUnits">0 units</strong></div>
             <div style="width:100%;"><span>Next PO Order-By Date</span><strong id="spOrderByDate">--</strong></div>
+            <div style="width:100%;"><span>MOQ Discount vs Capital Cost</span><strong id="spMoqVerdict">--</strong></div>
           </div>
 
           <div class="tool-actions">

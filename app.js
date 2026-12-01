@@ -4513,6 +4513,33 @@ function computeStockPulseMetrics() {
     ? annualTurns.toFixed(1) + '× · ' + turnsBand
     : '0.0× · Stockout';
 
+  const moqUnits = spSafeNum('spMoqUnits', 0);
+  const moqDiscountPct = Math.min(60, spSafeNum('spMoqDiscountPct', 0));
+  const moqDiscountedCost = unitCost * (1 - moqDiscountPct / 100);
+  const moqTotalCash = Math.round(moqUnits * moqDiscountedCost);
+  const moqExtraCash = Math.max(0, moqTotalCash - poCash);
+  const moqExtraUnits = Math.max(0, moqUnits - reorderQty);
+  const moqExtraDays = dailySales > 0 ? moqExtraUnits / dailySales : (moqExtraUnits > 0 ? 365 : 0);
+  const moqGrossSavings = Math.round(moqUnits * unitCost * (moqDiscountPct / 100));
+  const moqCapitalCost = Math.round(moqExtraCash * (0.18 / 365) * moqExtraDays);
+  const moqNetBenefit = moqGrossSavings - moqCapitalCost;
+
+  let moqVerdict = 'No MOQ Discount Set';
+  let moqTone = 'neutral';
+  if (moqUnits > 0 && moqDiscountPct > 0) {
+    if (reorderQty >= moqUnits) {
+      const baseSave = Math.round(reorderQty * unitCost * (moqDiscountPct / 100));
+      moqVerdict = 'Reorder ≥ MOQ (Save ' + spFmtInr(baseSave) + ')';
+      moqTone = 'good';
+    } else if (moqNetBenefit > 0 && moqExtraDays <= 60) {
+      moqVerdict = 'Take MOQ (+' + spFmtInr(moqNetBenefit) + ' net · +' + Math.round(moqExtraDays) + 'd)';
+      moqTone = 'good';
+    } else {
+      moqVerdict = 'Skip MOQ (Locks ' + spFmtInr(moqExtraCash) + ' for +' + Math.round(moqExtraDays) + 'd)';
+      moqTone = 'warn';
+    }
+  }
+
   return {
     skuName,
     dailySales,
@@ -4520,6 +4547,13 @@ function computeStockPulseMetrics() {
     safetyDays,
     currentStock,
     unitCost,
+    moqUnits,
+    moqDiscountPct,
+    moqTotalCash,
+    moqExtraCash,
+    moqNetBenefit,
+    moqVerdict,
+    moqTone,
     leadDemand,
     safetyUnits,
     reorderPoint,
@@ -4553,6 +4587,7 @@ function calcStockPulse() {
   const safeUnitsEl = document.getElementById('spSafetyUnits');
   const orderByEl = document.getElementById('spOrderByDate');
   const turnsEl = document.getElementById('spTurns');
+  const moqEl = document.getElementById('spMoqVerdict');
   const noteEl = document.getElementById('spActionNote');
 
   if (ropEl) ropEl.textContent = m.reorderPoint.toLocaleString('en-IN') + ' units';
@@ -4586,6 +4621,12 @@ function calcStockPulse() {
     turnsEl.style.color = m.currentStock <= 0 || m.annualTurns < 4
       ? '#b91c1c'
       : (m.annualTurns <= 12 ? '#059669' : '#0f4c5c');
+  }
+  if (moqEl) {
+    moqEl.textContent = m.moqVerdict;
+    moqEl.style.color = m.moqTone === 'good'
+      ? '#059669'
+      : (m.moqTone === 'warn' ? '#b45309' : '#475569');
   }
 
   if (noteEl) {
@@ -4749,6 +4790,8 @@ function saveStockPulseWatchlist() {
     safetyDays: m.safetyDays,
     currentStock: m.currentStock,
     unitCost: m.unitCost,
+    moqUnits: m.moqUnits,
+    moqDiscountPct: m.moqDiscountPct,
     reorderPoint: m.reorderPoint,
     stockStatus: m.stockStatus,
     savedAt: Date.now()
@@ -4773,6 +4816,8 @@ function loadStockPulseWatchlistItem(idx) {
   document.getElementById('spSafetyDays').value = item.safetyDays ?? 0;
   document.getElementById('spCurrentStock').value = item.currentStock ?? 0;
   document.getElementById('spUnitCost').value = item.unitCost ?? 0;
+  if (document.getElementById('spMoqUnits')) document.getElementById('spMoqUnits').value = item.moqUnits ?? 0;
+  if (document.getElementById('spMoqDiscountPct')) document.getElementById('spMoqDiscountPct').value = item.moqDiscountPct ?? 0;
   document.querySelectorAll('.sp-preset-btn').forEach(b => b.classList.remove('active'));
   calcStockPulse();
 }
@@ -4839,6 +4884,7 @@ function buildStockPulsePoBriefText(m) {
     'Status: ' + m.stockStatus,
     'Requested 30-Day Order Quantity: ' + m.reorderQty.toLocaleString('en-IN') + ' units',
     'Estimated PO Value @ ' + spFmtInr(m.unitCost) + '/unit: ' + spFmtInr(m.poCash),
+    'MOQ Check (' + m.moqUnits + 'u @ ' + m.moqDiscountPct + '% off): ' + m.moqVerdict,
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }
