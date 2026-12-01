@@ -5754,10 +5754,17 @@ function computeTaxPulseMetrics() {
     badgeColor = '#d97706';
   }
 
+  const dailySec50Interest = netGstCash * 0.18 / 365;
+  const lateFeePerDay = netGstCash > 0.5 ? 50 : 20;
+  const penalty15Days = (dailySec50Interest * 15) + (lateFeePerDay * 15);
+  const rule88cBuffer = claimableItc * 0.20;
+  const safeGstBuffer = netGstCash + rule88cBuffer;
+
   return {
     label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate,
     grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
     netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
+    dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
     complianceBadge, badgeColor
   };
 }
@@ -5813,6 +5820,19 @@ function calcTaxPulse() {
   if (badgeEl) {
     badgeEl.textContent = m.complianceBadge;
     badgeEl.style.color = m.badgeColor;
+  }
+
+  const guardEl = document.getElementById('tpLatePenaltyGuard');
+  if (guardEl) {
+    if (m.netGstCash > 0.5) {
+      guardEl.textContent = 'GSTR-3B Late-Filing & Rule 88C Guard: Delaying past the 20th costs ' + txFmtInr(m.dailySec50Interest) + '/day (18% p.a. Sec 50 interest) + ₹50/day late fee = ' + txFmtInr(m.penalty15Days) + ' for a 15-day delay. Hold a 20% GSTR-2B supplier mismatch reserve of ' + txFmtInr(m.rule88cBuffer) + ' (total safe GST buffer: ' + txFmtInr(m.safeGstBuffer) + ').';
+      guardEl.style.borderColor = '#fed7aa';
+      guardEl.style.background = '#fff7ed';
+    } else {
+      guardEl.textContent = 'GSTR-3B Late-Filing & Rule 88C Guard: ₹0 net cash GST (₹0 Sec 50 interest), but late filing still triggers ₹20/day Nil-return late fee (₹300 for 15 days). Hold a 20% GSTR-2B supplier mismatch reserve of ' + txFmtInr(m.rule88cBuffer) + ' against Rule 88C / DRC-01C notices.';
+      guardEl.style.borderColor = '#bfdbfe';
+      guardEl.style.background = '#eff6ff';
+    }
   }
 
   const noteEl = document.getElementById('txActionNote');
@@ -5966,8 +5986,9 @@ function buildTaxPulseBriefText(m) {
     'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit),
     'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
   ,
-    'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || '')
-  ].join('\n');
+    'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || ''),
+    (document.getElementById('tpLatePenaltyGuard')?.textContent || '')
+  ].filter(Boolean).join('\n');
 }
 
 function copyTaxPulseBrief(btn) {
