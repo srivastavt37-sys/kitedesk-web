@@ -2898,6 +2898,47 @@ function updateFormatter() {
       ogStatusEl.style.color = '#c2410c';
     }
   }
+
+  const slugStatusEl = document.getElementById('serpSlugStatus');
+  if (slugStatusEl) {
+    let rawPath = '';
+    try {
+      const parsed = new URL(serpUrl.startsWith('http') ? serpUrl : 'https://' + serpUrl);
+      rawPath = (parsed.pathname || '') + (parsed.search || '');
+    } catch (_) {
+      rawPath = serpUrl.replace(/^https?:\/\/[^/]+/i, '');
+    }
+    const cleanPath = rawPath.replace(/^\/+|\/+$/g, '');
+    const kw = (kwInput?.value || '').trim().toLowerCase();
+    const kwTokens = kw.split(/\s+/).map(t => t.replace(/[^a-z0-9]/g, '')).filter(t => t.length >= 2);
+    if (!cleanPath) {
+      slugStatusEl.textContent = 'Homepage URL (add /slug for product pages)';
+      slugStatusEl.style.color = 'var(--muted)';
+    } else {
+      const hasBadChars = /[A-Z_\s?&=]/.test(cleanPath);
+      const tooLong = cleanPath.length > 65;
+      if (hasBadChars || tooLong) {
+        const issues = [];
+        if (hasBadChars) issues.push('non-kebab chars');
+        if (tooLong) issues.push(`${cleanPath.length}ch (>65)`);
+        slugStatusEl.textContent = `Needs cleanup (${issues.join(', ')}) — click Auto-Clean Slug`;
+        slugStatusEl.style.color = '#c2410c';
+      } else if (kwTokens.length > 0) {
+        const lowerPath = cleanPath.toLowerCase();
+        const missing = kwTokens.filter(t => !lowerPath.includes(t));
+        if (missing.length === 0) {
+          slugStatusEl.textContent = `Aligned with keyword (${cleanPath.length}ch) \u2713`;
+          slugStatusEl.style.color = '#059669';
+        } else {
+          slugStatusEl.textContent = `Clean slug · missing "${missing[0]}"`;
+          slugStatusEl.style.color = '#0f4c5c';
+        }
+      } else {
+        slugStatusEl.textContent = `Clean kebab-case slug (${cleanPath.length}ch) \u2713`;
+        slugStatusEl.style.color = '#059669';
+      }
+    }
+  }
 }
 
 function setSerpDeviceMode(mode) {
@@ -3838,6 +3879,41 @@ function copySerpJsonLd(btn) {
     clearTimeout(btn._copyTimer);
     btn._copyTimer = setTimeout(() => { btn.textContent = btn.dataset.origLabel; }, 1600);
   }
+}
+
+function openCopyCraftWhatsAppBrief() {
+  const titleText = (document.getElementById('serpTitleInput')?.value || '').trim() || 'Your Brand — Official Store & Custom Orders';
+  const descText = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim() || 'Shop quality products with fast pan-India dispatch and UPI support.';
+  const urlText = (document.getElementById('serpUrlInput')?.value || '').trim() || 'https://kitedesk.in/shop/festive-jootis';
+  const kwText = (document.getElementById('serpKeyword')?.value || '').trim();
+  const ogTitle = (document.getElementById('ogTitleInput')?.value || '').trim() || titleText;
+  const ogDesc = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim() || descText;
+  const schemaType = (document.getElementById('schemaTypeSelect')?.value || 'WebPage').trim();
+  const titlePx = measureSerpTitlePx(titleText);
+  const descPx = measureSerpDescPx(descText);
+  const slugStatus = (document.getElementById('serpSlugStatus')?.textContent || '').trim();
+
+  const lines = [
+    '*CopyCraft SEO Brief (KiteDesk Studio)*',
+    `URL: ${urlText}`,
+    slugStatus ? `Slug Check: ${slugStatus}` : '',
+    kwText ? `Target Keyword: ${kwText}` : '',
+    `Title (${titleText.length}ch / ${titlePx}px): ${titleText}`,
+    `Meta Desc (${descText.length}ch / ${descPx}px): ${descText}`,
+    `OG Title (${ogTitle.length}/60): ${ogTitle}`,
+    `OG Desc (${ogDesc.length}/110): ${ogDesc}`,
+    `Schema: ${schemaType}`,
+    'Built with KiteDesk CopyCraft: https://srivastavt37-sys.github.io/kitedesk-web/copycraft.html'
+  ].filter(Boolean).join('\n');
+
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(lines)}`;
+  const win = typeof window !== 'undefined' && typeof window.open === 'function'
+    ? window.open(waUrl, '_blank', 'noopener,noreferrer')
+    : null;
+  if (!win) {
+    copyWithFallback(lines, document.getElementById('ccWaBriefBtn'));
+  }
+  return lines;
 }
 
 function copyFullSeoHeadPack(btn) {

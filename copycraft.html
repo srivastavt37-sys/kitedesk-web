@@ -171,6 +171,10 @@
             <span style="font-size:0.78rem;color:var(--muted);">WhatsApp OG Share</span>
             <span id="serpOgStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Checking og:title &amp; og:description</span>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <span style="font-size:0.78rem;color:var(--muted);">URL Slug Alignment</span>
+            <span id="serpSlugStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Clean kebab-case slug</span>
+          </div>
           <div class="tool-actions" style="margin: 10px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" id="ccFullSeoPackBtn" class="btn btn-sm btn-primary" onclick="copyFullSeoHeadPack(this)" title="Copy title, meta description, canonical, Open Graph tags, and JSON-LD in one click">Copy Full SEO Head Pack</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="copySerpMetaTags(this)">Copy HTML &lt;meta&gt; Tags</button>
@@ -180,6 +184,7 @@
               <option value="LocalBusiness">LocalBusiness Schema</option>
             </select>
             <button type="button" class="btn btn-sm btn-outline" onclick="copySerpJsonLd(this)">Copy JSON-LD Schema</button>
+            <button type="button" id="ccWaBriefBtn" class="btn btn-sm btn-outline" onclick="openCopyCraftWhatsAppBrief()" title="Share this SEO &amp; SERP brief with your developer or agency on WhatsApp">WhatsApp SEO Brief</button>
           </div>
           <p class="muted" style="margin:0;">Keep your Google meta description between 120 and 158 characters so mobile search results never truncate your call-to-action.</p>
         </div>
