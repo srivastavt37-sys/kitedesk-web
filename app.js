@@ -4117,12 +4117,32 @@ function computeCashPulseMetrics() {
     runwayStatus = 'Thin Buffer';
   }
 
+  const obligations30d = fixedOverheads + cogsPack + gstOutflow + taxReserve;
+  const available30d = bufferAfterFloat + monthlyRev - adSpend;
+  const buffer30dGap = available30d - obligations30d;
+  const covers30dOutflows = buffer30dGap >= 0;
+  let cashZeroDateStr = 'Cash-Flow Positive';
+  let cashZeroAlertText = 'Cash-Flow Positive · 30d Overhead, Restock & GST Covered (+' + cpFmtInr(buffer30dGap) + ')';
+  if (dailyNet < 0) {
+    const absBurn = Math.abs(dailyNet);
+    const rDays = absBurn > 0 ? Math.max(0, Math.floor(Math.max(0, bufferAfterFloat) / absBurn)) : 0;
+    const zDate = new Date(Date.now() + rDays * 86400000);
+    cashZeroDateStr = zDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    cashZeroAlertText = 'Cash-Zero: ' + cashZeroDateStr + ' (' + rDays + 'd) · '
+      + (covers30dOutflows ? '30d Obligations Covered' : '30d Buffer Shortfall (-' + cpFmtInr(Math.abs(buffer30dGap)) + ')');
+  } else if (bufferAfterFloat < 0) {
+    cashZeroAlertText = 'Cash-Flow Positive · COD Float Crunch (-' + cpFmtInr(Math.abs(bufferAfterFloat)) + ' gap)';
+  } else if (!covers30dOutflows) {
+    cashZeroAlertText = 'Cash-Flow Positive · 30d Buffer Shortfall (-' + cpFmtInr(Math.abs(buffer30dGap)) + ')';
+  }
+
   return {
     openingBank, monthlyRev, codShare, codLag,
     adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
     dailyRev, dailyCodSales, monthlyOutflow, dailyOutflow, dailyNet,
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
-    prepaidUnlock, safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus
+    prepaidUnlock, safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus,
+    obligations30d, available30d, buffer30dGap, covers30dOutflows, cashZeroDateStr, cashZeroAlertText
   };
 }
 
@@ -4179,6 +4199,14 @@ function calcCashPulse() {
       safeStatusEl.textContent = 'Safe (+' + cpFmtInr(m.safeBufferGap) + ' cushion)';
       safeStatusEl.style.color = 'var(--success, #059669)';
     }
+  }
+
+  const cashZeroEl = document.getElementById('cpCashZeroAlert');
+  if (cashZeroEl) {
+    cashZeroEl.textContent = m.cashZeroAlertText;
+    cashZeroEl.style.color = (!m.covers30dOutflows || m.dailyNet < 0 || m.bufferAfterFloat < 0)
+      ? 'var(--danger, #dc2626)'
+      : 'var(--success, #059669)';
   }
 
   const adRatioEl = document.getElementById('cpAdRatio');
@@ -4424,6 +4452,7 @@ function buildCashPulseBriefText(m) {
     'Cash Trapped in COD Transit: ' + cpFmtInr(m.codTrapped),
     'Projected Bank Balance: 30d ' + cpFmtInr(m.balance30) + ' | 60d ' + cpFmtInr(m.balance60) + ' | 90d ' + cpFmtInr(m.balance90),
     'Runway Status: ' + m.runwayStatus,
+    'Cash-Zero & 30d Buffer: ' + m.cashZeroAlertText,
     'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock)
   ].join('\n');
 }
