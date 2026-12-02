@@ -4732,6 +4732,16 @@ function computeStockPulseMetrics() {
     }
   }
 
+  const deadStockUnits = excessUnits;
+  const deadStockTrappedCash = excessCashUnlock;
+  const clearanceCashUnlocked = Math.round(deadStockTrappedCash * 0.75);
+  const carryingCapitalCost90d = Math.round(deadStockTrappedCash * (0.18 * (90 / 365)));
+  const carryingWarehouseBurn90d = Math.round(deadStockTrappedCash * 0.045);
+  const carryingTotal90d = carryingCapitalCost90d + carryingWarehouseBurn90d;
+  const deadStockSummary = deadStockUnits > 0
+    ? `Trapped ${spFmtInr(deadStockTrappedCash)} (${deadStockUnits.toLocaleString('en-IN')}u >45d) · 25% Promo Unlocks ${spFmtInr(clearanceCashUnlocked)} vs ${spFmtInr(carryingTotal90d)} 90d burn`
+    : `Lean (${spFmtInr(capitalTied)} turns in ${dailySales > 0 ? daysLeft.toFixed(1) + 'd' : '0.0d'})`;
+
   return {
     skuName,
     dailySales,
@@ -4758,6 +4768,13 @@ function computeStockPulseMetrics() {
     capitalTied,
     excessUnits,
     excessCashUnlock,
+    deadStockUnits,
+    deadStockTrappedCash,
+    clearanceCashUnlocked,
+    carryingCapitalCost90d,
+    carryingWarehouseBurn90d,
+    carryingTotal90d,
+    deadStockSummary,
     annualTurns,
     turnsBand,
     turnsLabel
@@ -4819,6 +4836,19 @@ function calcStockPulse() {
     moqEl.style.color = m.moqTone === 'good'
       ? '#059669'
       : (m.moqTone === 'warn' ? '#b45309' : '#475569');
+  }
+
+  const deadGuardEl = document.getElementById('spDeadStockGuard');
+  if (deadGuardEl) {
+    if (m.deadStockUnits > 0) {
+      deadGuardEl.style.borderColor = '#f59e0b';
+      deadGuardEl.style.background = '#fffbeb';
+      deadGuardEl.innerHTML = `<strong>Dead-Stock Cash Unlock (90d Simulator):</strong> ${escapeHtml(spFmtInr(m.deadStockTrappedCash))} trapped in ${escapeHtml(m.deadStockUnits.toLocaleString('en-IN'))} slow-moving units (&gt;45d cover). A <strong>25% clearance promo unlocks ${escapeHtml(spFmtInr(m.clearanceCashUnlocked))}</strong> immediately vs. <strong>${escapeHtml(spFmtInr(m.carryingTotal90d))}</strong> in 90-day carrying burn (${escapeHtml(spFmtInr(m.carryingCapitalCost90d))} @ 18% p.a. capital + ${escapeHtml(spFmtInr(m.carryingWarehouseBurn90d))} warehouse/shrinkage).`;
+    } else {
+      deadGuardEl.style.borderColor = '#cbd5e1';
+      deadGuardEl.style.background = '#f8fafc';
+      deadGuardEl.innerHTML = `<strong>Dead-Stock Cash Unlock (90d Simulator):</strong> Lean stock &mdash; &#8377;0 trapped beyond 45-day cover (${escapeHtml(spFmtInr(m.capitalTied))} on-hand turns in ${escapeHtml(m.dailySales > 0 ? m.daysLeft.toFixed(1) + ' days' : '0.0 days')}). No clearance promo needed.`;
+    }
   }
 
   if (noteEl) {
@@ -5077,6 +5107,7 @@ function buildStockPulsePoBriefText(m) {
     'Requested 30-Day Order Quantity: ' + m.reorderQty.toLocaleString('en-IN') + ' units',
     'Estimated PO Value @ ' + spFmtInr(m.unitCost) + '/unit: ' + spFmtInr(m.poCash),
     'MOQ Check (' + m.moqUnits + 'u @ ' + m.moqDiscountPct + '% off): ' + m.moqVerdict,
+    'Dead-Stock / 90d Clearance Check: ' + m.deadStockSummary,
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }
