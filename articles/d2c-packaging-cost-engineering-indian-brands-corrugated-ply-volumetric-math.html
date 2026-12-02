@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="../" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math — KiteDesk Studio</title>
+  <meta name="description" content="Oversized 5-ply cartons and air-filled void push 500g Indian D2C parcels into the 1kg volumetric courier slab—adding ₹38 to ₹62 per order before a single unit ships. Here is the exact corrugated ply, LDPE flyer, and (L × B × H) / 5000 slab math." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/articles/d2c-packaging-cost-engineering-indian-brands-corrugated-ply-volumetric-math.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math" />
+  <meta property="og:description" content="Oversized 5-ply cartons and air-filled void push 500g Indian D2C parcels into the 1kg volumetric courier slab—adding ₹38 to ₹62 per order before a single unit ships. Here is the exact corrugated ply, LDPE flyer, and (L × B × H) / 5000 slab math." />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/articles/d2c-packaging-cost-engineering-indian-brands-corrugated-ply-volumetric-math.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math" />
+  <meta name="twitter:description" content="Oversized 5-ply cartons and air-filled void push 500g Indian D2C parcels into the 1kg volumetric courier slab—adding ₹38 to ₹62 per order before a single unit ships. Here is the exact corrugated ply, LDPE flyer, and (L × B × H) / 5000 slab math." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math", "description": "Oversized 5-ply cartons and air-filled void push 500g Indian D2C parcels into the 1kg volumetric courier slab—adding ₹38 to ₹62 per order before a single unit ships. Here is the exact corrugated ply, LDPE flyer, and (L × B × H) / 5000 slab math.", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "KiteDesk Studio"}, "publisher": {"@type": "Organization", "name": "KiteDesk Studio", "logo": {"@type": "ImageObject", "url": "https://srivastavt37-sys.github.io/kitedesk-web/images/logo.jpg"}}, "image": "https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://srivastavt37-sys.github.io/kitedesk-web/articles/d2c-packaging-cost-engineering-indian-brands-corrugated-ply-volumetric-math.html"}}</script>
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+        <span>KiteDesk</span>
+        <span class="studio-pill">Studio</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="stockpulse.html">StockPulse</a>
+        <a href="adpulse.html">AdPulse</a>
+        <a href="shippulse.html">ShipPulse</a>
+        <a href="taxpulse.html">TaxPulse</a>
+        <a href="tools.html">Tools</a>
+        <a href="journal.html" class="active">Journal</a>
+      </nav>
+    </div>
+  </header>
+  <main class="section">
+    <div class="container article-wrap">
+      <a href="journal.html" class="back-link">&larr; Back to Daily Growth Journal</a>
+      <article class="card article-shell">
+        <div class="post-meta" style="margin-bottom:12px;">
+          <span class="mini-badge">Operations &amp; Cashflow</span>
+          <span>December 2, 2026 &middot; 11 min read</span>
+        </div>
+        <h1>D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math</h1>
+        <p class="lead">Oversized 5-ply cartons and air-filled void push 500g Indian D2C parcels into the 1kg volumetric courier slab—adding ₹38 to ₹62 per order before a single unit ships. Here is the exact corrugated ply, LDPE flyer, and (L × B × H) / 5000 slab math.</p>
+        <img src="images/post-prepaid-cod.jpg" alt="D2C Packaging Cost Engineering for Indian Brands: Corrugated Ply, Flyer Mailers &amp; Volumetric Weight Slab Math" class="article-hero-img" />
+        <div class="ai-video-player" data-video-key="marginmint-demo" data-video-title="MarginMint &amp; ShipPulse Walkthrough — Volumetric Weight, Packaging &amp; Margin Math" style="margin:18px 0;"></div>
+        <div class="article-body">
+<p>Most Indian D2C founders treat packaging like a small stationery expense. You order 2,000 printed corrugated boxes from a vendor in Bhiwandi or Naraina, pay ₹19 per box, add ₹4 for bubble wrap and tape, and assume your packaging cost is ₹23 per order. That assumption quietly destroys ₹40,000 to ₹90,000 a month in contribution margin once your courier bills arrive.</p>
+
+<p>On Indian courier networks like Delhivery, Blue Dart, Xpressbees, and Shiprocket aggregators, you do not pay only for the carton you bought. You pay for the <strong>higher of dead weight or volumetric weight</strong>, rounded up to the next 500g slab. If a 3 cm taller box pushes a 420g skincare parcel across the 500g volumetric line into the 1.0 kg slab, your courier bill jumps from ₹68 to ₹116 overnight. You just paid ₹48 extra to ship empty air.</p>
+
+<h2>1. The Indian Volumetric Weight Formula &amp; Why 3 Centimetres Cost ₹48</h2>
+
+<p>Every domestic air and surface courier in India calculates volumetric weight using the standard divisor of 5,000:</p>
+
+<p><strong>Volumetric Weight (kg) = (Length cm &times; Breadth cm &times; Height cm) &divide; 5,000</strong></p>
+
+<p>To stay inside the <strong>0 to 500g base slab</strong>, the product of your outer carton dimensions (L &times; B &times; H) cannot exceed <strong>2,500 cubic centimetres</strong>. The moment L &times; B &times; H hits 2,501 cm&sup3;, the courier bills you for the 500g to 1,000g slab, even if your kitchen scale reads 380g.</p>
+
+<p>Consider a real Lucknow or Jaipur personal-care brand shipping two 100ml serum bottles (actual packed weight: 410g):</p>
+
+<ul>
+  <li><strong>Oversized Stock Box (22 &times; 16 &times; 10 cm):</strong> Volume = 3,520 cm&sup3;. Volumetric weight = 3,520 &divide; 5,000 = <strong>0.704 kg</strong>. Billed slab = <strong>1.0 kg</strong>.</li>
+  <li><strong>Engineered Tight Box (18 &times; 12 &times; 10 cm):</strong> Volume = 2,160 cm&sup3;. Volumetric weight = 2,160 &divide; 5,000 = <strong>0.432 kg</strong>. Billed slab = <strong>0.5 kg</strong>.</li>
+</ul>
+
+<p>On a Zone C (metro-to-metro) surface shipment, moving from 1.0 kg back down to 0.5 kg cuts forward freight from roughly ₹114 (₹96.60 + 18% GST) to ₹72 (₹61 + 18% GST). That is <strong>₹42 saved per forward order</strong>. On 1,200 monthly orders, shrinking that carton by 4 cm on length and 4 cm on breadth puts <strong>₹50,400 per month</strong> back into your bank account—without changing your product, ad spend, or selling price. You can test your exact box dimensions against Zone A to Zone E slabs inside <a href="shippulse.html">ShipPulse</a>.</p>
+
+<h2>2. Corrugated Ply &amp; GSM Math: Stop Over-Specifying 5-Ply for Under-1kg Parcels</h2>
+
+<p>Packaging vendors in India almost always quote 5-ply corrugated boxes by default because 5-ply carries higher weight and higher vendor margin. Unless you are shipping glass pickle jars, 2-litre cold-pressed oil tins, or heavy electronics over 1.5 kg, 5-ply is wasted board weight and wasted money.</p>
+
+<p>Corrugated strength is determined by two numbers: <strong>ply count</strong> (3-ply vs 5-ply) and <strong>GSM + Bursting Factor (BF)</strong> of the kraft paper liners. A well-engineered 3-ply box made with 150/120/150 GSM virgin or semi-kraft (20 BF) and an E-flute or B-flute core easily handles up to 1.2 kg of stacked courier transit load.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Packaging Spec</th>
+      <th>Unit Cost (1,000 MOQ)</th>
+      <th>With 18% GST (Before ITC)</th>
+      <th>Self-Weight</th>
+      <th>Best Indian D2C Fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>60-Micron Tamper-Evident LDPE Flyer</strong></td>
+      <td>₹3.20</td>
+      <td>₹3.78</td>
+      <td>18g</td>
+      <td>Apparel, tees, kurtis, bedsheets, soft accessories</td>
+    </tr>
+    <tr>
+      <td><strong>3-Ply E-Flute Die-Cut Mailer (150/120/150 GSM)</strong></td>
+      <td>₹11.50</td>
+      <td>₹13.57</td>
+      <td>85g</td>
+      <td>Skincare bottles, supplements, jewellery, under-750g kits</td>
+    </tr>
+    <tr>
+      <td><strong>3-Ply B-Flute RSC Box (150/120/120 GSM)</strong></td>
+      <td>₹14.20</td>
+      <td>₹16.76</td>
+      <td>120g</td>
+      <td>Footwear, tea tins, boxed dry fruits, 500g–1.2kg orders</td>
+    </tr>
+    <tr>
+      <td><strong>5-Ply B/C-Flute Heavy Box (180/120/150/120/150)</strong></td>
+      <td>₹24.50</td>
+      <td>₹28.91</td>
+      <td>230g</td>
+      <td>Glass jars, ceramicware, 1.5kg–4kg bulk combos</td>
+    </tr>
+    <tr>
+      <td><strong>Honeycomb Kraft Wrap + 3-Ply Sleeve</strong></td>
+      <td>₹15.80</td>
+      <td>₹18.64</td>
+      <td>105g</td>
+      <td>Plastic-free cosmetics &amp; fragile droppers (replaces bubble wrap)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Notice two hidden drains in that table. First, 5-ply adds <strong>145g of dead board weight</strong> compared to a 3-ply E-flute mailer. If your product weighs 400g, a 230g 5-ply box pushes your dead scale weight to 630g—triggering the 1.0 kg slab even if the box dimensions are small! Second, switching from 5-ply (₹24.50) to 3-ply E-flute (₹11.50) saves <strong>₹13 per box</strong> before GST.</p>
+
+<h2>3. Flyer Mailers vs Corrugated Boxes: The Apparel &amp; Soft-Goods ₹35,000 Leak</h2>
+
+<p>Many Indian apparel and home-linen brands pack a single ₹799 cotton kurta or ₹999 oversized t-shirt inside a rigid corrugated box because they want a "premium unboxing" feel. Here is what that rigid box actually costs on a 1,000-order month:</p>
+
+<ul>
+  <li><strong>Rigid 3-Ply Box Route:</strong> ₹15.50 box + ₹2.00 tissue/sticker + ₹1.50 BOPP tape = <strong>₹19.00 packaging</strong>. Outer size 28 &times; 22 &times; 5 cm = 3,080 cm&sup3; &divide; 5,000 = <strong>0.616 kg volumetric</strong> (billed at 1.0 kg slab = ₹114 average courier). Total pack + ship = <strong>₹133.00 per order</strong>.</li>
+  <li><strong>60-Micron Printed LDPE Flyer Route:</strong> ₹3.60 custom-printed POD-pocket flyer + ₹1.40 inner polybag = <strong>₹5.00 packaging</strong>. Compressed size 28 &times; 22 &times; 3 cm = 1,848 cm&sup3; &divide; 5,000 = <strong>0.370 kg volumetric</strong> (billed at 0.5 kg slab = ₹72 average courier). Total pack + ship = <strong>₹77.00 per order</strong>.</li>
+</ul>
+
+<p>That single packaging decision saves <strong>₹56.00 per order</strong>. Across 1,000 orders a month, that is <strong>₹56,000 per month (₹6.72 lakh per year)</strong> in pure bottom-line profit. And if you print a scannable WhatsApp reorder QR code directly on the flyer using <a href="tapping.html">TapPing</a>, you turn the ₹3.60 mailer into a zero-cost retention channel instead of paying ₹0.92 per Meta Marketing WhatsApp blast.</p>
+
+<h2>4. Void Fill, Tape &amp; Insert Math: Where ₹4 Becomes ₹11</h2>
+
+<p>Packaging budgets rarely blow up on the box alone. They blow up in the packing station:</p>
+
+<ol>
+  <li><strong>Bubble Wrap vs Die-Cut Partitions:</strong> Two layers of 50 GSM air bubble wrap around a glass dropper bottle cost ₹4.80 in material plus 25 seconds of packer labour. A custom die-cut 3-ply kraft partition inside an E-flute mailer costs ₹2.10, takes 4 seconds to fold, and cuts transit breakage by half because the bottle cannot slide toward the carton wall.</li>
+  <li><strong>BOPP Tape vs Gummed Paper Tape:</strong> Standard 48mm transparent BOPP tape costs ₹0.85 per box, but packers routinely wrap three loops around a carton (₹2.55) to stop pilferage. A single strip of 60mm water-activated reinforced kraft tape costs ₹1.65 and cannot be peeled and re-stuck in transit without tearing the top liner—slashing "empty box / missing item" COD disputes.</li>
+  <li><strong>Thank-You Cards vs Thermal Invoice Inserts:</strong> Printing a 300 GSM glossy thank-you card costs ₹2.20 to ₹3.50 per order. Printing a sharp 4&times;6 thermal shipping label + GST invoice summary via <a href="billfold.html">BillFold</a> with a 1-line "Scan UPI / WhatsApp for 10% off next order" footer costs ₹0.45 and doubles as your GST compliance record.</li>
+</ol>
+
+<h2>5. Packaging GST Input Tax Credit (ITC) &amp; HSN Classification</h2>
+
+<p>Under Indian GST rules, corrugated boxes (HSN 4819) and plastic/LDPE courier mailers (HSN 3923) attract <strong>18% GST</strong>. If you are a regular GST-registered D2C brand selling 18% or 12% GST products (cosmetics, footwear, electronics, packaged foods above threshold), every rupee of 18% GST paid on packaging is claimable as <strong>Input Tax Credit (ITC)</strong>—provided your packaging vendor files GSTR-1 on time and puts your GSTIN on the B2B tax invoice.</p>
+
+<p>Where founders lose money is buying unbilled cash-market boxes from local mandi suppliers to "save 18%." Suppose a vendor offers ₹14 cash vs ₹14 + 18% GST (₹16.52) with a tax invoice. If you pay ₹14 in cash:</p>
+
+<ul>
+  <li>You cannot claim ₹2.52 ITC against your output GST liability.</li>
+  <li>You cannot book the ₹14,000 monthly spend cleanly as a deductible business expense in your P&amp;L, meaning you pay 25% to 30% income tax on phantom profit (another ₹3.50 to ₹4.20 per box in tax!).</li>
+</ul>
+
+<p>Always buy packaging on a proper GST tax invoice and verify your net unit economics after ITC inside <a href="marginmint.html">MarginMint</a> and your quarterly tax outgo in <a href="taxpulse.html">TaxPulse</a>.</p>
+
+<h2>6. Reverse Logistics &amp; COD RTO: Why Cheap Flimsy Boxes Double Your Loss</h2>
+
+<p>In India, 15% to 28% of Cash-on-Delivery (COD) orders come back as RTO (Return to Origin). During an RTO cycle, your parcel goes through sorting hubs twice—often spending 10 to 16 days in transit trucks. If you try to save ₹2 by using a recycled 100 GSM 3-ply box that crushes in monsoon humidity, 30% of your RTO units return unsellable.</p>
+
+<p>Let us run the RTO salvage math on a ₹899 face cream (COGS ₹220):</p>
+
+<ul>
+  <li><strong>Flimsy ₹9.50 Recycled Box (100 GSM):</strong> Box crushes on return; 30% of RTO units arrive dented or leaked. On 200 RTOs per month, 60 units are written off = <strong>₹13,200 lost inventory</strong> + ₹1,900 packaging = ₹15,100 total loss.</li>
+  <li><strong>Engineered ₹12.00 Virgin-Liner 3-Ply E-Flute (150/120/150 GSM):</strong> Box holds shape through two-way transit; only 4% RTO damage (8 units). Inventory write-off drops to <strong>₹1,760</strong> + ₹2,400 packaging = ₹4,160 total loss.</li>
+</ul>
+
+<p>Spending ₹2.50 more on virgin kraft top-liner saved <strong>₹10,940 per month</strong> in RTO salvage value. Good packaging engineering is never about buying the cheapest box—it is about matching <strong>board stiffness</strong> to two-way transit while keeping <strong>outer volume under 2,500 cm&sup3;</strong>.</p>
+
+<h2>7. Worked 1,000-Order Audit: Cutting Packaging + Freight by ₹44.80/Order</h2>
+
+<p>Here is a complete before-and-after audit for a typical Indian D2C wellness brand shipping 1,000 orders/month at an average order value (AOV) of ₹999:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Cost Line (Per Order)</th>
+      <th>Before Engineering</th>
+      <th>After Engineering</th>
+      <th>Monthly Saving (1,000 Orders)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Carton / Mailer (Net of ITC)</td>
+      <td>₹21.00 (5-ply oversized)</td>
+      <td>₹11.50 (3-ply E-flute tight)</td>
+      <td>₹9,500</td>
+    </tr>
+    <tr>
+      <td>Void Fill &amp; Tape</td>
+      <td>₹6.80 (bubble + 3x BOPP)</td>
+      <td>₹3.50 (partition + kraft tape)</td>
+      <td>₹3,300</td>
+    </tr>
+    <tr>
+      <td>Forward Courier Slab</td>
+      <td>₹114.00 (1.0 kg volumetric)</td>
+      <td>₹72.00 (0.5 kg volumetric)</td>
+      <td>₹42,000 (on 1,000 orders)</td>
+    </tr>
+    <tr>
+      <td>RTO Salvage Write-off (20% COD)</td>
+      <td>₹13.20 / order blended</td>
+      <td>₹3.20 / order blended</td>
+      <td>₹10,000</td>
+    </tr>
+    <tr>
+      <td><strong>Total Packaging + Freight Impact</strong></td>
+      <td><strong>₹155.00 / order</strong></td>
+      <td><strong>₹90.20 / order</strong></td>
+      <td><strong>₹64,800 / month</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Even after accounting for ₹20,000 in one-time die-punch tooling amortized over the first month, the brand nets <strong>₹44,800 in immediate Month-1 cashflow</strong> and ₹64,800/month from Month 2 onward.</p>
+
+<h2>8. 5-Step Packaging Engineering Checklist Before Your Next Vendor PO</h2>
+
+<ol>
+  <li><strong>Measure the Tightest Possible Stack:</strong> Arrange your top 3 SKU combinations on a table and measure L &times; B &times; H with only 5 mm clearance per side. Verify that L &times; B &times; H stays below <strong>2,450 cm&sup3;</strong> (to leave a 50 cm&sup3; bulge buffer under the 500g slab) or <strong>4,900 cm&sup3;</strong> for 1 kg.</li>
+  <li><strong>Audit 3-Ply GSM Instead of Defaulting to 5-Ply:</strong> Specify <code>150 GSM Kraft / 120 GSM Flute / 150 GSM Kraft (20+ BF)</code> for any order under 1.2 kg.</li>
+  <li><strong>Split Soft Goods into 60-Micron Flyers:</strong> Never put apparel, tote bags, or soft pouches inside rigid cartons unless the customer paid extra for gift boxing.</li>
+  <li><strong>Standardize 3 Box Sizes Max:</strong> Carrying 9 box sizes ties up warehouse space and ruins MOQ pricing. Three well-sized cartons (Small 500g, Medium 1kg, Combo 2kg) cover 95% of Indian D2C orders.</li>
+  <li><strong>Put Your Product Promise in Your SERP &amp; Pack Title:</strong> Once your pack-size and net weight are locked, update your store's SEO title with exact pack size and ₹ price in the first 50 characters using <a href="copycraft.html">CopyCraft</a> so mobile Google shoppers click with full clarity.</li>
+</ol>
+
+<p>Run your exact box dimensions, courier zone rate, and RTO percentage through <a href="shippulse.html">ShipPulse</a> and <a href="marginmint.html">MarginMint</a> today before placing your next packaging purchase order. Five minutes with a measuring tape and a calculator beats paying ₹48 per parcel to ship empty air.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, and RetainPulse.</p>
+      </div>
+      <div>
+        <h4>Micro-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold — GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing — WhatsApp &amp; QR Links</a></li>
+          <li><a href="marginmint.html">MarginMint — D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft — Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company &amp; Legal</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About the Studio</a></li>
+          <li><a href="contact.html">Request a Tool</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. 100% client-side execution &bull; Zero server data storage.</span>
+      <span>Built for Indian &amp; global independent sellers.</span>
+    </div>
+  </footer>
+  <script src="posts-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

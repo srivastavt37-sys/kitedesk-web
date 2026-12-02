@@ -2972,6 +2972,34 @@ function updateFormatter() {
     }
   }
 
+  const mobileHookEl = document.getElementById('serpMobileHookStatus');
+  if (mobileHookEl) {
+    const first50 = serpTitle.slice(0, 50);
+    const first50Lower = first50.toLowerCase();
+    const kwRaw = (kwInput?.value || '').trim().toLowerCase();
+    const kwList = kwRaw.split(/\s+/).map(t => t.replace(/[^a-z0-9]/g, '')).filter(t => t.length >= 2);
+    const hasKwIn50 = kwList.length === 0 || kwList.every(t => first50Lower.includes(t));
+    const signals50 = [];
+    if (/(?:₹\s?\d|\brs\.?\s?\d|\d+\s?%|\bunder\s+₹?\d+)/i.test(first50)) signals50.push('price/offer');
+    if (/\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|g|gm|gms|kg|mg|pack|pcs|pc|set|pair|pairs|units?|tabs?|caps?)\b/i.test(first50)) signals50.push('pack-size');
+    if (/\b(upi|cod|gst|free|combo|kit|pure|organic|handmade)\b/i.test(first50)) signals50.push('buyer-proof');
+
+    if (hasKwIn50 && signals50.length >= 1) {
+      const kwNote = kwList.length > 0 ? 'keyword + ' : '';
+      mobileHookEl.textContent = `Strong 50ch hook (${kwNote}${signals50.join(' + ')}) \u2713`;
+      mobileHookEl.style.color = '#059669';
+    } else if (!hasKwIn50 && signals50.length >= 1) {
+      mobileHookEl.textContent = `Move keyword into first 50 chars (has ${signals50[0]})`;
+      mobileHookEl.style.color = '#0f4c5c';
+    } else if (hasKwIn50 && kwList.length > 0) {
+      mobileHookEl.textContent = 'Keyword in 50ch — add ₹ price, % off, or pack-size early';
+      mobileHookEl.style.color = '#0f4c5c';
+    } else {
+      mobileHookEl.textContent = 'Put keyword + ₹ price or pack-size in first 50 chars';
+      mobileHookEl.style.color = '#c2410c';
+    }
+  }
+
   const ogStatusEl = document.getElementById('serpOgStatus');
   if (ogStatusEl) {
     const ogTitleRaw = (document.getElementById('ogTitleInput')?.value || '').trim();
@@ -4011,7 +4039,7 @@ function copySerpJsonLd(btn) {
   }
 }
 
-function openCopyCraftWhatsAppBrief() {
+function buildCopyCraftBriefText() {
   const titleText = (document.getElementById('serpTitleInput')?.value || '').trim() || 'Your Brand — Official Store & Custom Orders';
   const descText = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim() || 'Shop quality products with fast pan-India dispatch and UPI support.';
   const urlText = (document.getElementById('serpUrlInput')?.value || '').trim() || 'https://kitedesk.in/shop/festive-jootis';
@@ -4022,11 +4050,13 @@ function openCopyCraftWhatsAppBrief() {
   const titlePx = measureSerpTitlePx(titleText);
   const descPx = measureSerpDescPx(descText);
   const slugStatus = (document.getElementById('serpSlugStatus')?.textContent || '').trim();
+  const mobileHookStatus = (document.getElementById('serpMobileHookStatus')?.textContent || '').trim();
 
-  const lines = [
+  return [
     '*CopyCraft SEO Brief (KiteDesk Studio)*',
     `URL: ${urlText}`,
     slugStatus ? `Slug Check: ${slugStatus}` : '',
+    mobileHookStatus ? `Mobile 50-Char Hook: ${mobileHookStatus}` : '',
     kwText ? `Target Keyword: ${kwText}` : '',
     `Title (${titleText.length}ch / ${titlePx}px): ${titleText}`,
     `Meta Desc (${descText.length}ch / ${descPx}px): ${descText}`,
@@ -4035,7 +4065,10 @@ function openCopyCraftWhatsAppBrief() {
     `Schema: ${schemaType}`,
     'Built with KiteDesk CopyCraft: https://srivastavt37-sys.github.io/kitedesk-web/copycraft.html'
   ].filter(Boolean).join('\n');
+}
 
+function openCopyCraftWhatsAppBrief() {
+  const lines = buildCopyCraftBriefText();
   const waUrl = `https://wa.me/?text=${encodeURIComponent(lines)}`;
   const win = typeof window !== 'undefined' && typeof window.open === 'function'
     ? window.open(waUrl, '_blank', 'noopener,noreferrer')
