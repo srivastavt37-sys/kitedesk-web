@@ -1984,6 +1984,37 @@ function renderInvoice() {
     }
   }
 
+  const msmeGuardEl = document.getElementById('bfMsmeInterestGuard');
+  const netPayableForMsme = advancePaid > 0 ? balancePayable : total;
+  if (msmeGuardEl) {
+    if (cur === '₹' && netPayableForMsme > 0) {
+      const termsDays = Math.max(0, Number(document.getElementById('invPaymentTerms')?.value ?? 15) || 0);
+      const monthlyRate = 0.195 / 12; // MSMED Act Sec 16: 3x RBI bank rate (19.5% p.a. compound monthly)
+      const per30Interest = netPayableForMsme * monthlyRate;
+      const fmtInterest = per30Interest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const dueLabel = window._currentBillfoldDueDateText || (termsDays === 0 ? 'Due on Receipt' : `Net ${termsDays} Days`);
+      let overdueNote = '';
+      if (window._currentBillfoldDueDateText && /^\d{4}-\d{2}-\d{2}$/.test(window._currentBillfoldDueDateText)) {
+        const dueMs = new Date(window._currentBillfoldDueDateText + 'T00:00:00').getTime();
+        const todayMs = new Date().setHours(0, 0, 0, 0);
+        const overdueDays = Math.floor((todayMs - dueMs) / 86400000);
+        if (overdueDays > 0) {
+          const monthsOverdue = overdueDays / 30;
+          const accrued = netPayableForMsme * (Math.pow(1 + monthlyRate, monthsOverdue) - 1);
+          const fmtAccrued = accrued.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          overdueNote = ` · Overdue by ${overdueDays}d (Accrued: ₹${fmtAccrued})`;
+        }
+      }
+      msmeGuardEl.style.display = 'block';
+      msmeGuardEl.innerHTML = `<strong>MSME Sec 16 Payment Guardrail:</strong> Due <strong>${escapeHtml(dueLabel)}</strong>${escapeHtml(overdueNote)}. Statutory compound monthly interest @ <strong>19.5% p.a.</strong> (3&times; RBI rate) = <strong>₹${escapeHtml(fmtInterest)}</strong> per 30 days overdue (Sec 43B(h) 45-day cap).`;
+      window._currentBillfoldMsmeGuardText = `MSME Act Sec 16: 19.5% p.a. compound monthly interest (₹${fmtInterest} per 30 days overdue) applies after ${dueLabel}.`;
+    } else {
+      msmeGuardEl.style.display = 'none';
+      msmeGuardEl.textContent = '';
+      window._currentBillfoldMsmeGuardText = '';
+    }
+  }
+
   const upiWrap = document.getElementById('prevUpiWrap');
   if (upiWrap) {
     if (upiId && cur === '₹') {
@@ -2062,7 +2093,8 @@ function copyBillfoldPaymentReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${upiLine}${uriLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${upiLine}${uriLine}${msmeLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const finish = () => {
     if (!btn) return;
     const orig = btn.textContent;
@@ -2101,7 +2133,8 @@ function openBillfoldWhatsAppReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}${msmeLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window._lastBillfoldWaUrl = waUrl;
   if (typeof window.open === 'function') {
