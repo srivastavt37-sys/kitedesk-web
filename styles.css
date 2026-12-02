@@ -87,6 +87,12 @@ body[data-brand="retainpulse"] {
   --brand-soft: #ede9fe;
   --brand-accent: #f59e0b;
 }
+body[data-brand="pricepulse"] {
+  --brand: #be185d;
+  --brand-dark: #9d174d;
+  --brand-soft: #fce7f3;
+  --brand-accent: #f59e0b;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -376,6 +382,7 @@ a:hover { color: var(--brand-dark); }
 .subbrand-card.is-stockpulse { border-top-color: #4f46e5; }
 .subbrand-card.is-adpulse { border-top-color: #be123c; }
 .subbrand-card.is-shippulse { border-top-color: #0284c7; }
+.subbrand-card.is-pricepulse { border-top-color: #be185d; }
 .subbrand-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .subbrand-title-wrap { display: flex; align-items: center; gap: 12px; }
 .subbrand-icon {
@@ -397,6 +404,7 @@ a:hover { color: var(--brand-dark); }
 .is-stockpulse .subbrand-icon { background: #4f46e5; }
 .is-adpulse .subbrand-icon { background: #be123c; }
 .is-shippulse .subbrand-icon { background: #0284c7; }
+.is-pricepulse .subbrand-icon { background: #be185d; }
 .subbrand-head h3 { margin: 0; font-size: 1.25rem; }
 .subbrand-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .subbrand-features {

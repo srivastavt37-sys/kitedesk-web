@@ -45,6 +45,7 @@
         <a href="shippulse.html">ShipPulse</a>
         <a href="taxpulse.html">TaxPulse</a>
         <a href="retainpulse.html">RetainPulse</a>
+        <a href="pricepulse.html">PricePulse</a>
         <a href="tools.html">Tools</a>
         <a href="journal.html" class="active">Journal</a>
       </nav>
@@ -71,7 +72,7 @@
         <input type="search" id="journalSearch" placeholder="Search playbooks (GST, RTO, UPI...)" aria-label="Search playbooks by keyword" oninput="renderJournalPage()" class="search-input" />
       </div>
       <div class="journal-status-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:-10px 0 22px 0;">
-        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 139 of 139 Playbooks</div>
+        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 140 of 140 Playbooks</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span style="font-size:0.8rem;color:var(--muted,#64748b);">Quick keywords:</span>
           <button type="button" class="pill" style="padding:3px 10px;font-size:0.78rem;" onclick="applyJournalKeyword('GST')">GST</button>
@@ -82,6 +83,15 @@
         </div>
       </div>
                         <div class="cards-3" id="journalGrid">
+        <article class="card post-card">
+          <a href="articles/charm-pricing-499-vs-999-bundle-discounting-free-shipping-threshold-math-indian-d2c.html"><img src="images/marginmint-preview.jpg" alt="Charm Pricing (₹499 vs ₹999), Bundle Discounting &amp; Free-Shipping Threshold Math for Indian D2C Brands" loading="lazy" /></a>
+          <div class="post-card-body">
+            <div class="post-meta"><span>Pricing &amp; Unit Economics</span><span>December 3, 2026</span><span>11 min read</span></div>
+            <h3><a href="articles/charm-pricing-499-vs-999-bundle-discounting-free-shipping-threshold-math-indian-d2c.html">Charm Pricing (₹499 vs ₹999), Bundle Discounting &amp; Free-Shipping Threshold Math for Indian D2C Brands</a></h3>
+            <p class="muted">Pricing a single ₹599 serum with ₹78 courier + RTO cost leaves barely ₹110 in net profit. Here is the exact ₹499 vs ₹999 charm MRP, 2-unit bundle amortization, free-shipping floor, and +10% coupon erosion math for Indian D2C brands.</p>
+            <a class="read-link" href="articles/charm-pricing-499-vs-999-bundle-discounting-free-shipping-threshold-math-indian-d2c.html">Read full playbook &rarr;</a>
+          </div>
+        </article>
         <article class="card post-card">
           <a href="articles/indian-d2c-courier-zone-economics-a-to-e-regional-warehouse-split-math.html"><img src="images/post-prepaid-cod.jpg" alt="Courier Zone Economics (Zone A to Zone E) &amp; Regional Warehouse Split Math for Indian D2C Brands" loading="lazy" /></a>
           <div class="post-card-body">
@@ -1981,40 +1991,43 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <a href="index.html" class="brand">
+        <a href="index.html" class="brand footer-brand">
           <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
-          <span>KiteDesk Studio</span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
         </a>
-        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, and RetainPulse.</p>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, and PricePulse.</p>
       </div>
       <div>
-        <h4>Micro-Brands</h4>
+        <h4>Sub-Brands</h4>
         <ul>
-          <li><a href="billfold.html">BillFold — GST &amp; UPI Invoicing</a></li>
-          <li><a href="tapping.html">TapPing — WhatsApp &amp; QR Links</a></li>
-          <li><a href="marginmint.html">MarginMint — D2C Profit &amp; RTO</a></li>
-          <li><a href="copycraft.html">CopyCraft — Bio &amp; SERP Studio</a></li>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
           <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
           <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
           <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
           <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
         </ul>
       </div>
       <div>
-        <h4>Company &amp; Legal</h4>
+        <h4>Resources</h4>
         <ul>
           <li><a href="tools.html">All Studio Tools</a></li>
           <li><a href="journal.html">Daily Growth Journal</a></li>
-          <li><a href="about.html">About the Studio</a></li>
-          <li><a href="contact.html">Request a Tool</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
-          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>&copy; 2026 KiteDesk Studio. 100% client-side execution &bull; Zero server data storage.</span>
-      <span>Built for Indian &amp; global independent sellers.</span>
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
     </div>
   </footer>
   <script src="posts-data.js"></script>

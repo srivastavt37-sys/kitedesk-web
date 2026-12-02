@@ -6589,3 +6589,385 @@ function resetRetainPulseSim() {
   if (resetBtn) resetBtn.style.display = 'none';
   calcRetainPulse();
 }
+
+
+/* === PricePulse — Indian D2C Pricing, Bundle Discount & Charm MRP Anchor Calculator === */
+const PP_SAVED_KEY = 'pp_saved_scenarios';
+const PP_PRESETS = {
+  serum_duo: {
+    label: 'Serum Duo Bundle (₹999)',
+    singlePrice: 599,
+    unitCogs: 145,
+    packCost: 28,
+    shipCost: 78,
+    codFeePct: 2.5,
+    gstPct: 18,
+    bundleUnits: 2,
+    bundleDiscPct: 17,
+    targetMarginPct: 22
+  },
+  coffee_starter: {
+    label: 'Coffee Starter Pack (₹599)',
+    singlePrice: 349,
+    unitCogs: 115,
+    packCost: 24,
+    shipCost: 72,
+    codFeePct: 2.2,
+    gstPct: 5,
+    bundleUnits: 2,
+    bundleDiscPct: 14,
+    targetMarginPct: 18
+  },
+  kurta_festive: {
+    label: 'Kurta Festive Combo (₹1,899)',
+    singlePrice: 1099,
+    unitCogs: 380,
+    packCost: 40,
+    shipCost: 95,
+    codFeePct: 2.8,
+    gstPct: 12,
+    bundleUnits: 2,
+    bundleDiscPct: 14,
+    targetMarginPct: 20
+  }
+};
+
+function ppFmtInr(n) {
+  const num = Number.isFinite(n) ? Math.round(n) : 0;
+  const sign = num < 0 ? '-' : '';
+  return sign + '₹' + Math.abs(num).toLocaleString('en-IN');
+}
+
+function ppSuggestCharmMrp(rawPrice) {
+  const p = Math.max(99, Number.isFinite(rawPrice) ? rawPrice : 99);
+  const anchors = [
+    199, 249, 299, 349, 399, 449, 499, 549, 599, 649, 699, 749, 799,
+    849, 899, 949, 999, 1099, 1199, 1299, 1399, 1499, 1599, 1699, 1799,
+    1899, 1999, 2199, 2299, 2499, 2799, 2999
+  ];
+  if (p <= 3050) {
+    let best = anchors[0];
+    let bestDiff = Math.abs(p - best);
+    for (let i = 1; i < anchors.length; i++) {
+      const d = Math.abs(p - anchors[i]);
+      if (d < bestDiff) {
+        best = anchors[i];
+        bestDiff = d;
+      }
+    }
+    return best;
+  }
+  return Math.max(99, Math.round(p / 100) * 100 - 1);
+}
+
+function ppCalcAtPrice(price, units, unitCogs, packCost, shipCost, codFeePct, gstPct) {
+  const p = Math.max(0, price);
+  const gst = p - (p / (1 + gstPct / 100));
+  const codFee = p * (codFeePct / 100);
+  const totalCost = (unitCogs * units) + packCost + shipCost + codFee + gst;
+  const profit = p - totalCost;
+  const marginPct = p > 0 ? (profit / p) * 100 : 0;
+  return { price: p, gst, codFee, totalCost, profit, marginPct };
+}
+
+function computePricePulseMetrics() {
+  const val = (id, fb) => {
+    const el = document.getElementById(id);
+    if (!el) return fb;
+    const n = parseFloat(el.value);
+    return Number.isFinite(n) ? n : fb;
+  };
+  const labelEl = document.getElementById('ppLabel');
+  const label = (labelEl && labelEl.value.trim()) ? labelEl.value.trim() : 'D2C Pricing Scenario';
+  const singlePrice = Math.max(1, val('ppSinglePrice', 599));
+  const unitCogs = Math.max(0, val('ppUnitCogs', 145));
+  const packCost = Math.max(0, val('ppPackCost', 28));
+  const shipCost = Math.max(0, val('ppShipCost', 78));
+  const codFeePct = Math.max(0, Math.min(25, val('ppCodFeePct', 2.5)));
+  const gstPct = Math.max(0, Math.min(28, val('ppGstPct', 18)));
+  const bundleUnits = Math.max(2, Math.min(12, Math.round(val('ppBundleUnits', 2))));
+  const bundleDiscPct = Math.max(0, Math.min(80, val('ppBundleDiscPct', 17)));
+  const targetMarginPct = Math.max(1, Math.min(70, val('ppTargetMarginPct', 22)));
+
+  const single = ppCalcAtPrice(singlePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
+  const bundlePrice = Math.max(1, singlePrice * bundleUnits * (1 - bundleDiscPct / 100));
+  const bundle = ppCalcAtPrice(bundlePrice, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
+  const charmMrp = ppSuggestCharmMrp(bundlePrice);
+  const charm = ppCalcAtPrice(charmMrp, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
+
+  const profitLift = bundle.profit - single.profit;
+
+  const cogsRatio = singlePrice > 0 ? (unitCogs / singlePrice) : 0.35;
+  const netContribRate = (1 / (1 + gstPct / 100)) - (codFeePct / 100) - cogsRatio - (targetMarginPct / 100);
+  const fixedOrderCost = shipCost + packCost;
+  const freeShipFloor = netContribRate > 0.02 ? Math.ceil(fixedOrderCost / netContribRate) : 0;
+  const freeShipCharm = freeShipFloor > 0 ? ppSuggestCharmMrp(freeShipFloor) : 0;
+  const clearsFreeShip = freeShipFloor > 0 && bundlePrice >= freeShipFloor;
+
+  const erodedDiscPct = Math.min(85, bundleDiscPct + 10);
+  const erodedPrice = Math.max(1, singlePrice * bundleUnits * (1 - erodedDiscPct / 100));
+  const eroded = ppCalcAtPrice(erodedPrice, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
+  const erosionDrop = bundle.profit - eroded.profit;
+
+  return {
+    label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
+    bundleUnits, bundleDiscPct, targetMarginPct,
+    single, bundlePrice, bundle, charmMrp, charm, profitLift,
+    freeShipFloor, freeShipCharm, clearsFreeShip,
+    erodedDiscPct, erodedPrice, eroded, erosionDrop
+  };
+}
+
+function calcPricePulse() {
+  const m = computePricePulseMetrics();
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setText('ppSingleProfit', ppFmtInr(m.single.profit) + ' (' + m.single.marginPct.toFixed(1) + '%)');
+  setText('ppBundlePrice', ppFmtInr(m.bundlePrice));
+  setText('ppCharmMrp', ppFmtInr(m.charmMrp));
+  setText('ppBundleProfit', ppFmtInr(m.bundle.profit) + ' (' + m.bundle.marginPct.toFixed(1) + '%)');
+
+  const liftEl = document.getElementById('ppProfitLift');
+  if (liftEl) {
+    const sign = m.profitLift >= 0 ? '+' : '';
+    liftEl.textContent = sign + ppFmtInr(m.profitLift) + '/order';
+    liftEl.style.color = m.profitLift >= 0 ? '#059669' : '#b91c1c';
+  }
+
+  setText('ppCharmMrpLabel', ppFmtInr(m.charmMrp));
+  setText('ppCharmProfit', ppFmtInr(m.charm.profit) + ' (' + m.charm.marginPct.toFixed(1) + '%)');
+
+  const fsEl = document.getElementById('ppFreeShipGuard');
+  if (fsEl) {
+    if (m.freeShipFloor <= 0) {
+      fsEl.textContent = 'Target margin unattainable (lower COGS or target)';
+      fsEl.style.color = '#b91c1c';
+    } else if (m.clearsFreeShip) {
+      fsEl.textContent = 'Safe — clears ' + ppFmtInr(m.freeShipFloor) + ' floor (tag ' + ppFmtInr(m.freeShipCharm) + ')';
+      fsEl.style.color = '#059669';
+    } else {
+      fsEl.textContent = 'Set Free-Ship at ' + ppFmtInr(m.freeShipCharm) + ' (floor ' + ppFmtInr(m.freeShipFloor) + ')';
+      fsEl.style.color = '#b91c1c';
+    }
+  }
+
+  const erEl = document.getElementById('ppErosionCheck');
+  if (erEl) {
+    erEl.textContent = 'At ' + m.erodedDiscPct + '% off (' + ppFmtInr(m.erodedPrice) + '): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + ')';
+    erEl.style.color = m.eroded.profit < 0 || m.eroded.marginPct < m.targetMarginPct ? '#b91c1c' : '#b45309';
+  }
+
+  const banner = document.getElementById('ppGuardBanner');
+  if (banner) {
+    if (m.bundle.marginPct < m.targetMarginPct) {
+      banner.style.background = '#fef2f2';
+      banner.style.borderColor = '#fecaca';
+      banner.style.color = '#991b1b';
+      banner.textContent = 'Margin Alert: Bundle margin (' + m.bundle.marginPct.toFixed(1) + '%) is below your ' + m.targetMarginPct + '% target. Snap to ' + ppFmtInr(m.charmMrp) + ' or trim bundle discount by 3–5%.';
+    } else if (!m.clearsFreeShip && m.freeShipFloor > 0) {
+      banner.style.background = '#fffbeb';
+      banner.style.borderColor = '#fde68a';
+      banner.style.color = '#92400e';
+      banner.textContent = 'Shipping Guardrail: Bundle clears ' + m.bundle.marginPct.toFixed(1) + '% margin, but falls short of the ' + ppFmtInr(m.freeShipFloor) + ' free-shipping floor. Charge ₹49 shipping below ' + ppFmtInr(m.freeShipCharm) + '.';
+    } else {
+      banner.style.background = '#fdf2f8';
+      banner.style.borderColor = '#fbcfe8';
+      banner.style.color = '#831843';
+      banner.textContent = 'Healthy Bundle Anchor: ' + ppFmtInr(m.charmMrp) + ' Charm MRP yields ' + ppFmtInr(m.charm.profit) + '/order (' + m.charm.marginPct.toFixed(1) + '% net) and clears your free-shipping floor.';
+    }
+  }
+}
+
+function applyPricePulsePreset(key, btn) {
+  const p = PP_PRESETS[key];
+  if (!p) return;
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setVal('ppLabel', p.label);
+  setVal('ppSinglePrice', p.singlePrice);
+  setVal('ppUnitCogs', p.unitCogs);
+  setVal('ppPackCost', p.packCost);
+  setVal('ppShipCost', p.shipCost);
+  setVal('ppCodFeePct', p.codFeePct);
+  setVal('ppGstPct', p.gstPct);
+  setVal('ppBundleUnits', p.bundleUnits);
+  setVal('ppBundleDiscPct', p.bundleDiscPct);
+  setVal('ppTargetMarginPct', p.targetMarginPct);
+
+  document.querySelectorAll('.pp-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  calcPricePulse();
+}
+
+function applyCharmMrpToDiscount() {
+  const m = computePricePulseMetrics();
+  const fullBundleMrp = m.singlePrice * m.bundleUnits;
+  if (fullBundleMrp <= 0) return;
+  const snappedDisc = Math.max(0, Math.min(80, ((fullBundleMrp - m.charmMrp) / fullBundleMrp) * 100));
+  const discEl = document.getElementById('ppBundleDiscPct');
+  if (discEl) {
+    discEl.value = snappedDisc.toFixed(1);
+    calcPricePulse();
+  }
+  const note = document.getElementById('ppActionNote');
+  if (note) note.textContent = 'Snapped bundle discount to ' + snappedDisc.toFixed(1) + '% to hit ' + ppFmtInr(m.charmMrp) + ' Charm MRP.';
+}
+
+function getSavedPricePulseScenarios() {
+  try {
+    const raw = localStorage.getItem(PP_SAVED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function renderSavedPricePulseBar() {
+  const container = document.getElementById('ppSavedList');
+  const clearBtn = document.getElementById('ppClearSavedBtn');
+  if (!container) return;
+  const list = getSavedPricePulseScenarios();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved scenarios yet. Click "+ Save Scenario" to store up to 6 pricing anchors.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const safeLabel = escapeHtml(item.label || ('Scenario ' + (idx + 1)));
+    const safeCharm = escapeHtml(ppFmtInr(item.charmMrp || 0));
+    return '<span class="bf-saved-chip">' +
+      '<button type="button" class="bf-chip-load" onclick="loadPricePulseScenario(' + idx + ')">' + safeLabel + ' &middot; ' + safeCharm + '</button>' +
+      '<button type="button" class="bf-chip-del" aria-label="Delete saved scenario" onclick="deletePricePulseScenario(' + idx + ')">&times;</button>' +
+      '</span>';
+  }).join('');
+}
+
+function savePricePulseScenario() {
+  const m = computePricePulseMetrics();
+  const list = getSavedPricePulseScenarios().filter(x => x.label !== m.label);
+  list.unshift({
+    label: m.label,
+    singlePrice: m.singlePrice,
+    unitCogs: m.unitCogs,
+    packCost: m.packCost,
+    shipCost: m.shipCost,
+    codFeePct: m.codFeePct,
+    gstPct: m.gstPct,
+    bundleUnits: m.bundleUnits,
+    bundleDiscPct: m.bundleDiscPct,
+    targetMarginPct: m.targetMarginPct,
+    charmMrp: m.charmMrp
+  });
+  try {
+    localStorage.setItem(PP_SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+  renderSavedPricePulseBar();
+}
+
+function loadPricePulseScenario(idx) {
+  const list = getSavedPricePulseScenarios();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && v !== undefined) el.value = v;
+  };
+  setVal('ppLabel', item.label);
+  setVal('ppSinglePrice', item.singlePrice);
+  setVal('ppUnitCogs', item.unitCogs);
+  setVal('ppPackCost', item.packCost);
+  setVal('ppShipCost', item.shipCost);
+  setVal('ppCodFeePct', item.codFeePct);
+  setVal('ppGstPct', item.gstPct);
+  setVal('ppBundleUnits', item.bundleUnits);
+  setVal('ppBundleDiscPct', item.bundleDiscPct);
+  setVal('ppTargetMarginPct', item.targetMarginPct);
+  calcPricePulse();
+}
+
+function deletePricePulseScenario(idx) {
+  const list = getSavedPricePulseScenarios();
+  list.splice(idx, 1);
+  try {
+    localStorage.setItem(PP_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+  renderSavedPricePulseBar();
+}
+
+function clearPricePulseSaved() {
+  try {
+    localStorage.removeItem(PP_SAVED_KEY);
+  } catch (e) {}
+  renderSavedPricePulseBar();
+}
+
+function exportPricePulseCsv() {
+  const saved = getSavedPricePulseScenarios();
+  const current = computePricePulseMetrics();
+  const items = saved.length ? saved : [{
+    label: current.label,
+    singlePrice: current.singlePrice,
+    unitCogs: current.unitCogs,
+    packCost: current.packCost,
+    shipCost: current.shipCost,
+    codFeePct: current.codFeePct,
+    gstPct: current.gstPct,
+    bundleUnits: current.bundleUnits,
+    bundleDiscPct: current.bundleDiscPct,
+    targetMarginPct: current.targetMarginPct
+  }];
+  const headers = [
+    'Label', 'Single Price (INR)', 'Unit COGS (INR)', 'Pack (INR)', 'Ship+RTO (INR)',
+    'COD Fee (%)', 'GST (%)', 'Bundle Units', 'Bundle Disc (%)', 'Bundle Price (INR)',
+    'Suggested Charm MRP (INR)', 'Bundle Net Profit (INR)', 'Bundle Net Margin (%)'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(it => {
+    const bp = Math.max(1, it.singlePrice * it.bundleUnits * (1 - it.bundleDiscPct / 100));
+    const b = ppCalcAtPrice(bp, it.bundleUnits, it.unitCogs, it.packCost, it.shipCost, it.codFeePct, it.gstPct);
+    const ch = ppSuggestCharmMrp(bp);
+    rows.push([
+      it.label, Math.round(it.singlePrice), Math.round(it.unitCogs), Math.round(it.packCost),
+      Math.round(it.shipCost), it.codFeePct, it.gstPct, it.bundleUnits, it.bundleDiscPct,
+      Math.round(bp), ch, Math.round(b.profit), b.marginPct.toFixed(1) + '%'
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-pricepulse-scenarios.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildPricePulseBriefText(m) {
+  return [
+    'D2C Pricing & Bundle Brief — ' + m.label + ' (PricePulse by KiteDesk)',
+    'Single-Unit: ' + ppFmtInr(m.singlePrice) + ' -> Net Profit ' + ppFmtInr(m.single.profit) + ' (' + m.single.marginPct.toFixed(1) + '%)',
+    'Bundle (' + m.bundleUnits + ' units @ ' + m.bundleDiscPct + '% off): ' + ppFmtInr(m.bundlePrice) + ' -> Net Profit ' + ppFmtInr(m.bundle.profit) + ' (' + m.bundle.marginPct.toFixed(1) + '%)',
+    'Suggested Charm MRP: ' + ppFmtInr(m.charmMrp) + ' -> Net Profit ' + ppFmtInr(m.charm.profit) + ' (' + m.charm.marginPct.toFixed(1) + '%)',
+    'Free-Shipping Floor: ' + (m.freeShipFloor > 0 ? ppFmtInr(m.freeShipFloor) + ' (Tag ' + ppFmtInr(m.freeShipCharm) + ')' : 'N/A'),
+    '+10% Discount Erosion (' + m.erodedDiscPct + '% off): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + '/order)'
+  ].join('\n');
+}
+
+function copyPricePulseBrief(btn) {
+  const m = computePricePulseMetrics();
+  copyWithFallback(buildPricePulseBriefText(m), btn);
+}
+
+function openPricePulseWhatsAppBrief() {
+  const m = computePricePulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildPricePulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
