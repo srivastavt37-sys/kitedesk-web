@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="../" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin &amp; Repeat-Rate Math — KiteDesk Studio</title>
+  <meta name="description" content="Giving a flat 10% prepaid UPI discount cuts ₹100 off every ₹999 order immediately—even for buyers who never needed a nudge. Here is the exact Indian rupee math comparing instant UPI discounts, expiring store-credit cashback, and tiered loyalty points across COD RTO savings, breakage, and 90-day repeat profit." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/articles/prepaid-upi-discount-vs-store-credit-cashback-vs-loyalty-points-indian-d2c.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin &amp; Repeat-Rate Math" />
+  <meta property="og:description" content="Giving a flat 10% prepaid UPI discount cuts ₹100 off every ₹999 order immediately—even for buyers who never needed a nudge. Here is the exact Indian rupee math comparing instant UPI discounts, expiring store-credit cashback, and tiered loyalty points across COD RTO savings, breakage, and 90-day repeat profit." />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/articles/prepaid-upi-discount-vs-store-credit-cashback-vs-loyalty-points-indian-d2c.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin &amp; Repeat-Rate Math" />
+  <meta name="twitter:description" content="Giving a flat 10% prepaid UPI discount cuts ₹100 off every ₹999 order immediately—even for buyers who never needed a nudge. Here is the exact Indian rupee math comparing instant UPI discounts, expiring store-credit cashback, and tiered loyalty points across COD RTO savings, breakage, and 90-day repeat profit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin & Repeat-Rate Math", "description": "Giving a flat 10% prepaid UPI discount cuts ₹100 off every ₹999 order immediately—even for buyers who never needed a nudge. Here is the exact Indian rupee math comparing instant UPI discounts, expiring store-credit cashback, and tiered loyalty points across COD RTO savings, breakage, and 90-day repeat profit.", "datePublished": "2026-12-03", "dateModified": "2026-12-03", "author": {"@type": "Organization", "name": "KiteDesk Studio"}, "publisher": {"@type": "Organization", "name": "KiteDesk Studio", "logo": {"@type": "ImageObject", "url": "https://srivastavt37-sys.github.io/kitedesk-web/images/logo.jpg"}}, "image": "https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://srivastavt37-sys.github.io/kitedesk-web/articles/prepaid-upi-discount-vs-store-credit-cashback-vs-loyalty-points-indian-d2c.html"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+        <span>KiteDesk</span>
+        <span class="studio-pill">Studio</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="stockpulse.html">StockPulse</a>
+        <a href="adpulse.html">AdPulse</a>
+        <a href="shippulse.html">ShipPulse</a>
+        <a href="taxpulse.html">TaxPulse</a>
+        <a href="retainpulse.html">RetainPulse</a>
+        <a href="pricepulse.html">PricePulse</a>
+        <a href="tools.html">Tools</a>
+        <a href="journal.html" class="active">Journal</a>
+      </nav>
+    </div>
+  </header>
+  <main class="section">
+    <div class="container article-wrap">
+      <a href="journal.html" class="back-link">&larr; Back to Daily Growth Journal</a>
+      <article class="card article-shell">
+        <div class="post-meta" style="margin-bottom:12px;">
+          <span class="mini-badge">Retention &amp; Checkout Economics</span>
+          <span>December 3, 2026 &middot; 11 min read</span>
+        </div>
+        <h1>Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin &amp; Repeat-Rate Math</h1>
+        <p class="muted" style="font-size:1.05rem;margin-bottom:20px;">Pricing a single ₹599 serum with ₹78 courier + RTO cost leaves barely ₹110 in net profit. Here is the exact ₹499 vs ₹999 charm MRP, 2-unit bundle amortization, free-shipping floor, and +10% coupon erosion math for Indian D2C brands.</p>
+        <img src="images/post-prepaid-cod.jpg" alt="Prepaid UPI Discount vs Store-Credit Cashback vs Tiered Loyalty Points for Indian D2C Brands: Margin &amp; Repeat-Rate Math" class="article-hero-img" />
+        <div id="articleAiVideoSlot" data-video-key="marginmint-demo" data-video-title="PricePulse &amp; MarginMint Walkthrough — Charm MRP, Bundle &amp; Free-Shipping Math" style="margin:24px 0;"></div>
+        <div class="article-content">
+<p>Every Indian D2C founder faces the same checkout dilemma: Cash on Delivery (COD) drives 60% to 75% of first-time orders, yet 18% to 28% of those COD parcels bounce back as Return to Origin (RTO). To push buyers onto prepaid UPI, most Shopify and WooCommerce stores slap a flat 10% instant discount on the checkout button. It converts fast, but it also hands ₹100 away on every ₹999 order—including buyers who were already going to pay via PhonePe or Google Pay.</p>
+
+<p>The alternative is shifting that incentive from upfront price cuts to post-purchase retention: either <strong>store-credit cashback</strong> (credited to the customer's wallet after delivery, valid for 45–60 days) or <strong>tiered loyalty points</strong> (earned per rupee spent and redeemed on future orders). Which structure actually leaves more cash in your bank account after 90 days? Let us run the exact Indian rupee math on a real ₹999 D2C order.</p>
+
+<h2>The Baseline Unit Economics of a ₹999 Indian D2C Order</h2>
+
+<p>Before comparing any incentive, lock in your baseline numbers using <a href="marginmint.html">MarginMint</a> and <a href="pricepulse.html">PricePulse</a>. Assume you sell a skincare serum or specialty coffee combo at a GST-inclusive MRP of ₹999 with 18% GST:</p>
+
+<ul>
+  <li><strong>Selling Price (GST-Inclusive):</strong> ₹999</li>
+  <li><strong>GST Component (18%):</strong> ₹152.39 (net taxable revenue = ₹846.61)</li>
+  <li><strong>Landed COGS:</strong> ₹240</li>
+  <li><strong>Packaging &amp; Pick-Pack:</strong> ₹30</li>
+  <li><strong>Forward Shipping (500g National Zone):</strong> ₹72</li>
+  <li><strong>Payment Gateway Fee (UPI / Cards):</strong> 1.8% = ₹18</li>
+</ul>
+
+<p>On a <strong>clean prepaid order with zero discount</strong>, your contribution profit before ads is:</p>
+
+<p><code>₹846.61 − ₹240 − ₹30 − ₹72 − ₹18 = ₹486.61</code> (48.7% contribution margin before CAC).</p>
+
+<p>Now compare that to a <strong>COD order at ₹999</strong>. Add a ₹40 COD collection fee (or 2% + ₹30) and a 22% RTO rate. On every 100 COD orders, 78 deliver and 22 return. You still pay ₹72 forward + ₹55 reverse courier = ₹127 on each of those 22 RTO parcels (₹2,794 wasted), plus ₹30 packaging (₹660 wasted), plus ₹40 × 78 = ₹3,120 in COD handling fees. Spread across 78 delivered orders, your true net profit per shipped COD order drops to roughly <strong>₹391.40</strong>—nearly ₹95 worse than prepaid.</p>
+
+<p>That ₹95 gap per order is your true budget for nudging COD buyers toward UPI. Spend more than ₹95 per converted order, and your prepaid push actually destroys profit.</p>
+
+<h2>Option 1: Flat 10% Prepaid UPI Discount (₹100 Off Upfront)</h2>
+
+<p>When you offer "Extra 10% Off on UPI / Cards", your ₹999 order becomes ₹899. Let us recalculate the unit economics at ₹899 (GST-inclusive):</p>
+
+<ul>
+  <li><strong>Net Revenue after 18% GST:</strong> ₹761.86</li>
+  <li><strong>COGS + Packaging + Forward Shipping:</strong> ₹342 (unchanged)</li>
+  <li><strong>Gateway Fee (1.8% of ₹899):</strong> ₹16.18</li>
+  <li><strong>Contribution Profit per Order:</strong> <strong>₹403.68</strong></li>
+</ul>
+
+<p>Notice the hidden leak. On a ₹999 order, you lost <strong>₹82.93 in net after-GST profit</strong> (₹486.61 − ₹403.68) compared to full-price prepaid. Worse, 35% to 45% of Indian D2C shoppers already prefer UPI without a bribe. If 40 out of 100 prepaid buyers would have paid via UPI anyway, you just gave away <code>40 × ₹82.93 = ₹3,317</code> in pure margin for zero incremental behavior change.</p>
+
+<p>Does a flat 10% UPI discount still beat COD? Barely: ₹403.68 vs ₹391.40 COD profit is only a <strong>+₹12.28 gain per shifted order</strong>, and it brings zero guarantee that the customer ever comes back for Order #2.</p>
+
+<h3>When Flat UPI Discounts Make Sense</h3>
+
+<ul>
+  <li><strong>High-RTO Categories (&gt;28% RTO):</strong> Fashion, footwear, and impulse gadgets where COD RTO eats ₹140+ per parcel.</li>
+  <li><strong>Capped Flat Rupee Off Instead of Percentage:</strong> Use "₹50 Instant Off on UPI" via <a href="tapping.html">TapPing</a> WhatsApp checkout nudges rather than 10%. At ₹50 off (₹949), your net profit stays at ₹445.14—preserving ₹41.46 more per order than a 10% cut.</li>
+</ul>
+
+<h2>Option 2: 15% Store-Credit Cashback (₹150 Wallet Credit After Delivery)</h2>
+
+<p>Instead of cutting ₹100 at checkout, suppose you charge the full ₹999 on UPI and promise: <em>"Pay via UPI today &amp; get ₹150 KiteCash in your wallet after delivery (valid 45 days)."</em></p>
+
+<p>Here is why the math shifts dramatically in your favor:</p>
+
+<ol>
+  <li><strong>Zero Upfront Margin Dilution on Order #1:</strong> Every delivered Order #1 collects the full ₹999, yielding the full <strong>₹486.61</strong> contribution profit.</li>
+  <li><strong>Natural Breakage (55%–68% Never Redeem):</strong> Across Indian D2C skincare, nutrition, and F&amp;B brands, only 32% to 45% of 45-day expiring store credit gets redeemed. If 38% of buyers return to redeem their ₹150 credit on a ₹999 second order, your effective cashback cost per Order #1 is not ₹150—it is <code>38% × ₹150 = ₹57</code> in gross value (and even less after GST and COGS).</li>
+  <li><strong>Zero Ad Cost (₹0 CAC) on Order #2:</strong> You normally pay ₹250 to ₹420 in Meta or Google Ads to acquire a ₹999 order. When a customer comes back via a <a href="tapping.html">TapPing</a> WhatsApp wallet-expiry reminder to spend ₹150 credit on a ₹999 cart, they pay ₹849 cash out of pocket, and you pay <strong>₹0 in Meta CAC</strong>.</li>
+</ol>
+
+<p>Let us check the Order #2 math when they redeem ₹150 store credit on a ₹999 item (paying ₹849 net):</p>
+
+<ul>
+  <li><strong>Cash Collected:</strong> ₹849 (net after 18% GST = ₹719.49)</li>
+  <li><strong>COGS + Packaging + Shipping + 1.8% Fee:</strong> ₹240 + ₹30 + ₹72 + ₹15.28 = ₹357.28</li>
+  <li><strong>Order #2 Contribution Profit (at ₹0 CAC):</strong> <strong>₹362.21</strong></li>
+</ul>
+
+<p>Across 100 UPI buyers under Store-Credit Cashback (assuming 38% repeat within 45 days vs 18% baseline organic repeat):</p>
+
+<ul>
+  <li><strong>100 × Order #1 Profit:</strong> ₹48,661</li>
+  <li><strong>38 × Order #2 Profit:</strong> <code>38 × ₹362.21 = ₹13,764</code></li>
+  <li><strong>Total 90-Day Gross Profit (before Order #1 CAC):</strong> <strong>₹62,425</strong></li>
+</ul>
+
+<p>Compare that to the 10% Instant UPI Discount with an 18% baseline repeat rate:</p>
+
+<ul>
+  <li><strong>100 × Order #1 Profit:</strong> ₹40,368</li>
+  <li><strong>18 × Order #2 Profit (at 10% UPI off = ₹403.68):</strong> <code>18 × ₹403.68 = ₹7,266</code></li>
+  <li><strong>Total 90-Day Gross Profit:</strong> <strong>₹47,634</strong></li>
+</ul>
+
+<p>Store-credit cashback generates <strong>₹14,791 more profit per 100 orders</strong> (+31% higher 90-day gross profit) while giving the customer a bigger headline number (₹150 vs ₹100)!</p>
+
+<h2>Option 3: Tiered Loyalty Points (5%–10% Earn Rate, Minimum Cart Redemption)</h2>
+
+<p>Tiered loyalty programs (e.g., Bronze: 5% points; Silver at ₹2,500+ spend: 8% points; Gold at ₹6,000+ spend: 10% points, redeemable in blocks of 100 points on orders above ₹799) work differently from 45-day store credit.</p>
+
+<p>Let us model a 100-order cohort under a 5% / 8% / 10% tiered loyalty setup:</p>
+
+<ul>
+  <li><strong>Order #1 Earn:</strong> 5% on ₹999 = 50 points (worth ₹50). Because points expire in 180 days instead of 45 days, urgency is lower—first-to-second order repeat typically lands around <strong>24%</strong> (higher than 18% no-program baseline, lower than 38% urgent cashback).</li>
+  <li><strong>Order #2 Redemption &amp; Margin:</strong> The 24 repeat buyers redeem ₹50 on a ₹999 order, paying ₹949. Net revenue after 18% GST is ₹804.24. Subtracting ₹342 fulfilment + ₹17.08 gateway fee leaves <strong>₹445.16 profit per repeat order</strong>.</li>
+  <li><strong>Power-User LTV (Orders #3 and #4):</strong> The 8%–10% Silver/Gold tiers lock in your top 12% of buyers who buy 3–4 times a year. Without a tier, those buyers often drift to Amazon or Blinkit for convenience.</li>
+</ul>
+
+<p>Across 100 orders in 90 days:</p>
+
+<ul>
+  <li><strong>100 × Order #1 Profit:</strong> ₹48,661</li>
+  <li><strong>24 × Order #2 Profit:</strong> <code>24 × ₹445.16 = ₹10,684</code></li>
+  <li><strong>Total 90-Day Gross Profit:</strong> <strong>₹59,345</strong></li>
+</ul>
+
+<h2>Side-by-Side Comparison: 100-Order Cohort Math (₹999 AOV)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Incentive Model</th>
+      <th>Order #1 Profit</th>
+      <th>90-Day Repeat Rate</th>
+      <th>Order #2 Profit (₹0 CAC)</th>
+      <th>Total 90-Day Cohort Profit</th>
+      <th>Best Use Case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>COD Baseline (22% RTO)</strong></td>
+      <td>₹391.40</td>
+      <td>14%</td>
+      <td>₹391.40</td>
+      <td>₹44,620</td>
+      <td>High-trust tier-2/3 first-time buyers</td>
+    </tr>
+    <tr>
+      <td><strong>Flat 10% UPI Discount</strong></td>
+      <td>₹403.68</td>
+      <td>18%</td>
+      <td>₹403.68</td>
+      <td>₹47,634</td>
+      <td>Aggressive RTO reduction (&gt;28% RTO)</td>
+    </tr>
+    <tr>
+      <td><strong>₹50 Flat UPI Off (Capped)</strong></td>
+      <td>₹445.14</td>
+      <td>18%</td>
+      <td>₹445.14</td>
+      <td>₹52,526</td>
+      <td>Low-AOV stores (₹499–₹699)</td>
+    </tr>
+    <tr>
+      <td><strong>15% Store-Credit Cashback (45d)</strong></td>
+      <td>₹486.61</td>
+      <td>38%</td>
+      <td>₹362.21</td>
+      <td><strong>₹62,425</strong></td>
+      <td>Consumables (skincare, coffee, supplements)</td>
+    </tr>
+    <tr>
+      <td><strong>Tiered Loyalty Points (5–10%)</strong></td>
+      <td>₹486.61</td>
+      <td>24%</td>
+      <td>₹445.16</td>
+      <td>₹59,345</td>
+      <td>Multi-SKU lifestyle, fashion &amp; gifting</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>The 3 Rules for Running Store-Credit Cashback Without Killing Margin</h2>
+
+<p>Store-credit cashback wins the 90-day math, but only if you enforce three strict guardrails:</p>
+
+<h3>1. Set a Minimum Cart Threshold Above Your Free-Shipping Floor</h3>
+<p>Never let a customer apply ₹150 store credit to a ₹299 lip balm and demand free shipping—you will lose money on courier fees. Use <a href="pricepulse.html">PricePulse</a> to verify your free-shipping floor and set a rule: <em>"Redeemable on orders of ₹799 or more."</em> That guarantees every redemption order clears your fixed shipping and pick-pack costs.</p>
+
+<h3>2. Credit Only After Delivery + Return Window Closes</h3>
+<p>Never issue cashback at checkout or before dispatch. Trigger the wallet credit 48 hours after courier delivery confirmation (or after your 7-day exchange window). That way, RTO parcels and cancelled orders earn ₹0 credit.</p>
+
+<h3>3. Send Two Automated WhatsApp Expiry Nudges (Day 25 and Day 40)</h3>
+<p>A wallet credit nobody remembers is a missed repeat order. Use <a href="tapping.html">TapPing</a> (or <a href="tapping.html">TapPing</a> templates) to send a plain-text WhatsApp reminder at Day 25 and Day 40: <em>"Hi Priya, your ₹150 store credit expires in 5 days. Use it on any order above ₹799 before Sunday."</em> Plain WhatsApp reminders with a direct deep link routinely convert 12% to 18% of dormant single-order buyers without spending a single rupee on Meta retargeting ads.</p>
+
+<h2>How to Combine Them: The Hybrid "₹50 UPI + ₹100 Cashback" Stack</h2>
+
+<p>If your COD share is stubbornly above 65%, buyers may ignore a post-delivery cashback offer because they want instant gratification at checkout. The highest-performing Indian D2C checkout stack splits the ₹150 incentive into two parts:</p>
+
+<ul>
+  <li><strong>₹50 Instant Off on UPI:</strong> Satisfies the immediate psychological itch to get a deal today, while keeping Order #1 profit at ₹445.14.</li>
+  <li><strong>₹100 Post-Delivery Wallet Credit (Valid 45 Days):</strong> Pulls the buyer back for Order #2 at ₹0 CAC.</li>
+</ul>
+
+<p>Let us check the 90-day math on 100 orders for the Hybrid Stack (assuming 32% repeat rate and ₹999 AOV):</p>
+
+<ul>
+  <li><strong>100 × Order #1 Profit (at ₹949):</strong> ₹44,514</li>
+  <li><strong>32 × Order #2 Profit (at ₹899 net after ₹100 credit):</strong> <code>32 × ₹403.68 = ₹12,918</code></li>
+  <li><strong>Total 90-Day Cohort Profit:</strong> <strong>₹57,432</strong>—nearly ₹9,800 ahead of a flat 10% UPI discount, while still giving buyers an instant checkout nudge.</li>
+</ul>
+
+<h2>Next Steps in KiteDesk Studio</h2>
+
+<ol>
+  <li>Audit your current COD vs Prepaid unit profit and RTO drag in <a href="marginmint.html">MarginMint</a>.</li>
+  <li>Test your repeat-rate lift and 12-month cohort LTV in <a href="retainpulse.html">RetainPulse</a>.</li>
+  <li>Check your bundle &amp; free-shipping threshold guardrails in <a href="pricepulse.html">PricePulse</a> before setting minimum cart rules for cashback redemption.</li>
+  <li>Generate your Day-25 and Day-40 WhatsApp wallet-expiry templates in <a href="tapping.html">TapPing</a> and issue clean GST-compliant credit notes in <a href="billfold.html">BillFold</a>.</li>
+</ol>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, and PricePulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+  <script src="posts-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

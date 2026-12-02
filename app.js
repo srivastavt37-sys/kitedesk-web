@@ -6709,12 +6709,36 @@ function computePricePulseMetrics() {
   const eroded = ppCalcAtPrice(erodedPrice, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
   const erosionDrop = bundle.profit - eroded.profit;
 
+  const netDelta100 = Math.round((bundle.profit - single.profit) * 100);
+  let volGuardrailText = '';
+  let volGuardrailOk = true;
+  if (single.profit <= 0) {
+    volGuardrailOk = bundle.profit > 0;
+    volGuardrailText = bundle.profit > 0
+      ? '0.0% extra vol (single-unit loses money; +' + ppFmtInr(netDelta100) + ' / 100 orders)'
+      : 'Unprofitable on both single & bundle';
+  } else if (bundle.profit <= 0) {
+    volGuardrailOk = false;
+    volGuardrailText = 'Unprofitable bundle (' + ppFmtInr(netDelta100) + ' / 100 orders) — raise price';
+  } else {
+    const extraVolPct = ((single.profit / bundle.profit) - 1) * 100;
+    const deltaSign = netDelta100 >= 0 ? '+' : '';
+    if (extraVolPct <= 0) {
+      volGuardrailOk = true;
+      volGuardrailText = '0.0% extra vol needed (' + deltaSign + ppFmtInr(netDelta100) + ' / 100 orders)';
+    } else {
+      volGuardrailOk = false;
+      volGuardrailText = '+' + extraVolPct.toFixed(1) + '% extra vol needed (' + deltaSign + ppFmtInr(netDelta100) + ' / 100 orders)';
+    }
+  }
+
   return {
     label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
     bundleUnits, bundleDiscPct, targetMarginPct,
     single, bundlePrice, bundle, charmMrp, charm, profitLift,
     freeShipFloor, freeShipCharm, clearsFreeShip,
-    erodedDiscPct, erodedPrice, eroded, erosionDrop
+    erodedDiscPct, erodedPrice, eroded, erosionDrop,
+    netDelta100, volGuardrailText, volGuardrailOk
   };
 }
 
@@ -6758,6 +6782,12 @@ function calcPricePulse() {
   if (erEl) {
     erEl.textContent = 'At ' + m.erodedDiscPct + '% off (' + ppFmtInr(m.erodedPrice) + '): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + ')';
     erEl.style.color = m.eroded.profit < 0 || m.eroded.marginPct < m.targetMarginPct ? '#b91c1c' : '#b45309';
+  }
+
+  const vgEl = document.getElementById('ppVolumeGuardrail');
+  if (vgEl) {
+    vgEl.textContent = m.volGuardrailText;
+    vgEl.style.color = m.volGuardrailOk ? '#059669' : '#b91c1c';
   }
 
   const banner = document.getElementById('ppGuardBanner');
@@ -6957,7 +6987,8 @@ function buildPricePulseBriefText(m) {
     'Bundle (' + m.bundleUnits + ' units @ ' + m.bundleDiscPct + '% off): ' + ppFmtInr(m.bundlePrice) + ' -> Net Profit ' + ppFmtInr(m.bundle.profit) + ' (' + m.bundle.marginPct.toFixed(1) + '%)',
     'Suggested Charm MRP: ' + ppFmtInr(m.charmMrp) + ' -> Net Profit ' + ppFmtInr(m.charm.profit) + ' (' + m.charm.marginPct.toFixed(1) + '%)',
     'Free-Shipping Floor: ' + (m.freeShipFloor > 0 ? ppFmtInr(m.freeShipFloor) + ' (Tag ' + ppFmtInr(m.freeShipCharm) + ')' : 'N/A'),
-    '+10% Discount Erosion (' + m.erodedDiscPct + '% off): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + '/order)'
+    '+10% Discount Erosion (' + m.erodedDiscPct + '% off): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + '/order)',
+    'Bundle Volume Guardrail: ' + m.volGuardrailText
   ].join('\n');
 }
 
