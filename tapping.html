@@ -199,12 +199,12 @@
           <label style="margin-top:4px;">Embeddable HTML Website Button
             <input type="text" class="mono-input" id="waEmbedCode" readonly />
           </label>
-          <div class="tool-actions">
-            <button type="button" class="btn btn-sm btn-outline" onclick="copyText('waEmbedCode', this)">Copy HTML Snippet</button>
-            <button type="button" class="btn btn-sm btn-outline" id="copyWaMdBtn" onclick="copyWaMarkdown(this)">Copy Markdown Link</button>
-            <button type="button" class="btn btn-sm btn-outline" id="copyWaWidgetBtn" onclick="copyWaFloatingWidget(this)">Copy Floating Widget HTML</button>
-            <button type="button" class="btn btn-sm btn-outline" id="copyWaInviteBtn" onclick="copyWaInvite(this)">Copy SMS / Bio Invite</button>
-            <button type="button" class="btn btn-sm btn-outline" id="copyWaBroadcastBtn" onclick="copyWaBroadcastPack(this)">Copy Broadcast Pack</button>
+          <div class="tool-actions" style="gap:6px;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="copyText('waEmbedCode', this)">HTML Snippet</button>
+            <button type="button" class="btn btn-sm btn-outline" id="copyWaMdBtn" onclick="copyWaMarkdown(this)">Markdown</button>
+            <button type="button" class="btn btn-sm btn-outline" id="copyWaWidgetBtn" onclick="copyWaFloatingWidget(this)">Floating Widget</button>
+            <button type="button" class="btn btn-sm btn-outline" id="copyWaInviteBtn" onclick="copyWaInvite(this)">SMS / Bio Invite</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="copyWaBroadcastBtn" onclick="copyWaBroadcastPack(this)">Copy Broadcast Pack</button>
           </div>
         </div>
 
@@ -221,6 +221,41 @@
             <button type="button" id="waQrDownload" class="btn btn-primary" onclick="downloadTapPingQrPng()">Download 300px PNG QR</button>
             <button type="button" id="waQrDownloadSvg" class="btn btn-secondary" onclick="downloadTapPingQrSvg()">Download Vector SVG</button>
             <button type="button" class="btn btn-secondary" onclick="printCounterStandee()">Print Counter QR Card</button>
+          </div>
+          <div id="tpBroadcastRoiGuard" class="no-print" style="margin-top:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:0.86rem;color:#0f4c5c;">Broadcast Cost &amp; Break-Even Guardrail</strong>
+              <span id="tpBcStatusBadge" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">+ROI Safe</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
+              <label style="font-size:0.74rem;margin:0;">List Size (Msgs)
+                <input type="number" id="tpBcListSize" class="mono-input" value="2500" min="1" step="50" oninput="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.82rem;" />
+              </label>
+              <label style="font-size:0.74rem;margin:0;">Avg Order Value (₹)
+                <input type="number" id="tpBcAov" class="mono-input" value="1199" min="1" step="10" oninput="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.82rem;" />
+              </label>
+              <label style="font-size:0.74rem;margin:0;">Gross Margin (%)
+                <input type="number" id="tpBcMarginPct" class="mono-input" value="42" min="1" max="100" step="1" oninput="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.82rem;" />
+              </label>
+              <label style="font-size:0.74rem;margin:0;">Est. Conversion (%)
+                <input type="number" id="tpBcConvPct" class="mono-input" value="1.8" min="0.1" max="100" step="0.1" oninput="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.82rem;" />
+              </label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
+              <div>
+                <div class="muted" style="font-size:0.68rem;">Meta Fee (₹0.92/msg)</div>
+                <strong id="tpBcFeeOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f172a;">₹2,300</strong>
+              </div>
+              <div>
+                <div class="muted" style="font-size:0.68rem;">Break-Even Orders</div>
+                <strong id="tpBcBreakEvenOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f4c5c;">5 orders</strong>
+              </div>
+              <div>
+                <div class="muted" style="font-size:0.68rem;">Projected Net ROI</div>
+                <strong id="tpBcNetRoiOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#059669;">+₹20,361</strong>
+              </div>
+            </div>
+            <p id="tpBcNote" class="muted" style="font-size:0.72rem;margin:6px 0 0 0;">Meta India Marketing rate: ₹0.78 + 18% GST = ₹0.92/msg. Included automatically in Copy Broadcast Pack.</p>
           </div>
         </div>
       </div>

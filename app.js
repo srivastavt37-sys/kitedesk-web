@@ -772,6 +772,7 @@ window.downloadTapPingQrSvg = downloadTapPingQrSvg;
 
 
 buildWhatsApp();
+calcTapPingBroadcastRoi();
     updateStandeeBrand();
     renderSavedTapPingBar();
     renderSavedTapPingTemplates();
@@ -2304,8 +2305,62 @@ function buildTapPingUtmLink(rawUrl, campaignSlug, sourceTag) {
   }
 }
 
+function calcTapPingBroadcastRoi() {
+  const listEl = document.getElementById('tpBcListSize');
+  const aovEl = document.getElementById('tpBcAov');
+  const marginEl = document.getElementById('tpBcMarginPct');
+  const convEl = document.getElementById('tpBcConvPct');
+  if (!listEl && !document.getElementById('tpBroadcastRoiGuard')) {
+    return { listSize: 2500, fee: 2300, breakEvenOrders: 5, projOrders: 45, netProfit: 20361 };
+  }
+  const listSize = Math.max(1, parseFloat(listEl?.value) || 0);
+  const aov = Math.max(1, parseFloat(aovEl?.value) || 0);
+  const marginPct = Math.min(100, Math.max(1, parseFloat(marginEl?.value) || 0));
+  const convPct = Math.min(100, Math.max(0, parseFloat(convEl?.value) || 0));
+  const feePerMsg = 0.78 * 1.18; // ₹0.9204 incl. 18% GST
+  const fee = Math.round(listSize * feePerMsg);
+  const contributionPerOrder = Math.max(1, aov * (marginPct / 100));
+  const breakEvenOrders = Math.ceil(fee / contributionPerOrder);
+  const projOrders = Math.round(listSize * (convPct / 100));
+  const netProfit = Math.round((projOrders * contributionPerOrder) - fee);
+  const fmt = (n) => Math.abs(n).toLocaleString('en-IN');
+
+  const feeOut = document.getElementById('tpBcFeeOut');
+  if (feeOut) feeOut.textContent = `₹${fmt(fee)}`;
+  const beOut = document.getElementById('tpBcBreakEvenOut');
+  if (beOut) beOut.textContent = `${breakEvenOrders} ${breakEvenOrders === 1 ? 'order' : 'orders'}`;
+  const roiOut = document.getElementById('tpBcNetRoiOut');
+  if (roiOut) {
+    roiOut.textContent = `${netProfit >= 0 ? '+' : '-'}₹${fmt(netProfit)}`;
+    roiOut.style.color = netProfit >= 0 ? '#059669' : '#dc2626';
+  }
+  const badge = document.getElementById('tpBcStatusBadge');
+  if (badge) {
+    if (netProfit > 0 && projOrders >= breakEvenOrders * 2) {
+      badge.textContent = '+ROI Safe';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+    } else if (netProfit >= 0) {
+      badge.textContent = 'Tight Margin';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+    } else {
+      badge.textContent = 'Net Loss Risk';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#991b1b';
+    }
+  }
+  const note = document.getElementById('tpBcNote');
+  if (note) {
+    note.textContent = `Est. ${projOrders} orders at ${convPct}% conv · Contribution ₹${Math.round(contributionPerOrder).toLocaleString('en-IN')}/order · Break-even at ${((breakEvenOrders / listSize) * 100).toFixed(2)}% conv.`;
+  }
+  return { listSize, fee, breakEvenOrders, projOrders, netProfit };
+}
+window.calcTapPingBroadcastRoi = calcTapPingBroadcastRoi;
+
 function copyWaBroadcastPack(btn) {
   buildWhatsApp();
+  const roi = calcTapPingBroadcastRoi();
   const brand = (document.getElementById('waBrand')?.value || 'Your Shop Name').trim();
   const rawMsg = (document.getElementById('waMsg')?.value || '').trim();
   const sourceTag = (document.getElementById('waSourceTag')?.value || '').trim();
@@ -2314,11 +2369,13 @@ function copyWaBroadcastPack(btn) {
   const utmLink = buildTapPingUtmLink(utmUrlRaw, utmCampaignRaw, sourceTag);
   const waUrl = document.getElementById('waOutput')?.value || '';
   const slugLabel = sanitizeTapPingSlug(utmCampaignRaw || sourceTag, 'whatsapp-broadcast');
+  const netStr = `${roi.netProfit >= 0 ? '+' : '-'}₹${Math.abs(roi.netProfit).toLocaleString('en-IN')}`;
   const lines = [
     `*${brand} — Broadcast Pack (${slugLabel})*`,
     rawMsg || 'Hi! Check out our latest drop and reply here to order.',
     utmLink ? `Shop Link (UTM): ${utmLink}` : '',
-    waUrl ? `Reply on WhatsApp: ${waUrl}` : ''
+    waUrl ? `Reply on WhatsApp: ${waUrl}` : '',
+    `Broadcast Guardrail: ${roi.listSize.toLocaleString('en-IN')} msgs · Meta Fee ₹${roi.fee.toLocaleString('en-IN')} (₹0.92/msg incl. GST) · Break-even ${roi.breakEvenOrders} orders · Est. Net ${netStr}`
   ].filter(Boolean);
   const pack = lines.join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
