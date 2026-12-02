@@ -5592,13 +5592,23 @@ function computeShipPulseMetrics() {
   const gramsOverPrevSlab = slabCount > 1 ? Math.max(0, chargeableGrams - ((slabCount - 1) * 500)) : 0;
   const monthlySlabStepDelta = addonRate * (1 + rtoRate / 100) * orders;
 
+  const codOrders = Math.round(orders * (codShare / 100));
+  const codRtoDragPerCodOrder = (rtoRate / 100) * forwardCost;
+  const codRtoPerCodOrder = codFee + codRtoDragPerCodOrder;
+  const breakEvenPrepaidDiscount = Math.round(codRtoPerCodOrder);
+  const gatedCodOrders = Math.round(codOrders * 0.25);
+  const perGatedRecovery = codFee + codRtoDragPerCodOrder * 0.75;
+  const monthlyCodGuardSavings = Math.round(gatedCodOrders * perGatedRecovery);
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
     codShare, codFee, rtoRate, orders,
     volWeight, chargeableWeight, chargeableGrams, slabCount, slabGrams, forwardCost,
     blendedCodFee, rtoReverseDrag, blendedLogistics, monthlySpend,
     heightTrimAnnualSavings, slabStatus, isVolOvercharge,
-    gramsToNextSlab, gramsOverPrevSlab, monthlySlabStepDelta
+    gramsToNextSlab, gramsOverPrevSlab, monthlySlabStepDelta,
+    codOrders, codRtoDragPerCodOrder, codRtoPerCodOrder,
+    breakEvenPrepaidDiscount, gatedCodOrders, monthlyCodGuardSavings
   };
 }
 
@@ -5653,6 +5663,27 @@ function calcShipPulse() {
         slabAlertEl.style.background = '#f0fdf4';
         slabAlertEl.style.borderColor = '#bbf7d0';
         slabAlertEl.style.color = '#166534';
+      }
+    }
+  }
+
+  const codGuardEl = document.getElementById('spCodCutoffGuard');
+  if (codGuardEl) {
+    if (m.codOrders <= 0 || m.codShare <= 0) {
+      codGuardEl.textContent = 'Prepaid-Only Pin-Code Guard: 0% COD share — zero COD fee or COD RTO leakage.';
+      codGuardEl.style.background = '#f0fdf4';
+      codGuardEl.style.borderColor = '#bbf7d0';
+      codGuardEl.style.color = '#166534';
+    } else {
+      codGuardEl.textContent = 'Prepaid-Only Pin-Code Guard: COD Fee (' + shpFmtInr(m.codFee) + ') + RTO Drag (' + shpFmtInr(m.codRtoDragPerCodOrder) + ') = ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order gap (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + '). Gating top 25% high-RTO COD pin codes (' + m.gatedCodOrders.toLocaleString('en-IN') + ' orders) to Prepaid-Only saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/month (' + shpFmtInr(m.monthlyCodGuardSavings * 12) + '/year).';
+      if (m.rtoRate >= 20) {
+        codGuardEl.style.background = '#fef2f2';
+        codGuardEl.style.borderColor = '#fecaca';
+        codGuardEl.style.color = '#991b1b';
+      } else {
+        codGuardEl.style.background = '#fffbeb';
+        codGuardEl.style.borderColor = '#fde68a';
+        codGuardEl.style.color = '#92400e';
       }
     }
   }
@@ -5823,7 +5854,8 @@ function buildShipPulseBriefText(m) {
     'COD (' + m.codShare.toFixed(0) + '% @ ' + shpFmtInr(m.codFee) + ') + RTO (' + m.rtoRate.toFixed(0) + '%) Blended Logistics / Order: ' + shpFmtInr(m.blendedLogistics),
     'Monthly Courier Spend (' + m.orders.toLocaleString('en-IN') + ' orders): ' + shpFmtInr(m.monthlySpend),
     'Next-Slab Headroom: ' + m.gramsToNextSlab + 'g before ' + (m.slabGrams + 500) + 'g slab (1-slab step = ' + shpFmtInr(m.monthlySlabStepDelta) + '/mo)',
-    '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings)
+    '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings),
+    'Prepaid-Only Pin-Code Guard: COD Fee + RTO Gap ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + ') | Gating Top 25% High-RTO COD Pin Codes Saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/mo'
   ].join('\n');
 }
 
