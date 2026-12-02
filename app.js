@@ -3633,6 +3633,40 @@ function calcMargin() {
     }
   }
 
+  const shiftPrepaidShare = Math.min(100, prepaidShare + 20);
+  const shiftApplied = shiftPrepaidShare - prepaidShare;
+  const shiftBlended100 = (shiftPrepaidShare * prepaidNetPerOrder) + ((100 - shiftPrepaidShare) * codNetPerPlaced);
+  const shiftGain100 = shiftBlended100 - blended100;
+  const shiftUnitProfit = (shiftBlended100 / 100) - cpa;
+  const shiftBreakEvenOrders = fixedOverhead === 0
+    ? 0
+    : (shiftUnitProfit > 0 ? Math.ceil(fixedOverhead / shiftUnitProfit) : null);
+
+  const guardEl = document.getElementById('mmBreakEvenGuard');
+  if (guardEl) {
+    let burnLine = '';
+    if (breakEvenOrders === null) {
+      burnLine = `Fixed-Burn Guard (${cur}${Math.round(fixedOverhead).toLocaleString('en-IN')}/mo): Unreachable at current unit profit — raise MRP or cut RTO/CPA.`;
+    } else {
+      const gap = monthlyOrders - breakEvenOrders;
+      const gapText = gap >= 0
+        ? `+${gap.toLocaleString('en-IN')} orders buffer above break-even`
+        : `Need +${Math.abs(gap).toLocaleString('en-IN')} more orders/mo to break even`;
+      burnLine = `Fixed-Burn Guard (${cur}${Math.round(fixedOverhead).toLocaleString('en-IN')}/mo): ${breakEvenOrders.toLocaleString('en-IN')} delivered orders/mo needed (${gapText}).`;
+    }
+    let shiftLine = '';
+    if (shiftApplied <= 0) {
+      shiftLine = `Prepaid vs COD Gap: Already at 100% UPI/Prepaid (${cur}${Math.round(blended100).toLocaleString('en-IN')}/100 orders).`;
+    } else {
+      const sign = shiftGain100 >= 0 ? '+' : '-';
+      const beShiftText = shiftBreakEvenOrders !== null && breakEvenOrders !== null && shiftBreakEvenOrders < breakEvenOrders
+        ? ` & cuts break-even to ${shiftBreakEvenOrders.toLocaleString('en-IN')} orders/mo`
+        : '';
+      shiftLine = `+${Math.round(shiftApplied)}% COD→UPI Shift (${Math.round(prepaidShare)}% → ${Math.round(shiftPrepaidShare)}%): ${sign}${cur}${Math.round(Math.abs(shiftGain100)).toLocaleString('en-IN')} extra profit per 100 orders${beShiftText}.`;
+    }
+    guardEl.innerHTML = `<strong>Break-Even &amp; UPI Shift Guard:</strong> ${escapeHtml(burnLine)}<br><span class="muted">${escapeHtml(shiftLine)}</span>`;
+  }
+
   if (sell > 0) {
     const pCogs = Math.min(100, Math.max(0, (cogs / sell) * 100));
     const pOps = Math.min(100, Math.max(0, (opsTotal / sell) * 100));
@@ -3796,6 +3830,7 @@ function buildMarginMintBriefText() {
   const roasText = document.getElementById('mmBreakEvenRoas')?.textContent?.trim() || 'N/A';
   const maxCpaText = document.getElementById('mmMaxCpa')?.textContent?.trim() || `${cur}0.00`;
   const winnerText = document.getElementById('mmOfferVerdict')?.textContent?.trim() || 'N/A';
+  const guardText = document.getElementById('mmBreakEvenGuard')?.textContent?.replace(/\s+/g, ' ').trim() || '';
 
   return [
     `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
@@ -3805,6 +3840,7 @@ function buildMarginMintBriefText() {
     `• 100-Order Blended Profit (UPI + COD): ${blended100Text}`,
     `• Break-Even ROAS (CM2): ${roasText} | Max Safe Ad CPA: ${maxCpaText}`,
     `• Prepaid vs Free Shipping Winner: ${winnerText}`,
+    ...(guardText ? [`• ${guardText}`] : []),
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
 }
