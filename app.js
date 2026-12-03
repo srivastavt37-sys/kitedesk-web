@@ -2862,6 +2862,39 @@ function truncateSerpDescByPx(str, maxPx) {
   return str.slice(0, end).trimEnd() + '...';
 }
 
+function updateCopyCraftSlopGuard() {
+  const guardEl = document.getElementById('ccSlopGuard');
+  if (!guardEl) return;
+  const serpTitle = (document.getElementById('serpTitleInput')?.value || '').trim();
+  const cleanDesc = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim();
+  const gbpCity = (document.getElementById('gbpCityInput')?.value || '').trim();
+  const gbpDesc = (document.getElementById('gbpDescInput')?.value || '').replace(/\s+/g, ' ').trim();
+  const combined = `${serpTitle} ${cleanDesc} ${gbpDesc}`.trim();
+
+  const hypeWords = [
+    'delve', 'unleash', 'unlock', 'elevate', 'game-changer',
+    'seamless', 'holistic', 'synergy', 'revolutionary', 'best-in-class'
+  ];
+  const flagged = hypeWords.filter(w => new RegExp('\\b' + w.replace(/-/g, '[-\\s]?') + '\\b', 'i').test(combined));
+
+  const citySource = `${serpTitle} ${cleanDesc} ${gbpCity} ${gbpDesc}`;
+  const cityRegex = /\b(jaipur|surat|delhi|mumbai|bengaluru|bangalore|pune|hyderabad|chennai|kolkata|ahmedabad|lucknow|indore|kochi|chandigarh|noida|gurgaon|gurugram|varanasi|nagpur|ludhiana|coimbatore|patna|bhopal|vadodara|nashik|kanpur|bazaar|\d{6})\b/i;
+  const broadIndiaRegex = /\b(pan-india|india)\b/i;
+  const cityMatch = citySource.match(cityRegex) || citySource.match(broadIndiaRegex);
+  const cityHit = cityMatch ? cityMatch[1] : '';
+
+  if (flagged.length > 0) {
+    guardEl.textContent = `Hype flagged: ${flagged.slice(0, 3).join(', ')}${cityHit ? ` · City: ${cityHit}` : ' · Add Indian city/PIN'}`;
+    guardEl.style.color = '#c2410c';
+  } else if (cityHit) {
+    guardEl.textContent = `Zero AI slop · Local SEO: ${cityHit} \u2713`;
+    guardEl.style.color = '#059669';
+  } else {
+    guardEl.textContent = 'Zero AI slop · Add Indian city/PIN for local SEO';
+    guardEl.style.color = '#0f4c5c';
+  }
+}
+
 function updateFormatter() {
   const el = document.getElementById('fmtInput');
   if (!el) return;
@@ -3099,6 +3132,7 @@ function updateFormatter() {
       }
     }
   }
+  updateCopyCraftSlopGuard();
 }
 
 function setSerpDeviceMode(mode) {
@@ -3299,6 +3333,7 @@ function updateGbpProfile() {
     const clean = text.replace(/\s+/g, ' ').trim();
     prevEl.textContent = clean ? clean.slice(0, 750) : 'Write your Google Business Profile description to check length and local keyword coverage.';
   }
+  updateCopyCraftSlopGuard();
 }
 
 function formatGbpClean() {
@@ -4118,12 +4153,14 @@ function buildCopyCraftBriefText() {
   const descPx = measureSerpDescPx(descText);
   const slugStatus = (document.getElementById('serpSlugStatus')?.textContent || '').trim();
   const mobileHookStatus = (document.getElementById('serpMobileHookStatus')?.textContent || '').trim();
+  const slopGuardStatus = (document.getElementById('ccSlopGuard')?.textContent || '').trim();
 
   return [
     '*CopyCraft SEO Brief (KiteDesk Studio)*',
     `URL: ${urlText}`,
     slugStatus ? `Slug Check: ${slugStatus}` : '',
     mobileHookStatus ? `Mobile 50-Char Hook: ${mobileHookStatus}` : '',
+    slopGuardStatus ? `Anti-Slop & Local SEO: ${slopGuardStatus}` : '',
     kwText ? `Target Keyword: ${kwText}` : '',
     `Title (${titleText.length}ch / ${titlePx}px): ${titleText}`,
     `Meta Desc (${descText.length}ch / ${descPx}px): ${descText}`,
