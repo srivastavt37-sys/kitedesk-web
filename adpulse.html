@@ -165,12 +165,15 @@
             <button type="button" class="btn btn-primary" onclick="copyAdPulseBrief(this)">Copy Media Buyer Brief</button>
             <button type="button" class="btn btn-outline" onclick="openAdPulseWhatsAppBrief()">WhatsApp Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportAdPulseCsv()">Export Ad Plan (.csv)</button>
-            <button type="button" class="btn btn-outline" id="apScale25Btn" onclick="scaleAdPulseBudget(25)">+25% Budget Scale Sim</button>
-            <button type="button" class="btn btn-outline" id="apStressCpcBtn" onclick="stressTestAdPulseCpc(20)">+20% CPC Fatigue Sim</button>
-            <button type="button" class="btn btn-secondary" id="apResetScaleBtn" onclick="resetAdPulseScale()" style="display:none;">Reset Sim</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn btn-sm btn-outline" id="apScale25Btn" onclick="scaleAdPulseBudget(25)">+25% Budget Scale Sim</button>
+            <button type="button" class="btn btn-sm btn-outline" id="apStressCpcBtn" onclick="stressTestAdPulseCpc(20)">+20% CPC Fatigue Sim</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="apResetScaleBtn" onclick="resetAdPulseScale()" style="display:none;">Reset Sim</button>
           </div>
           <p class="muted" id="apScaleDelta" style="margin:6px 0 0;font-family:'JetBrains Mono',monospace;font-size:0.82rem;display:none;"></p>
           <div id="apPaybackVerdict" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
+          <div id="apCreativeFatigueGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
         </div>
       </div>
 

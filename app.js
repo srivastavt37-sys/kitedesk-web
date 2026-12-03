@@ -5161,6 +5161,9 @@ function computeAdPulseMetrics() {
   const breakEvenMer = grossMarginPct > 0 ? 100 / grossMarginPct : 0;
   const breakEvenRoas = (grossMarginPct > 0 && rtoRatePct < 100) ? breakEvenMer / (1 - rtoRatePct / 100) : 0;
   const maxSafeCpc = (cvr / 100) * (1 - rtoRatePct / 100) * aov * (grossMarginPct / 100);
+  const fatigueSafeCpc = maxSafeCpc * 0.80;
+  const creativeRefreshBudget = adSpend * 0.10;
+  const cpcHeadroomPct = maxSafeCpc > 0 ? ((maxSafeCpc - cpc) / maxSafeCpc) * 100 : 0;
   const perOrderContrib = estOrders > 0 ? firstOrderContrib / estOrders : 0;
   const cacHeadroom = perOrderContrib - blendedCpa;
   const requiredRepeatMult = (firstOrderContrib > 0 && adSpend > 0) ? (adSpend / firstOrderContrib) : 0;
@@ -5197,6 +5200,9 @@ function computeAdPulseMetrics() {
     breakEvenMer,
     breakEvenRoas,
     maxSafeCpc,
+    fatigueSafeCpc,
+    creativeRefreshBudget,
+    cpcHeadroomPct,
     perOrderContrib,
     cacHeadroom,
     requiredRepeatMult,
@@ -5268,6 +5274,31 @@ function calcAdPulse() {
       verdictEl.style.background = '#fef2f2';
       verdictEl.style.borderColor = '#fecaca';
       verdictEl.style.color = '#991b1b';
+    }
+  }
+
+  const fatigueEl = document.getElementById('apCreativeFatigueGuard');
+  if (fatigueEl) {
+    if (m.adSpend <= 0 || m.estOrders <= 0 || m.maxSafeCpc <= 0) {
+      fatigueEl.textContent = 'Creative Fatigue & Bid-Cap Guard: Enter ad spend, CPC, and CVR to compute your fatigue-safe CPC bid cap and 10% creative refresh budget.';
+      fatigueEl.style.background = '#f8fafc';
+      fatigueEl.style.borderColor = 'var(--border)';
+      fatigueEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.cpc <= m.fatigueSafeCpc) {
+      fatigueEl.innerHTML = '<strong>Creative Fatigue &amp; Bid-Cap Guard (HEALTHY):</strong> Set hard ad-set CPC bid cap at <strong>' + escapeHtml('₹' + m.fatigueSafeCpc.toFixed(2)) + '</strong> (20% decay buffer below ' + escapeHtml('₹' + m.maxSafeCpc.toFixed(2)) + ' break-even ceiling; ' + escapeHtml(m.cpcHeadroomPct.toFixed(0) + '%') + ' headroom). Earmark <strong>' + escapeHtml(apFmtInr(m.creativeRefreshBudget)) + '/mo</strong> (10% of spend) for fresh hooks.';
+      fatigueEl.style.background = '#f0fdf4';
+      fatigueEl.style.borderColor = '#bbf7d0';
+      fatigueEl.style.color = '#166534';
+    } else if (m.cpc <= m.maxSafeCpc) {
+      fatigueEl.innerHTML = '<strong>Creative Fatigue &amp; Bid-Cap Guard (THIN BUFFER):</strong> Current CPC (' + escapeHtml('₹' + m.cpc.toFixed(2)) + ') is within ' + escapeHtml(m.cpcHeadroomPct.toFixed(0) + '%') + ' of break-even ceiling (' + escapeHtml('₹' + m.maxSafeCpc.toFixed(2)) + '). A 20% CTR/CVR decay pushes CAC negative—cap bids at <strong>' + escapeHtml('₹' + m.fatigueSafeCpc.toFixed(2)) + '</strong> and deploy <strong>' + escapeHtml(apFmtInr(m.creativeRefreshBudget)) + '/mo</strong> (10%) into new creatives.';
+      fatigueEl.style.background = '#fffbeb';
+      fatigueEl.style.borderColor = '#fde68a';
+      fatigueEl.style.color = '#92400e';
+    } else {
+      fatigueEl.innerHTML = '<strong>Creative Fatigue &amp; Bid-Cap Guard (OVER CEILING):</strong> Current CPC (' + escapeHtml('₹' + m.cpc.toFixed(2)) + ') already exceeds Day-1 break-even ceiling (' + escapeHtml('₹' + m.maxSafeCpc.toFixed(2)) + '). Enforce bid cap at <strong>' + escapeHtml('₹' + m.fatigueSafeCpc.toFixed(2)) + '</strong>, pause fatigued ad sets, and rotate <strong>' + escapeHtml(apFmtInr(m.creativeRefreshBudget)) + '/mo</strong> (10%) into fresh creatives.';
+      fatigueEl.style.background = '#fef2f2';
+      fatigueEl.style.borderColor = '#fecaca';
+      fatigueEl.style.color = '#991b1b';
     }
   }
 }
@@ -5430,7 +5461,8 @@ function buildAdPulseBriefText(m) {
     'Monthly Ad Budget: ' + apFmtInr(m.adSpend) + ' | Target CPC: ₹' + m.cpc.toFixed(2) + ' | CVR: ' + m.cvr.toFixed(1) + '%',
     'Estimated Monthly Orders: ' + m.estOrders.toLocaleString('en-IN') + ' | Max Target CPA: ' + apFmtInr(m.blendedCpa),
     'Delivered MER (Net of ' + m.rtoRatePct.toFixed(0) + '% RTO): ' + m.blendedMer.toFixed(2) + 'x (Break-Even MER: ' + m.breakEvenMer.toFixed(2) + 'x | Platform ROAS Guardrail: ' + m.breakEvenRoas.toFixed(2) + 'x)',
-    'Max Safe CPC (Day-1 Break-Even): ₹' + m.maxSafeCpc.toFixed(2),
+    'Max Safe CPC (Day-1 Break-Even): ₹' + m.maxSafeCpc.toFixed(2) + ' | Fatigue-Safe Bid Cap (-20% CVR buffer): ₹' + m.fatigueSafeCpc.toFixed(2),
+    'Monthly Creative Refresh Budget (10% of Spend): ' + apFmtInr(m.creativeRefreshBudget),
     'First-Order Net Ad Profit: ' + apFmtInr(m.firstOrderNetProfit),
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
     'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)'
