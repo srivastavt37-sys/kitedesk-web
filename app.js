@@ -2521,6 +2521,25 @@ function formatTapPingUrlFromEntry(item) {
   return `https://wa.me/${phone}${q ? `?text=${q}` : ''}`;
 }
 
+function buildSavedTapPingUrl(item) {
+  const cc = String(item?.cc || '91').replace(/\D/g, '');
+  const digits = String(item?.phone || '').replace(/\D/g, '');
+  const minFullLen = { '91': 12, '971': 12, '1': 11, '44': 12, '65': 10 }[cc] || (cc.length + 8);
+  let fullPhone = '919876543210';
+  if (digits) {
+    if (cc && digits.startsWith(cc) && digits.length >= minFullLen) fullPhone = digits;
+    else if (cc) fullPhone = cc + digits;
+    else fullPhone = digits;
+  }
+  const rawMsg = String(item?.msg || '').trim();
+  const sourceTag = String(item?.sourceTag || '').trim();
+  const taggedMsg = sourceTag
+    ? (rawMsg ? `${rawMsg} [Ref: ${sourceTag}]` : `[Ref: ${sourceTag}]`)
+    : rawMsg;
+  const encoded = encodeURIComponent(taggedMsg);
+  return `https://wa.me/${fullPhone}${encoded ? `?text=${encoded}` : ''}`;
+}
+
 function exportTapPingLinksCsv() {
   let list = getSavedTapPingLinks();
   if (!list.length) {
