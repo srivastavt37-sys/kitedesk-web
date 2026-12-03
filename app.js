@@ -3800,6 +3800,31 @@ function calcMargin() {
     document.getElementById('barTax').style.width = `${pTax}%`;
     document.getElementById('barProfit').style.width = `${pProf}%`;
   }
+  // Own-Site (2% UPI gateway, 0% marketplace comm) vs Marketplace (22% comm + 18% GST on comm = 25.96% + RTO drag)
+  const ownSiteUpiNet = sell - cogs - ship - pack - (sell * 0.02) - gstAmt;
+  const mktCommWithGst = sell * 0.22 * 1.18;
+  const mktNetPerOrder = sell - cogs - ship - pack - mktCommWithGst - gstAmt - rtoLossPerDelivered;
+  const channelDeltaPerOrder = ownSiteUpiNet - mktNetPerOrder;
+  const channelMonthlySave = Math.round(channelDeltaPerOrder * monthlyOrders);
+
+  const ownCm2El = document.getElementById('mmOwnSiteCm2');
+  if (ownCm2El) {
+    ownCm2El.textContent = `${cur}${contribBeforeAds.toFixed(2)}`;
+    ownCm2El.style.color = contribBeforeAds >= 0 ? 'var(--brand)' : 'var(--danger)';
+  }
+  const mktNetEl = document.getElementById('mmMktNetOrder');
+  if (mktNetEl) {
+    const mktSign = mktNetPerOrder < 0 ? '-' : '';
+    mktNetEl.textContent = `${mktSign}${cur}${Math.abs(mktNetPerOrder).toFixed(2)}`;
+    mktNetEl.style.color = mktNetPerOrder >= 0 ? 'var(--ink-primary, #0f172a)' : 'var(--danger)';
+  }
+  const chSaveEl = document.getElementById('mmChannelMonthlySave');
+  if (chSaveEl) {
+    const saveSign = channelMonthlySave >= 0 ? '+' : '-';
+    chSaveEl.textContent = `${saveSign}${cur}${Math.abs(channelMonthlySave).toLocaleString('en-IN')}/mo saved on Own-Site UPI`;
+    chSaveEl.style.color = channelMonthlySave >= 0 ? '#059669' : 'var(--danger)';
+  }
+
 }
 calcMargin();
 
@@ -3954,6 +3979,9 @@ function buildMarginMintBriefText() {
   const maxCpaText = document.getElementById('mmMaxCpa')?.textContent?.trim() || `${cur}0.00`;
   const winnerText = document.getElementById('mmOfferVerdict')?.textContent?.trim() || 'N/A';
   const guardText = document.getElementById('mmBreakEvenGuard')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+  const ownCm2Text = document.getElementById('mmOwnSiteCm2')?.textContent?.trim() || `${cur}0.00`;
+  const mktNetText = document.getElementById('mmMktNetOrder')?.textContent?.trim() || `${cur}0.00`;
+  const chSaveText = document.getElementById('mmChannelMonthlySave')?.textContent?.trim() || '';
 
   return [
     `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
@@ -3964,6 +3992,7 @@ function buildMarginMintBriefText() {
     `• Break-Even ROAS (CM2): ${roasText} | Max Safe Ad CPA: ${maxCpaText}`,
     `• Prepaid vs Free Shipping Winner: ${winnerText}`,
     ...(guardText ? [`• ${guardText}`] : []),
+    ...(chSaveText ? [`• Own-Site CM2 (${ownCm2Text}) vs Marketplace 22%+GST (${mktNetText}): ${chSaveText}`] : []),
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
 }
