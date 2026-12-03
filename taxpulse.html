@@ -134,12 +134,15 @@
           </div>
 
           <h3 style="margin-top:8px;">2. Advance / Income Tax Reserve Inputs</h3>
-          <div class="form-row">
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
             <label>Net Profit Margin (%)
               <input type="number" class="mono-input" id="txProfitMargin" value="14" min="0" max="100" step="0.5" oninput="calcTaxPulse()" />
             </label>
             <label>Income Tax Rate (%)
               <input type="number" class="mono-input" id="txIncomeTaxRate" value="25" min="0" max="45" step="0.5" oninput="calcTaxPulse()" />
+            </label>
+            <label>Marketplace Share (%)
+              <input type="number" class="mono-input" id="txMktShare" value="35" min="0" max="100" step="5" oninput="calcTaxPulse()" />
             </label>
           </div>
           <p class="muted" style="margin:0;">Claimable ITC reflects only GSTR-2B matched vendor &amp; Meta/Google ad invoices after your blocked/mismatched haircut. Ring-fence the total monthly tax cash before deploying into inventory or ads.</p>
@@ -175,6 +178,8 @@
           <div id="tx44adVerdict" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
 
           <div id="tpLatePenaltyGuard" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
+
+          <div id="tpThresholdGuard" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
 
           <div id="txSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
 

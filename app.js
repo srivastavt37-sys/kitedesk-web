@@ -6001,6 +6001,7 @@ function computeTaxPulseMetrics() {
   const creditBal = Math.max(0, gVal('txCreditBal', 45000));
   const profitMargin = Math.max(0, Math.min(100, gVal('txProfitMargin', 14)));
   const incomeTaxRate = Math.max(0, Math.min(45, gVal('txIncomeTaxRate', 25)));
+  const mktShare = Math.max(0, Math.min(100, gVal('txMktShare', 35)));
 
   const grossOutputGst = sales * (outRate / 100);
   const rawInputGst = purchases * (inRate / 100);
@@ -6029,13 +6030,21 @@ function computeTaxPulseMetrics() {
   const penalty15Days = (dailySec50Interest * 15) + (lateFeePerDay * 15);
   const rule88cBuffer = claimableItc * 0.20;
   const safeGstBuffer = netGstCash + rule88cBuffer;
+  const annualSales = sales * 12;
+  const eInvoiceTriggered = annualSales >= 50000000;
+  const compositionCapExceeded = annualSales > 15000000;
+  const mktMonthlySales = sales * (mktShare / 100);
+  const sec194oTds = mktMonthlySales * 0.001;
+  const gstTcs = mktMonthlySales * 0.005;
+  const mktCashBlock = sec194oTds + gstTcs;
 
   return {
-    label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate,
+    label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate, mktShare,
     grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
     netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
     dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
-    complianceBadge, badgeColor
+    complianceBadge, badgeColor,
+    annualSales, eInvoiceTriggered, compositionCapExceeded, mktMonthlySales, sec194oTds, gstTcs, mktCashBlock
   };
 }
 
@@ -6105,6 +6114,22 @@ function calcTaxPulse() {
     }
   }
 
+  const threshEl = document.getElementById('tpThresholdGuard');
+  if (threshEl) {
+    const irnStatus = m.eInvoiceTriggered
+      ? 'E-Invoicing (IRN) TRIGGERED (≥ ₹5 Cr/yr — mandatory IRN + QR on B2B bills)'
+      : 'Below ₹5 Cr B2B E-Invoicing trigger (' + txFmtInr(Math.max(0, 50000000 - m.annualSales)) + ' headroom)';
+    const compStatus = m.compositionCapExceeded
+      ? 'Above ₹1.5 Cr Composition cap (Regular GST mandatory)'
+      : (m.mktShare > 0 ? 'Under ₹1.5 Cr cap, but e-commerce sales require Regular GST' : 'Eligible for ₹1.5 Cr Composition cap');
+    const mktLine = m.mktShare > 0
+      ? 'Marketplace Cash-Block (' + m.mktShare + '% = ' + txFmtInr(m.mktMonthlySales) + '/mo): ' + txFmtInr(m.sec194oTds) + ' Sec 194-O TDS (0.1%) + ' + txFmtInr(m.gstTcs) + ' GST TCS (0.5%) = ' + txFmtInr(m.mktCashBlock) + '/mo (' + txFmtInr(m.mktCashBlock * 12) + '/yr).'
+      : 'Marketplace Cash-Block: ₹0/mo (0% marketplace share).';
+    threshEl.textContent = 'Annualised Turnover Guard (' + txFmtInr(m.annualSales) + '/yr): ' + irnStatus + ' | ' + compStatus + '. ' + mktLine;
+    threshEl.style.borderColor = m.eInvoiceTriggered ? '#fed7aa' : 'var(--border)';
+    threshEl.style.background = m.eInvoiceTriggered ? '#fff7ed' : '#f8fafc';
+  }
+
   const noteEl = document.getElementById('txActionNote');
   if (noteEl) {
     if (m.netGstCash <= 0.5) {
@@ -6150,7 +6175,7 @@ function saveTaxPulseEstimate() {
   const entry = {
     label: m.label, sales: m.sales, outRate: m.outRate, purchases: m.purchases,
     inRate: m.inRate, blockedPct: m.blockedPct, creditBal: m.creditBal,
-    profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate,
+    profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate, mktShare: m.mktShare,
     totalTaxCash: Math.round(m.totalTaxCash), savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
@@ -6175,6 +6200,7 @@ function loadTaxPulseEstimate(idx) {
   setVal('txCreditBal', item.creditBal);
   setVal('txProfitMargin', item.profitMargin);
   setVal('txIncomeTaxRate', item.incomeTaxRate);
+  if (item.mktShare !== undefined) setVal('txMktShare', item.mktShare);
   document.querySelectorAll('.tx-preset-btn').forEach(b => b.classList.remove('active'));
   calcTaxPulse();
 }
@@ -6257,7 +6283,8 @@ function buildTaxPulseBriefText(m) {
     'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
   ,
     'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || ''),
-    (document.getElementById('tpLatePenaltyGuard')?.textContent || '')
+    (document.getElementById('tpLatePenaltyGuard')?.textContent || ''),
+    (document.getElementById('tpThresholdGuard')?.textContent || '')
   ].filter(Boolean).join('\n');
 }
 
