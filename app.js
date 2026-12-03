@@ -4255,6 +4255,9 @@ function computeCashPulseMetrics() {
 
   const shiftPts = Math.min(codShare, 15);
   const prepaidUnlock = dailyRev * (shiftPts / 100) * codLag;
+  const codOdMonthlyInterest = (codTrapped * 0.16) / 12;
+  const codOdAnnualInterest = codTrapped * 0.16;
+  const upiShiftOdMonthlySavings = (prepaidUnlock * 0.16) / 12;
   const safeBuffer15d = (dailyOutflow * 15) + codTrapped;
   const safeBufferGap = openingBank - safeBuffer15d;
   const belowSafeBuffer = openingBank < safeBuffer15d;
@@ -4300,7 +4303,8 @@ function computeCashPulseMetrics() {
     adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
     dailyRev, dailyCodSales, monthlyOutflow, dailyOutflow, dailyNet,
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
-    prepaidUnlock, safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus,
+    prepaidUnlock, codOdMonthlyInterest, codOdAnnualInterest, upiShiftOdMonthlySavings,
+    safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus,
     obligations30d, available30d, buffer30dGap, covers30dOutflows, cashZeroDateStr, cashZeroAlertText
   };
 }
@@ -4333,6 +4337,17 @@ function calcCashPulse() {
 
   const unlockEl = document.getElementById('cpPrepaidUnlock');
   if (unlockEl) unlockEl.textContent = cpFmtInr(m.prepaidUnlock);
+
+  const bridgeEl = document.getElementById('cpCreditBridgeGuard');
+  if (bridgeEl) {
+    if (m.codTrapped > 0) {
+      bridgeEl.textContent = cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) · +15% UPI Shift Unlocks ' + cpFmtInr(m.prepaidUnlock) + ' & Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo';
+      bridgeEl.style.color = m.codOdMonthlyInterest >= 2500 ? 'var(--warning, #d97706)' : 'var(--ink, #0f172a)';
+    } else {
+      bridgeEl.textContent = '₹0/mo (Zero COD Float Trapped)';
+      bridgeEl.style.color = 'var(--success, #059669)';
+    }
+  }
 
   const b30El = document.getElementById('cpBalance30');
   if (b30El) b30El.textContent = cpFmtInr(m.balance30);
@@ -4612,7 +4627,8 @@ function buildCashPulseBriefText(m) {
     'Projected Bank Balance: 30d ' + cpFmtInr(m.balance30) + ' | 60d ' + cpFmtInr(m.balance60) + ' | 90d ' + cpFmtInr(m.balance90),
     'Runway Status: ' + m.runwayStatus,
     'Cash-Zero & 30d Buffer: ' + m.cashZeroAlertText,
-    'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock)
+    'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock),
+    'COD Bridge Cost (16% p.a. OD): ' + cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) | +15% UPI Shift Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo'
   ].join('\n');
 }
 
