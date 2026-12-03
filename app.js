@@ -2521,25 +2521,6 @@ function formatTapPingUrlFromEntry(item) {
   return `https://wa.me/${phone}${q ? `?text=${q}` : ''}`;
 }
 
-function buildSavedTapPingUrl(item) {
-  const cc = String(item?.cc || '91').replace(/\D/g, '');
-  const digits = String(item?.phone || '').replace(/\D/g, '');
-  const minFullLen = { '91': 12, '971': 12, '1': 11, '44': 12, '65': 10 }[cc] || (cc.length + 8);
-  let fullPhone = '919876543210';
-  if (digits) {
-    if (cc && digits.startsWith(cc) && digits.length >= minFullLen) fullPhone = digits;
-    else if (cc) fullPhone = cc + digits;
-    else fullPhone = digits;
-  }
-  const rawMsg = String(item?.msg || '').trim();
-  const sourceTag = String(item?.sourceTag || '').trim();
-  const taggedMsg = sourceTag
-    ? (rawMsg ? `${rawMsg} [Ref: ${sourceTag}]` : `[Ref: ${sourceTag}]`)
-    : rawMsg;
-  const encoded = encodeURIComponent(taggedMsg);
-  return `https://wa.me/${fullPhone}${encoded ? `?text=${encoded}` : ''}`;
-}
-
 function exportTapPingLinksCsv() {
   let list = getSavedTapPingLinks();
   if (!list.length) {
@@ -6405,11 +6386,18 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const maxSafePerRetainedBuyer = retainedBuyersCount > 0 ? (maxSafeMonthlyRetentionBudget / retainedBuyersCount) : 0;
   const overRetentionCap = retentionSpend > maxSafeMonthlyRetentionBudget;
 
+  const order1Revenue = newBuyers * order1Aov;
+  const repeat90dOrders = Math.min(repeatOrders, Math.max(repeatOrders * 0.4, repeatOrders >= 1 ? 1 : repeatOrders));
+  const repeat90dRevenue = newBuyers * rFrac * repeat90dOrders * repeatAov;
+  const total90dRevenue = order1Revenue + repeat90dRevenue;
+  const net90dCashFlow = (order1GrossContribPerBuyer * newBuyers) + (repeat90dRevenue * mFrac) - (cac * newBuyers) - retentionSpend;
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
     order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
     paybackMonths, paybackLabel, maxSafeMonthlyRetentionBudget, maxSafePerRetainedBuyer, overRetentionCap,
+    order1Revenue, repeat90dRevenue, total90dRevenue, net90dCashFlow,
     verdict, verdictColor
   };
 }
@@ -6431,6 +6419,11 @@ function calcRetainPulse() {
   if (guardrailEl) {
     guardrailEl.textContent = rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo cap)' + (m.overRetentionCap ? ' — Over Cap!' : '');
     guardrailEl.style.color = m.overRetentionCap ? '#dc2626' : 'var(--brand)';
+  }
+  const cohort90dEl = document.getElementById('rpCohort90dSummary');
+  if (cohort90dEl) {
+    cohort90dEl.textContent = rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash';
+    cohort90dEl.style.color = m.net90dCashFlow >= 0 ? '#059669' : '#dc2626';
   }
 
   const badgeEl = document.getElementById('rpVerdictBadge');
@@ -6579,7 +6572,8 @@ function buildRetainPulseBriefText(m) {
     'Order-1 Net Profit: ' + rpFmtInr(m.order1NetProfit) + ' | 12M Repeat Profit: ' + rpFmtInr(m.repeatContribProfit),
     'WhatsApp/Retention Spend: ' + rpFmtInr(m.retentionSpend) + '/mo -> Retention ROI: ' + m.retentionRoi.toFixed(1) + 'x',
     '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)',
-    'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)'
+    'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)',
+    '90-Day Cohort Cash Flow: ' + rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash'
   ].join('\n');
 }
 
