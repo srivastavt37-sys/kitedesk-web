@@ -1976,16 +1976,48 @@ function renderInvoice() {
       : `Place of Supply: ${supplyMode}`;
   }
 
+  const cleanToGstinForCompliance = (toGstin || '').trim().toUpperCase();
+  const hasB2bGstin = GSTIN_REGEX.test(cleanToGstinForCompliance);
+  const compBadgeEl = document.getElementById('bfComplianceBadge');
+  const compLabelEl = document.getElementById('bfComplianceLabel');
+  const compValueEl = document.getElementById('bfComplianceValue');
+
   const ewayAlertEl = document.getElementById('prevEwayAlert');
   if (ewayAlertEl) {
     if (cur === '₹' && total >= 50000) {
       const formattedTotal = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const modeNote = taxMode === 'igst' ? 'Inter-state dispatch (IGST): ' : '';
+      const irnNote = hasB2bGstin ? ' B2B GSTIN detected: verify E-Invoice IRN if turnover ≥ ₹5 Cr.' : '';
       ewayAlertEl.style.display = 'block';
-      ewayAlertEl.innerHTML = `<strong>E-Way Bill Required (GST Rule 138):</strong> ${escapeHtml(modeNote)}Consignment value is ₹${escapeHtml(formattedTotal)} (≥ ₹50,000). Generate Part-A &amp; Part-B on ewaybillgst.gov.in before dispatch to avoid Section 129 transit penalties.`;
+      ewayAlertEl.innerHTML = `<strong>E-Way Bill Required (GST Rule 138):</strong> ${escapeHtml(modeNote)}Consignment value is ₹${escapeHtml(formattedTotal)} (≥ ₹50,000). Generate Part-A &amp; Part-B on ewaybillgst.gov.in before dispatch to avoid Section 129 transit penalties.${escapeHtml(irnNote)}`;
+      window._currentBillfoldEwayNote = hasB2bGstin
+        ? `Compliance Note: Consignment ≥ ₹50,000 — E-Way Bill (Part-A & Part-B) required before dispatch; B2B GSTIN (${cleanToGstinForCompliance}) eligible for E-Invoice IRN if applicable.`
+        : `Compliance Note: Consignment ≥ ₹50,000 — E-Way Bill (Part-A & Part-B) required before dispatch under GST Rule 138.`;
     } else {
       ewayAlertEl.style.display = 'none';
       ewayAlertEl.textContent = '';
+      window._currentBillfoldEwayNote = '';
+    }
+  }
+
+  if (compBadgeEl && compLabelEl && compValueEl) {
+    if (cur === '₹' && total > 0) {
+      compBadgeEl.style.display = 'flex';
+      if (total >= 50000) {
+        compBadgeEl.style.background = '#fff7ed';
+        compBadgeEl.style.borderColor = '#fdba74';
+        compBadgeEl.style.color = '#9a3412';
+        compLabelEl.textContent = hasB2bGstin ? 'E-Way + B2B IRN' : 'E-Way Bill';
+        compValueEl.textContent = 'Required (≥ ₹50k)';
+      } else {
+        compBadgeEl.style.background = '#f0fdf4';
+        compBadgeEl.style.borderColor = '#bbf7d0';
+        compBadgeEl.style.color = '#166534';
+        compLabelEl.textContent = hasB2bGstin ? 'B2B E-Way Check' : 'E-Way Check';
+        compValueEl.textContent = 'Exempt (< ₹50k)';
+      }
+    } else {
+      compBadgeEl.style.display = 'none';
     }
   }
 
@@ -2099,7 +2131,8 @@ function copyBillfoldPaymentReminder(btn) {
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${upiLine}${uriLine}${msmeLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const finish = () => {
     if (!btn) return;
     const orig = btn.textContent;
@@ -2139,7 +2172,8 @@ function openBillfoldWhatsAppReminder(btn) {
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}${msmeLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window._lastBillfoldWaUrl = waUrl;
   if (typeof window.open === 'function') {
