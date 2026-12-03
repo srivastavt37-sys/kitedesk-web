@@ -813,6 +813,10 @@ calcTapPingBroadcastRoi();
     calcRetainPulse();
     renderSavedRetainPulseBar();
   }
+  if (document.getElementById("ppSinglePrice")) {
+    calcPricePulse();
+    renderSavedPricePulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */

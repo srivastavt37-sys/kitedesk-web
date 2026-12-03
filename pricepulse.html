@@ -61,14 +61,8 @@
         <a href="tapping.html">TapPing</a>
         <a href="marginmint.html">MarginMint</a>
         <a href="copycraft.html">CopyCraft</a>
-        <a href="cashpulse.html">CashPulse</a>
-        <a href="stockpulse.html">StockPulse</a>
-        <a href="adpulse.html">AdPulse</a>
-        <a href="shippulse.html">ShipPulse</a>
-        <a href="taxpulse.html">TaxPulse</a>
-        <a href="retainpulse.html">RetainPulse</a>
         <a href="pricepulse.html" class="active">PricePulse</a>
-        <a href="tools.html">Tools</a>
+        <a href="tools.html">Tools (11)</a>
         <a href="journal.html">Journal</a>
       </nav>
     </div>
@@ -91,7 +85,7 @@
         </div>
       </div>
 
-      <div class="bf-history-bar" id="ppSavedBar" aria-label="Saved Pricing Scenarios" style="margin-bottom: 14px;">
+      <div class="bf-history-bar" id="ppSavedBar" aria-label="Saved Pricing Scenarios" style="margin-bottom: 14px; padding: 8px 12px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
           <span class="mini-badge" style="flex-shrink:0;">Saved Pricing Scenarios</span>
           <div id="ppSavedList" class="bf-saved-chips"></div>
@@ -122,7 +116,7 @@
             </label>
           </div>
           <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
-            <label>Forward + Blended RTO Ship (&#8377;)
+            <label>Shipping + RTO (&#8377;)
               <input type="number" class="mono-input" id="ppShipCost" value="78" min="0" step="5" oninput="calcPricePulse()" />
             </label>
             <label>Payment / COD Fee (%)
@@ -157,7 +151,7 @@
             <div class="kpi-box"><span>Bundle Net Profit</span><strong id="ppBundleProfit">&#8377;0 (0.0%)</strong></div>
           </div>
 
-          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;">
             <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Bundle Profit Lift vs Single-Unit</span><strong id="ppProfitLift" style="color:#059669;">+&#8377;0/order</strong></div>
             <div style="width:100%;"><span>Charm MRP Net Profit (at <span id="ppCharmMrpLabel">&#8377;0</span>)</span><strong id="ppCharmProfit">&#8377;0 (0.0%)</strong></div>
             <div style="width:100%;"><span>Free-Shipping Threshold Guardrail</span><strong id="ppFreeShipGuard" style="color:var(--brand);">&#8377;0</strong></div>
