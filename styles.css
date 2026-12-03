@@ -1384,3 +1384,19 @@ input:focus, select:focus, textarea:focus {
   .ai-vp-step-pill { white-space: normal; max-width: 100%; }
   .inv-footer-grid { flex-wrap: wrap; }
 }
+
+
+.form-card, .preview-card, label, label span, .muted, .inv-meta {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .cmp-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
