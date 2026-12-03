@@ -4862,6 +4862,20 @@ function computeStockPulseMetrics() {
     ? `Trapped ${spFmtInr(deadStockTrappedCash)} (${deadStockUnits.toLocaleString('en-IN')}u >45d) · 25% Promo Unlocks ${spFmtInr(clearanceCashUnlocked)} vs ${spFmtInr(carryingTotal90d)} 90d burn`
     : `Lean (${spFmtInr(capitalTied)} turns in ${dailySales > 0 ? daysLeft.toFixed(1) + 'd' : '0.0d'})`;
 
+  const splitTranche1Units = Math.ceil(reorderQty * 0.60);
+  const splitTranche2Units = Math.max(0, reorderQty - splitTranche1Units);
+  const splitTranche1Cash = Math.round(splitTranche1Units * unitCost);
+  const splitTranche2Cash = Math.round(splitTranche2Units * unitCost);
+  const splitPeakCashFreed = splitTranche2Cash;
+  const splitOdSaved15d = Math.round(splitPeakCashFreed * 0.18 * (15 / 365));
+  const splitGapDemand15d = Math.ceil(dailySales * 15);
+  const splitCoversLead = reorderQty === 0
+    ? true
+    : (splitTranche1Units >= leadDemand && (currentStock + splitTranche1Units) >= (leadDemand + splitGapDemand15d));
+  const splitSummary = reorderQty > 0
+    ? `60/40 Split: T1 ${splitTranche1Units.toLocaleString('en-IN')}u (${spFmtInr(splitTranche1Cash)} now) + T2 ${splitTranche2Units.toLocaleString('en-IN')}u (${spFmtInr(splitTranche2Cash)} in 15d) · Frees ${spFmtInr(splitPeakCashFreed)} peak cash · ${splitCoversLead ? 'Covers lead-time demand' : 'Stockout risk on 15d split'}`
+    : 'No PO needed (0 units)';
+
   return {
     skuName,
     dailySales,
@@ -4897,7 +4911,15 @@ function computeStockPulseMetrics() {
     deadStockSummary,
     annualTurns,
     turnsBand,
-    turnsLabel
+    turnsLabel,
+    splitTranche1Units,
+    splitTranche2Units,
+    splitTranche1Cash,
+    splitTranche2Cash,
+    splitPeakCashFreed,
+    splitOdSaved15d,
+    splitCoversLead,
+    splitSummary
   };
 }
 
@@ -4968,6 +4990,23 @@ function calcStockPulse() {
       deadGuardEl.style.borderColor = '#cbd5e1';
       deadGuardEl.style.background = '#f8fafc';
       deadGuardEl.innerHTML = `<strong>Dead-Stock Cash Unlock (90d Simulator):</strong> Lean stock &mdash; &#8377;0 trapped beyond 45-day cover (${escapeHtml(spFmtInr(m.capitalTied))} on-hand turns in ${escapeHtml(m.dailySales > 0 ? m.daysLeft.toFixed(1) + ' days' : '0.0 days')}). No clearance promo needed.`;
+    }
+  }
+
+  const splitGuardEl = document.getElementById('spSplitPoGuard');
+  if (splitGuardEl) {
+    if (m.reorderQty <= 0) {
+      splitGuardEl.style.borderColor = '#cbd5e1';
+      splitGuardEl.style.background = '#f8fafc';
+      splitGuardEl.innerHTML = `<span><strong>Staggered 60/40 PO Cash-Split Guard:</strong> No reorder PO needed right now (&euro;0/&#8377;0 cash outlay).</span>`.replace('&euro;0/', '');
+    } else if (m.splitCoversLead) {
+      splitGuardEl.style.borderColor = '#059669';
+      splitGuardEl.style.background = '#ecfdf5';
+      splitGuardEl.innerHTML = `<span><strong>Staggered 60/40 PO Cash-Split Guard (Safe):</strong> Tranche 1 (60% now): <strong>${escapeHtml(m.splitTranche1Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche1Cash))})</strong> &bull; Tranche 2 (40% in 15d): <strong>${escapeHtml(m.splitTranche2Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche2Cash))})</strong>. Frees <strong>${escapeHtml(spFmtInr(m.splitPeakCashFreed))}</strong> peak working capital (saves ~${escapeHtml(spFmtInr(m.splitOdSaved15d))} OD interest) and <strong>covers lead-time demand (${escapeHtml(m.leadDemand.toLocaleString('en-IN'))}u)</strong> without stockout.</span>`;
+    } else {
+      splitGuardEl.style.borderColor = '#f59e0b';
+      splitGuardEl.style.background = '#fffbeb';
+      splitGuardEl.innerHTML = `<span><strong>Staggered 60/40 PO Cash-Split Guard (Stockout Risk):</strong> Tranche 1 (60% now): <strong>${escapeHtml(m.splitTranche1Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche1Cash))})</strong> &bull; Tranche 2 (40% in 15d): <strong>${escapeHtml(m.splitTranche2Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche2Cash))})</strong>. Frees <strong>${escapeHtml(spFmtInr(m.splitPeakCashFreed))}</strong> peak cash, but T1 + on-hand does <strong>not</strong> safely cover ${escapeHtml(m.leadDays)}d lead + 15d split gap &mdash; fund 100% PO or pull T2 to Day 7.</span>`;
     }
   }
 
@@ -5228,6 +5267,7 @@ function buildStockPulsePoBriefText(m) {
     'Estimated PO Value @ ' + spFmtInr(m.unitCost) + '/unit: ' + spFmtInr(m.poCash),
     'MOQ Check (' + m.moqUnits + 'u @ ' + m.moqDiscountPct + '% off): ' + m.moqVerdict,
     'Dead-Stock / 90d Clearance Check: ' + m.deadStockSummary,
+    'Staggered 60/40 PO Split: ' + m.splitSummary,
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }
