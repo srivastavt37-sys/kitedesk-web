@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>ReturnPulse by KiteDesk &mdash; Indian D2C Returns, Size-Exchange &amp; Store-Credit Recovery Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian D2C Returns, Size-Exchange & Store-Credit Recovery Calculator. Model gross return value, net unrecoverable return drain, cash saved via store-credit, break-even return rate ceiling, and +20% store-credit shift uplift in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/returnpulse.html" />
+  <meta property="og:title" content="ReturnPulse by KiteDesk — Indian D2C Returns & Store-Credit Recovery Calculator" />
+  <meta property="og:description" content="Calculate monthly gross return value, net unrecoverable return drain, cash saved via store-credit/exchange, break-even return ceiling, and +20% store-credit shift uplift in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/returnpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ReturnPulse Indian D2C Returns, Size-Exchange & Store-Credit Recovery Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/returnpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Indian D2C Returns, Size-Exchange & Store-Credit Recovery Calculator.",
+  "featureList": [
+    "Monthly Gross Return Value and Net Unrecoverable Return Drain (INR/mo and % of revenue)",
+    "Cash Saved via Store-Credit and Size-Exchange Retention (INR/mo)",
+    "Break-Even Return Rate Ceiling (%) and +20% Store-Credit Shift Uplift (INR/mo and INR/yr)",
+    "3 Indian D2C category presets (Apparel & Kurtas 22%, Footwear Size-Swap 18%, Skincare & Wellness 6%)",
+    "localStorage saved return scenarios, CSV export, and 1-Tap WhatsApp Returns Brief"
+  ]
+}
+  </script>
+</head>
+<body data-brand="returnpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="returnpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+          <span>ReturnPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="returnpulse.html" class="active">ReturnPulse</a>
+        <a href="tools.html">Tools (12)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
+          <div>
+            <h1>ReturnPulse &mdash; D2C Returns, Size-Exchange &amp; Store-Credit Recovery</h1>
+            <p>Measure net unrecoverable return drain, cash saved via instant store-credit or size swaps, and your +20% store-credit shift uplift in &#8377;.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian D2C Return Presets">
+          <button type="button" class="chip ret-preset-btn active" onclick="applyReturnPulsePreset('apparel_kurtas', this)">Apparel &amp; Kurtas (22% Return)</button>
+          <button type="button" class="chip ret-preset-btn" onclick="applyReturnPulsePreset('footwear_swap', this)">Footwear Size-Swap (18% Return)</button>
+          <button type="button" class="chip ret-preset-btn" onclick="applyReturnPulsePreset('skincare_wellness', this)">Skincare &amp; Wellness (6% Return)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="retSavedBar" aria-label="Saved Return Scenarios" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Return Scenarios</span>
+          <div id="retSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveReturnPulseScenario()">+ Save Scenario</button>
+          <button type="button" id="retClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearReturnPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Monthly Orders, Margin &amp; Return Volume</h3>
+          <div class="form-row">
+            <label>Scenario Label
+              <input type="text" id="retLabel" value="Apparel &amp; Kurtas (22% Return)" maxlength="56" oninput="calcReturnPulse()" />
+            </label>
+            <label>Monthly Delivered Orders
+              <input type="number" class="mono-input" id="retOrders" value="1200" min="1" step="50" oninput="calcReturnPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Avg Selling Price (&#8377;)
+              <input type="number" class="mono-input" id="retAsp" value="1499" min="1" step="50" oninput="calcReturnPulse()" />
+            </label>
+            <label>Gross Margin (%)
+              <input type="number" class="mono-input" id="retMarginPct" value="62" min="1" max="95" step="1" oninput="calcReturnPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Return Rate (%)
+              <input type="number" class="mono-input" id="retReturnPct" value="22" min="0" max="95" step="0.5" oninput="calcReturnPulse()" />
+            </label>
+            <label>Reverse Ship + QC (&#8377;)
+              <input type="number" class="mono-input" id="retRevCost" value="165" min="0" step="5" oninput="calcReturnPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Restockability &amp; Store-Credit Recovery</h3>
+          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+            <label>Restockable Rate (%)
+              <input type="number" class="mono-input" id="retRestockPct" value="82" min="0" max="100" step="1" oninput="calcReturnPulse()" />
+            </label>
+            <label>Store-Credit / Exchange (%)
+              <input type="number" class="mono-input" id="retCreditPct" value="25" min="0" max="100" step="1" oninput="calcReturnPulse()" />
+            </label>
+            <label>Store-Credit Bonus (%)
+              <input type="number" class="mono-input" id="retBonusPct" value="10" min="0" max="50" step="1" oninput="calcReturnPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Every return shifted from a cash refund to an instant size exchange or bonus store credit keeps the gross margin inside your business, leaving only reverse pickup + QC and bonus COGS.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. Return Drain, Cash Saved &amp; Recovery Uplift</h3>
+          <div class="kpi-grid" style="overflow-wrap:anywhere;">
+            <div class="kpi-box"><span>Monthly Gross Return Value</span><strong id="retGrossReturnVal">&#8377;3,95,736</strong></div>
+            <div class="kpi-box"><span>Net Unrecoverable Drain</span><strong id="retNetDrain">&#8377;2,58,404 (14.4%)</strong></div>
+            <div class="kpi-box"><span>Cash Saved via Store-Credit</span><strong id="retCashSaved">&#8377;57,580/mo</strong></div>
+            <div class="kpi-box"><span>Break-Even Return Ceiling</span><strong id="retBreakEvenCeiling">94.9%</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;overflow-wrap:anywhere;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;flex-wrap:wrap;"><span>+20% Store-Credit Shift Uplift</span><strong id="retShiftUplift" style="color:#059669;overflow-wrap:anywhere;">+&#8377;46,064/mo (+&#8377;5,52,768/yr)</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>Returned Orders Split (Refund vs Exchange)</span><strong id="retOrderSplit" style="overflow-wrap:anywhere;">198 refunds / 66 credits</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>Unrecoverable Damage Write-Off (COGS)</span><strong id="retDamageLoss" style="color:#b91c1c;overflow-wrap:anywhere;">&#8377;27,068/mo</strong></div>
+          </div>
+
+          <div id="retGuardBanner" style="padding:10px 12px;border-radius:10px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="openReturnPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="copyReturnPulseBrief(this)">Copy Returns Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportReturnPulseCsv()">Export Scenarios (.csv)</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian D2C Returns Reference</span>
+        <h2 style="margin-top:4px;">Category Return Benchmarks &amp; Store-Credit Recovery Levers</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">D2C Category</th>
+                <th style="padding:10px 8px;">Typical Post-Delivery Return</th>
+                <th style="padding:10px 8px;">Store-Credit / Exchange Lever</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Apparel &amp; Kurtas</strong></td>
+                <td style="padding:10px 8px;">18% &ndash; 25% (sizing &amp; fit)</td>
+                <td style="padding:10px 8px;">1-tap WhatsApp size exchange + 10% instant credit bonus</td>
+                <td style="padding:10px 8px;">Check forward + RTO slab in <a href="shippulse.html">ShipPulse</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Footwear &amp; Sneakers</strong></td>
+                <td style="padding:10px 8px;">15% &ndash; 20% (half-size mismatch)</td>
+                <td style="padding:10px 8px;">Pre-dispatch size chart + instant reverse-pickup swap</td>
+                <td style="padding:10px 8px;">Model unit contribution in <a href="marginmint.html">MarginMint</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Skincare &amp; Wellness</strong></td>
+                <td style="padding:10px 8px;">4% &ndash; 8% (low restockability)</td>
+                <td style="padding:10px 8px;">15% store credit without return pickup on opened jars</td>
+                <td style="padding:10px 8px;">Track 90-day repeat LTV in <a href="retainpulse.html">RetainPulse</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, PricePulse, and ReturnPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
+          <li><a href="returnpulse.html">ReturnPulse &mdash; D2C Returns &amp; Store-Credit Recovery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

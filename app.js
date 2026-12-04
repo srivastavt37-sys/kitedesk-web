@@ -817,6 +817,10 @@ calcTapPingBroadcastRoi();
     calcPricePulse();
     renderSavedPricePulseBar();
   }
+  if (document.getElementById("retOrders")) {
+    calcReturnPulse();
+    renderSavedReturnPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -7232,5 +7236,329 @@ function copyPricePulseBrief(btn) {
 function openPricePulseWhatsAppBrief() {
   const m = computePricePulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildPricePulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* === ReturnPulse — Indian D2C Returns, Size-Exchange & Store-Credit Recovery Calculator === */
+const RET_SAVED_KEY = 'ret_saved_scenarios';
+const RET_PRESETS = {
+  apparel_kurtas: {
+    label: 'Apparel & Kurtas (22% Return)',
+    orders: 1200,
+    asp: 1499,
+    marginPct: 62,
+    returnPct: 22,
+    revCost: 165,
+    restockPct: 82,
+    creditPct: 25,
+    bonusPct: 10
+  },
+  footwear_swap: {
+    label: 'Footwear Size-Swap (18% Return)',
+    orders: 900,
+    asp: 2199,
+    marginPct: 58,
+    returnPct: 18,
+    revCost: 195,
+    restockPct: 88,
+    creditPct: 35,
+    bonusPct: 10
+  },
+  skincare_wellness: {
+    label: 'Skincare & Wellness (6% Return)',
+    orders: 2400,
+    asp: 799,
+    marginPct: 72,
+    returnPct: 6,
+    revCost: 115,
+    restockPct: 35,
+    creditPct: 20,
+    bonusPct: 15
+  }
+};
+
+function retFmtInr(n) {
+  const num = Number.isFinite(n) ? Math.round(n) : 0;
+  const absStr = Math.abs(num).toLocaleString('en-IN');
+  return (num < 0 ? '-₹' : '₹') + absStr;
+}
+
+function computeReturnPulseMetrics() {
+  const getNum = (id, defVal) => {
+    const el = document.getElementById(id);
+    if (!el) return defVal;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : defVal;
+  };
+  const labelEl = document.getElementById('retLabel');
+  const label = (labelEl && labelEl.value.trim()) ? labelEl.value.trim() : 'Apparel & Kurtas (22% Return)';
+
+  const orders = Math.max(1, getNum('retOrders', 1200));
+  const asp = Math.max(1, getNum('retAsp', 1499));
+  const marginPct = Math.max(1, Math.min(95, getNum('retMarginPct', 62)));
+  const returnPct = Math.max(0, Math.min(95, getNum('retReturnPct', 22)));
+  const revCost = Math.max(0, getNum('retRevCost', 165));
+  const restockPct = Math.max(0, Math.min(100, getNum('retRestockPct', 82)));
+  const creditPct = Math.max(0, Math.min(100, getNum('retCreditPct', 25)));
+  const bonusPct = Math.max(0, Math.min(50, getNum('retBonusPct', 10)));
+
+  const grossRev = orders * asp;
+  const returnedUnits = orders * (returnPct / 100);
+  const grossReturnVal = returnedUnits * asp;
+
+  const creditShare = creditPct / 100;
+  const refundShare = 1 - creditShare;
+  const creditUnits = returnedUnits * creditShare;
+  const refundUnits = returnedUnits * refundShare;
+
+  const marginPerUnit = asp * (marginPct / 100);
+  const cogsPerUnit = asp - marginPerUnit;
+  const unrestockableCogs = cogsPerUnit * (1 - restockPct / 100);
+  const bonusCogsPerCredit = asp * (bonusPct / 100) * (1 - marginPct / 100);
+
+  const drainPerRefund = marginPerUnit + revCost + unrestockableCogs;
+  const drainPerCredit = revCost + unrestockableCogs + bonusCogsPerCredit;
+
+  const netDrain = refundUnits * drainPerRefund + creditUnits * drainPerCredit;
+  const netDrainPctOfRev = grossRev > 0 ? (netDrain / grossRev) * 100 : 0;
+
+  const savedPerCredit = Math.max(0, drainPerRefund - drainPerCredit);
+  const cashSaved = creditUnits * savedPerCredit;
+  const damageLoss = returnedUnits * unrestockableCogs;
+
+  const blendedDrainPerReturn = refundShare * drainPerRefund + creditShare * drainPerCredit;
+  const breakEvenCeiling = blendedDrainPerReturn > 0
+    ? Math.min(100, (marginPerUnit / blendedDrainPerReturn) * 100)
+    : 100;
+
+  const shiftedCreditPct = Math.min(100, creditPct + 20);
+  const deltaCreditShare = Math.max(0, (shiftedCreditPct - creditPct) / 100);
+  const shiftMonthlyUplift = returnedUnits * deltaCreditShare * savedPerCredit;
+  const shiftAnnualUplift = shiftMonthlyUplift * 12;
+
+  return {
+    label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
+    grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
+    netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
+    shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
+  };
+}
+
+function calcReturnPulse() {
+  if (!document.getElementById('retOrders')) return;
+  const m = computeReturnPulseMetrics();
+
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  setText('retGrossReturnVal', retFmtInr(m.grossReturnVal));
+  setText('retNetDrain', retFmtInr(m.netDrain) + ' (' + m.netDrainPctOfRev.toFixed(1) + '%)');
+  setText('retCashSaved', retFmtInr(m.cashSaved) + '/mo');
+  setText('retBreakEvenCeiling', m.breakEvenCeiling.toFixed(1) + '%');
+  setText('retShiftUplift', '+' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr)');
+  setText('retOrderSplit', Math.round(m.refundUnits) + ' refunds / ' + Math.round(m.creditUnits) + ' credits');
+  setText('retDamageLoss', retFmtInr(m.damageLoss) + '/mo');
+
+  const banner = document.getElementById('retGuardBanner');
+  if (banner) {
+    if (m.netDrainPctOfRev > 15) {
+      banner.style.background = '#fef2f2';
+      banner.style.borderColor = '#fecaca';
+      banner.style.color = '#991b1b';
+      banner.textContent = 'High Return Drain Alert (' + m.netDrainPctOfRev.toFixed(1) + '% of revenue): Shifting store-credit/exchange from ' + m.creditPct + '% to ' + m.shiftedCreditPct + '% recovers +' + retFmtInr(m.shiftMonthlyUplift) + '/mo immediately.';
+    } else if (m.creditPct < 35) {
+      banner.style.background = '#fef3c7';
+      banner.style.borderColor = '#fde68a';
+      banner.style.color = '#92400e';
+      banner.textContent = 'Recovery Opportunity: Adding a 1-tap WhatsApp size-exchange flow with ' + m.bonusPct + '% bonus credit can lift recovery to ' + m.shiftedCreditPct + '% and save +' + retFmtInr(m.shiftAnnualUplift) + '/year.';
+    } else {
+      banner.style.background = '#ecfdf5';
+      banner.style.borderColor = '#a7f3d0';
+      banner.style.color = '#065f46';
+      banner.textContent = 'Healthy Return Recovery (' + m.creditPct + '% credit/exchange): Saving ' + retFmtInr(m.cashSaved) + '/mo while staying well below your ' + m.breakEvenCeiling.toFixed(1) + '% break-even return ceiling.';
+    }
+  }
+}
+
+function applyReturnPulsePreset(key, btn) {
+  const p = RET_PRESETS[key];
+  if (!p) return;
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setVal('retLabel', p.label);
+  setVal('retOrders', p.orders);
+  setVal('retAsp', p.asp);
+  setVal('retMarginPct', p.marginPct);
+  setVal('retReturnPct', p.returnPct);
+  setVal('retRevCost', p.revCost);
+  setVal('retRestockPct', p.restockPct);
+  setVal('retCreditPct', p.creditPct);
+  setVal('retBonusPct', p.bonusPct);
+
+  document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  calcReturnPulse();
+}
+
+function getSavedReturnPulseScenarios() {
+  try {
+    const raw = localStorage.getItem(RET_SAVED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function renderSavedReturnPulseBar() {
+  const container = document.getElementById('retSavedList');
+  const clearBtn = document.getElementById('retClearSavedBtn');
+  if (!container) return;
+  const list = getSavedReturnPulseScenarios();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved scenarios yet. Click "+ Save Scenario" to store up to 6 return models.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const safeLabel = escapeHtml(item.label || ('Scenario ' + (idx + 1)));
+    const safeDrain = escapeHtml(retFmtInr(item.netDrain || 0));
+    return '<span class="bf-saved-chip">' +
+      '<button type="button" class="bf-chip-load" onclick="loadReturnPulseScenario(' + idx + ')">' + safeLabel + ' &middot; ' + safeDrain + '</button>' +
+      '<button type="button" class="bf-chip-del" aria-label="Delete saved return scenario" onclick="deleteReturnPulseScenario(' + idx + ')">&times;</button>' +
+      '</span>';
+  }).join('');
+}
+
+function saveReturnPulseScenario() {
+  const m = computeReturnPulseMetrics();
+  const list = getSavedReturnPulseScenarios().filter(x => x.label !== m.label);
+  list.unshift({
+    label: m.label,
+    orders: m.orders,
+    asp: m.asp,
+    marginPct: m.marginPct,
+    returnPct: m.returnPct,
+    revCost: m.revCost,
+    restockPct: m.restockPct,
+    creditPct: m.creditPct,
+    bonusPct: m.bonusPct,
+    netDrain: m.netDrain
+  });
+  try {
+    localStorage.setItem(RET_SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+  renderSavedReturnPulseBar();
+}
+
+function loadReturnPulseScenario(idx) {
+  const list = getSavedReturnPulseScenarios();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && v !== undefined) el.value = v;
+  };
+  setVal('retLabel', item.label);
+  setVal('retOrders', item.orders);
+  setVal('retAsp', item.asp);
+  setVal('retMarginPct', item.marginPct);
+  setVal('retReturnPct', item.returnPct);
+  setVal('retRevCost', item.revCost);
+  setVal('retRestockPct', item.restockPct);
+  setVal('retCreditPct', item.creditPct);
+  setVal('retBonusPct', item.bonusPct);
+  calcReturnPulse();
+}
+
+function deleteReturnPulseScenario(idx) {
+  const list = getSavedReturnPulseScenarios();
+  list.splice(idx, 1);
+  try {
+    localStorage.setItem(RET_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+  renderSavedReturnPulseBar();
+}
+
+function clearReturnPulseSaved() {
+  try {
+    localStorage.removeItem(RET_SAVED_KEY);
+  } catch (e) {}
+  renderSavedReturnPulseBar();
+}
+
+function exportReturnPulseCsv() {
+  const saved = getSavedReturnPulseScenarios();
+  const current = computeReturnPulseMetrics();
+  const items = saved.length ? saved : [current];
+  const headers = [
+    'Label', 'Monthly Orders', 'ASP (INR)', 'Gross Margin (%)', 'Return Rate (%)',
+    'Reverse Ship+QC (INR)', 'Restockable (%)', 'Store-Credit/Exchange (%)', 'Credit Bonus (%)',
+    'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(it => {
+    const orders = Math.max(1, Number(it.orders) || 1);
+    const asp = Math.max(1, Number(it.asp) || 1);
+    const marginPct = Math.max(1, Math.min(95, Number(it.marginPct) || 60));
+    const returnPct = Math.max(0, Math.min(95, Number(it.returnPct) || 0));
+    const revCost = Math.max(0, Number(it.revCost) || 0);
+    const restockPct = Math.max(0, Math.min(100, Number(it.restockPct) || 0));
+    const creditPct = Math.max(0, Math.min(100, Number(it.creditPct) || 0));
+    const bonusPct = Math.max(0, Math.min(50, Number(it.bonusPct) || 0));
+
+    const retUnits = orders * (returnPct / 100);
+    const grossRetVal = retUnits * asp;
+    const marginU = asp * (marginPct / 100);
+    const unrestock = (asp - marginU) * (1 - restockPct / 100);
+    const bonusCogs = asp * (bonusPct / 100) * (1 - marginPct / 100);
+    const drainRefund = marginU + revCost + unrestock;
+    const drainCredit = revCost + unrestock + bonusCogs;
+    const netDrain = retUnits * ((1 - creditPct / 100) * drainRefund + (creditPct / 100) * drainCredit);
+    const cashSaved = retUnits * (creditPct / 100) * Math.max(0, drainRefund - drainCredit);
+
+    rows.push([
+      it.label, Math.round(orders), Math.round(asp), marginPct, returnPct,
+      Math.round(revCost), restockPct, creditPct, bonusPct,
+      Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved)
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-returnpulse-scenarios.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildReturnPulseBriefText(m) {
+  return [
+    'D2C Returns & Store-Credit Brief — ' + m.label + ' (ReturnPulse by KiteDesk)',
+    'Delivered Orders: ' + m.orders + '/mo @ ' + retFmtInr(m.asp) + ' ASP (' + m.returnPct + '% returns = ' + Math.round(m.returnedUnits) + ' orders)',
+    'Gross Return Value: ' + retFmtInr(m.grossReturnVal) + '/mo',
+    'Net Unrecoverable Drain: ' + retFmtInr(m.netDrain) + '/mo (' + m.netDrainPctOfRev.toFixed(1) + '% of revenue)',
+    'Cash Saved via Store-Credit (' + m.creditPct + '%): ' + retFmtInr(m.cashSaved) + '/mo',
+    'Break-Even Return Ceiling: ' + m.breakEvenCeiling.toFixed(1) + '%',
+    '+20% Store-Credit Shift (' + m.creditPct + '% -> ' + m.shiftedCreditPct + '%): +' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr saved)'
+  ].join('\n');
+}
+
+function copyReturnPulseBrief(btn) {
+  const m = computeReturnPulseMetrics();
+  copyWithFallback(buildReturnPulseBriefText(m), btn);
+}
+
+function openReturnPulseWhatsAppBrief() {
+  const m = computeReturnPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildReturnPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
 }
