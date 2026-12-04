@@ -7252,7 +7252,9 @@ const RET_PRESETS = {
     revCost: 165,
     restockPct: 82,
     creditPct: 25,
-    bonusPct: 10
+    bonusPct: 10,
+    fitToolCost: 2500,
+    fitDropPts: 4.0
   },
   footwear_swap: {
     label: 'Footwear Size-Swap (18% Return)',
@@ -7263,7 +7265,9 @@ const RET_PRESETS = {
     revCost: 195,
     restockPct: 88,
     creditPct: 35,
-    bonusPct: 10
+    bonusPct: 10,
+    fitToolCost: 3500,
+    fitDropPts: 4.5
   },
   skincare_wellness: {
     label: 'Skincare & Wellness (6% Return)',
@@ -7274,7 +7278,9 @@ const RET_PRESETS = {
     revCost: 115,
     restockPct: 35,
     creditPct: 20,
-    bonusPct: 15
+    bonusPct: 15,
+    fitToolCost: 1500,
+    fitDropPts: 1.5
   }
 };
 
@@ -7337,8 +7343,18 @@ function computeReturnPulseMetrics() {
   const shiftMonthlyUplift = returnedUnits * deltaCreditShare * savedPerCredit;
   const shiftAnnualUplift = shiftMonthlyUplift * 12;
 
+  const fitToolCost = Math.max(0, getNum('retFitToolCost', 2500));
+  const rawFitDropPts = Math.max(0, Math.min(30, getNum('retFitDropPts', 4.0)));
+  const fitDropPts = Math.min(returnPct, rawFitDropPts);
+  const fitOrdersSaved = orders * (fitDropPts / 100);
+  const fitGrossRecovery = fitOrdersSaved * blendedDrainPerReturn;
+  const fitNetGain = fitGrossRecovery - fitToolCost;
+  const fitRoiPct = fitToolCost > 0 ? (fitNetGain / fitToolCost) * 100 : (fitGrossRecovery > 0 ? 999 : 0);
+  const fitPaybackDays = fitGrossRecovery > 0 && fitToolCost > 0 ? Math.max(1, Math.round((fitToolCost / fitGrossRecovery) * 30)) : 0;
+
   return {
     label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
+    fitToolCost, fitDropPts, fitOrdersSaved, fitGrossRecovery, fitNetGain, fitRoiPct, fitPaybackDays,
     grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
     netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
     shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
@@ -7381,6 +7397,26 @@ function calcReturnPulse() {
       banner.textContent = 'Healthy Return Recovery (' + m.creditPct + '% credit/exchange): Saving ' + retFmtInr(m.cashSaved) + '/mo while staying well below your ' + m.breakEvenCeiling.toFixed(1) + '% break-even return ceiling.';
     }
   }
+
+  const fitGuard = document.getElementById('rpInterventionGuard');
+  if (fitGuard) {
+    if (m.fitDropPts <= 0 || m.fitOrdersSaved <= 0) {
+      fitGuard.style.background = '#f1f5f9';
+      fitGuard.style.borderColor = '#cbd5e1';
+      fitGuard.style.color = '#334155';
+      fitGuard.innerHTML = '<strong>Size-Chart / Video-Fit ROI Guard:</strong> Enter an expected return-rate drop (&gt;0% pts) to model monthly parcels saved and net cash recovery.';
+    } else if (m.fitNetGain > 0) {
+      fitGuard.style.background = '#ecfdf5';
+      fitGuard.style.borderColor = '#a7f3d0';
+      fitGuard.style.color = '#065f46';
+      fitGuard.innerHTML = '<strong>Size-Chart / Video-Fit ROI Guard (GO &mdash; ' + escapeHtml(Math.round(m.fitRoiPct) + '% ROI') + '):</strong> Cutting returns by ' + escapeHtml(m.fitDropPts.toFixed(1) + '% pts') + ' prevents <strong>' + escapeHtml(String(Math.round(m.fitOrdersSaved))) + ' returns/mo</strong> (' + escapeHtml(retFmtInr(m.fitGrossRecovery)) + ' drain avoided) &rarr; <strong>' + escapeHtml('+' + retFmtInr(m.fitNetGain) + '/mo net gain') + '</strong> after ' + escapeHtml(retFmtInr(m.fitToolCost)) + ' tool cost' + (m.fitPaybackDays > 0 ? ' (payback in ~' + escapeHtml(String(m.fitPaybackDays)) + ' days).' : '.');
+    } else {
+      fitGuard.style.background = '#fef2f2';
+      fitGuard.style.borderColor = '#fecaca';
+      fitGuard.style.color = '#991b1b';
+      fitGuard.innerHTML = '<strong>Size-Chart / Video-Fit ROI Guard (NEGATIVE ROI):</strong> ' + escapeHtml(String(Math.round(m.fitOrdersSaved))) + ' prevented returns/mo only recover ' + escapeHtml(retFmtInr(m.fitGrossRecovery)) + ', below your ' + escapeHtml(retFmtInr(m.fitToolCost)) + '/mo tool cost (' + escapeHtml(retFmtInr(m.fitNetGain)) + '/mo).';
+    }
+  }
 }
 
 function applyReturnPulsePreset(key, btn) {
@@ -7399,6 +7435,8 @@ function applyReturnPulsePreset(key, btn) {
   setVal('retRestockPct', p.restockPct);
   setVal('retCreditPct', p.creditPct);
   setVal('retBonusPct', p.bonusPct);
+  setVal('retFitToolCost', p.fitToolCost !== undefined ? p.fitToolCost : 2500);
+  setVal('retFitDropPts', p.fitDropPts !== undefined ? p.fitDropPts : 4.0);
 
   document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -7448,6 +7486,8 @@ function saveReturnPulseScenario() {
     restockPct: m.restockPct,
     creditPct: m.creditPct,
     bonusPct: m.bonusPct,
+    fitToolCost: m.fitToolCost,
+    fitDropPts: m.fitDropPts,
     netDrain: m.netDrain
   });
   try {
@@ -7473,6 +7513,8 @@ function loadReturnPulseScenario(idx) {
   setVal('retRestockPct', item.restockPct);
   setVal('retCreditPct', item.creditPct);
   setVal('retBonusPct', item.bonusPct);
+  setVal('retFitToolCost', item.fitToolCost !== undefined ? item.fitToolCost : 2500);
+  setVal('retFitDropPts', item.fitDropPts !== undefined ? item.fitDropPts : 4.0);
   calcReturnPulse();
 }
 
@@ -7499,7 +7541,7 @@ function exportReturnPulseCsv() {
   const headers = [
     'Label', 'Monthly Orders', 'ASP (INR)', 'Gross Margin (%)', 'Return Rate (%)',
     'Reverse Ship+QC (INR)', 'Restockable (%)', 'Store-Credit/Exchange (%)', 'Credit Bonus (%)',
-    'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)'
+    'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)', 'Fit Intervention Net Gain (INR/mo)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(it => {
@@ -7521,11 +7563,15 @@ function exportReturnPulseCsv() {
     const drainCredit = revCost + unrestock + bonusCogs;
     const netDrain = retUnits * ((1 - creditPct / 100) * drainRefund + (creditPct / 100) * drainCredit);
     const cashSaved = retUnits * (creditPct / 100) * Math.max(0, drainRefund - drainCredit);
+    const blendedDrain = (1 - creditPct / 100) * drainRefund + (creditPct / 100) * drainCredit;
+    const fitToolCost = Math.max(0, Number(it.fitToolCost) || 0);
+    const fitDropPts = Math.min(returnPct, Math.max(0, Number(it.fitDropPts) || 0));
+    const fitNetGain = orders * (fitDropPts / 100) * blendedDrain - fitToolCost;
 
     rows.push([
       it.label, Math.round(orders), Math.round(asp), marginPct, returnPct,
       Math.round(revCost), restockPct, creditPct, bonusPct,
-      Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved)
+      Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved), Math.round(fitNetGain)
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -7548,7 +7594,8 @@ function buildReturnPulseBriefText(m) {
     'Net Unrecoverable Drain: ' + retFmtInr(m.netDrain) + '/mo (' + m.netDrainPctOfRev.toFixed(1) + '% of revenue)',
     'Cash Saved via Store-Credit (' + m.creditPct + '%): ' + retFmtInr(m.cashSaved) + '/mo',
     'Break-Even Return Ceiling: ' + m.breakEvenCeiling.toFixed(1) + '%',
-    '+20% Store-Credit Shift (' + m.creditPct + '% -> ' + m.shiftedCreditPct + '%): +' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr saved)'
+    '+20% Store-Credit Shift (' + m.creditPct + '% -> ' + m.shiftedCreditPct + '%): +' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr saved)',
+    'Size-Chart / Video-Fit Intervention (-' + m.fitDropPts.toFixed(1) + '% pts): ' + Math.round(m.fitOrdersSaved) + ' returns prevented, ' + (m.fitNetGain >= 0 ? '+' : '') + retFmtInr(m.fitNetGain) + '/mo net gain'
   ].join('\n');
 }
 
