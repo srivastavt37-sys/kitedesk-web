@@ -6689,6 +6689,63 @@ function resetTaxPulseSim() {
 
 /* === RetainPulse — Indian D2C Customer LTV, Repeat-Rate & WhatsApp Retention ROI === */
 const RP_SAVED_KEY = 'rp_saved_cohorts';
+const RP_PRESETS = {
+  skincare_refill: {
+    label: 'Skincare Refill (45d)',
+    newBuyers: 500,
+    order1Aov: 1199,
+    marginPct: 68,
+    cac: 650,
+    retentionSpend: 18000,
+    repeatRate: 28,
+    repeatOrders: 2.2,
+    repeatAov: 1349,
+    waMsgsPerMonth: 4
+  },
+  specialty_coffee: {
+    label: 'Specialty Coffee (30d)',
+    newBuyers: 650,
+    order1Aov: 699,
+    marginPct: 56,
+    cac: 340,
+    retentionSpend: 15000,
+    repeatRate: 36,
+    repeatOrders: 3.1,
+    repeatAov: 749,
+    waMsgsPerMonth: 3
+  },
+  apparel_footwear: {
+    label: 'Apparel / Footwear (90d)',
+    newBuyers: 450,
+    order1Aov: 1899,
+    marginPct: 58,
+    cac: 780,
+    retentionSpend: 16000,
+    repeatRate: 19,
+    repeatOrders: 1.5,
+    repeatAov: 1999,
+    waMsgsPerMonth: 2
+  }
+};
+
+function applyRetainPulsePreset(key, btn) {
+  const p = RP_PRESETS[key];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  setVal('rpLabel', p.label);
+  setVal('rpNewBuyers', p.newBuyers);
+  setVal('rpOrder1Aov', p.order1Aov);
+  setVal('rpMarginPct', p.marginPct);
+  setVal('rpCac', p.cac);
+  setVal('rpRetentionSpend', p.retentionSpend);
+  setVal('rpRepeatRate', p.repeatRate);
+  setVal('rpRepeatOrders', p.repeatOrders);
+  setVal('rpRepeatAov', p.repeatAov);
+  setVal('rpWaMsgsPerMonth', p.waMsgsPerMonth);
+  document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  calcRetainPulse();
+}
 
 function rpFmtInr(n) {
   const v = Number.isFinite(n) ? n : 0;
@@ -6707,6 +6764,8 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const repeatAov = Math.max(0, parseFloat(document.getElementById('rpRepeatAov')?.value) || 0);
   const cac = Math.max(0, parseFloat(document.getElementById('rpCac')?.value) || 0);
   const retentionSpend = Math.max(0, parseFloat(document.getElementById('rpRetentionSpend')?.value) || 0);
+  const rawWaMsgs = parseFloat(document.getElementById('rpWaMsgsPerMonth')?.value);
+  const waMsgsPerMonth = Math.max(0, Math.min(30, Number.isFinite(rawWaMsgs) ? rawWaMsgs : 4));
 
   const mFrac = marginPct / 100;
   const rFrac = repeatRate / 100;
@@ -6774,8 +6833,19 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const total90dRevenue = order1Revenue + repeat90dRevenue;
   const net90dCashFlow = (order1GrossContribPerBuyer * newBuyers) + (repeat90dRevenue * mFrac) - (cac * newBuyers) - retentionSpend;
 
+  const WA_MSG_COST_INR = 0.9204; // Meta India ₹0.78 + 18% GST
+  const activeRepeatBase = retainedBuyersCount * 12;
+  const waMonthlyCost = activeRepeatBase * waMsgsPerMonth * WA_MSG_COST_INR;
+  const optOutFatiguePct = waMsgsPerMonth === 0 ? 0 : (waMsgsPerMonth <= 2 ? 1.5 : (waMsgsPerMonth <= 4 ? 3.0 : Math.min(45, 3.0 + (waMsgsPerMonth - 4) * 3.5)));
+  const fatigueLossMonthly = repeatContribProfit * (optOutFatiguePct / 100);
+  const netIncrementalRepeatMonthly = repeatContribProfit - waMonthlyCost - fatigueLossMonthly;
+  const netIncrementalRepeatAnnual = netIncrementalRepeatMonthly * 12;
+  const waCadenceStatus = waMsgsPerMonth === 0 ? 'PAUSED' : (waMsgsPerMonth <= 4 ? 'OPTIMAL' : (waMsgsPerMonth <= 7 ? 'FATIGUE WATCH' : 'HIGH CHURN'));
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
+    waMsgsPerMonth, activeRepeatBase, waMonthlyCost, optOutFatiguePct, fatigueLossMonthly,
+    netIncrementalRepeatMonthly, netIncrementalRepeatAnnual, waCadenceStatus,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
     order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
     paybackMonths, paybackLabel, maxSafeMonthlyRetentionBudget, maxSafePerRetainedBuyer, overRetentionCap,
@@ -6812,6 +6882,28 @@ function calcRetainPulse() {
   if (badgeEl) {
     badgeEl.textContent = m.verdict;
     badgeEl.style.color = m.verdictColor;
+  }
+
+  const freqGuardEl = document.getElementById('rpFreqChurnGuard');
+  if (freqGuardEl) {
+    if (m.waMsgsPerMonth === 0) {
+      freqGuardEl.style.background = '#f1f5f9';
+      freqGuardEl.style.borderColor = '#cbd5e1';
+      freqGuardEl.style.color = '#334155';
+      freqGuardEl.innerHTML = '<strong>WhatsApp Cadence &amp; Opt-Out Churn Guard (PAUSED):</strong> 0 broadcasts/mo (&#8377;0 Meta spend, 0% opt-out fatigue). Set 2&ndash;4 sends/mo to model post-purchase refill reminders at &#8377;0.9204/msg incl. 18% GST.';
+    } else {
+      const isHigh = m.waMsgsPerMonth > 7 || m.netIncrementalRepeatMonthly < 0;
+      const isWatch = !isHigh && m.waMsgsPerMonth > 4;
+      freqGuardEl.style.background = isHigh ? '#fef2f2' : (isWatch ? '#fffbeb' : '#ecfdf5');
+      freqGuardEl.style.borderColor = isHigh ? '#fecaca' : (isWatch ? '#fde68a' : '#a7f3d0');
+      freqGuardEl.style.color = isHigh ? '#991b1b' : (isWatch ? '#92400e' : '#065f46');
+      freqGuardEl.innerHTML =
+        '<strong>WhatsApp Cadence &amp; Opt-Out Churn Guard (' + escapeHtml(m.waCadenceStatus) + '):</strong> ' +
+        escapeHtml(String(m.waMsgsPerMonth)) + ' sends/mo across ' + escapeHtml(Math.round(m.activeRepeatBase).toLocaleString('en-IN')) + ' active repeat buyers = ' +
+        '<strong>' + escapeHtml(rpFmtInr(m.waMonthlyCost)) + '/mo</strong> Meta India cost (&#8377;0.9204/msg incl. 18% GST) &bull; ' +
+        '<strong>' + escapeHtml(m.optOutFatiguePct.toFixed(1)) + '%</strong> opt-out fatigue (-' + escapeHtml(rpFmtInr(m.fatigueLossMonthly)) + '/mo) &rarr; ' +
+        'Net Incremental Repeat Margin: <strong>' + escapeHtml(rpFmtInr(m.netIncrementalRepeatMonthly)) + '/mo</strong> (' + escapeHtml(rpFmtInr(m.netIncrementalRepeatAnnual)) + '/yr).';
+    }
   }
 
   const noteEl = document.getElementById('rpActionNote');
@@ -6855,7 +6947,7 @@ function saveRetainPulseCohort() {
   const entry = {
     label: m.label, newBuyers: m.newBuyers, order1Aov: m.order1Aov, marginPct: m.marginPct,
     repeatRate: m.repeatRate, repeatOrders: m.repeatOrders, repeatAov: m.repeatAov,
-    cac: m.cac, retentionSpend: m.retentionSpend, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
+    cac: m.cac, retentionSpend: m.retentionSpend, waMsgsPerMonth: m.waMsgsPerMonth, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
   list.unshift(entry);
@@ -6879,6 +6971,7 @@ function loadRetainPulseCohort(idx) {
   setVal('rpRepeatAov', item.repeatAov);
   setVal('rpCac', item.cac);
   setVal('rpRetentionSpend', item.retentionSpend);
+  setVal('rpWaMsgsPerMonth', item.waMsgsPerMonth !== undefined ? item.waMsgsPerMonth : 4);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   calcRetainPulse();
 }
@@ -6907,7 +7000,9 @@ function exportRetainPulseCsv() {
   const headers = [
     'Cohort Label', 'Monthly New Buyers', 'Order-1 AOV (INR)', 'Gross Margin (%)',
     'Repeat Rate (%)', 'Repeat Orders / Retained', 'Repeat AOV (INR)', 'CAC (INR)',
-    'Monthly Retention Spend (INR)', '12M Net LTV (INR)', 'LTV:CAC Ratio', 'Retention ROI',
+    'Monthly Retention Spend (INR)', 'WA Msgs/Mo', 'WA Cost (INR/mo)', 'Opt-Out Fatigue (%)',
+    'Net Repeat Margin After WA & Churn (INR/mo)', 'Net Repeat Margin (INR/yr)',
+    '12M Net LTV (INR)', 'LTV:CAC Ratio', 'Retention ROI',
     'Net Cohort Profit (INR)', '+5% Uplift Profit/Mo (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
@@ -6920,16 +7015,21 @@ function exportRetainPulseCsv() {
     const ra = Math.max(0, parseFloat(item.repeatAov) || 0);
     const cac = Math.max(0, parseFloat(item.cac) || 0);
     const rs = Math.max(0, parseFloat(item.retentionSpend) || 0);
+    const wm = Math.max(0, Math.min(30, Number.isFinite(parseFloat(item.waMsgsPerMonth)) ? parseFloat(item.waMsgsPerMonth) : 4));
     const gLtv = o1 * mp + rr * ro * ra * mp;
     const nLtv = gLtv - cac - (rs / nb);
     const ratio = cac > 0 ? gLtv / cac : 0;
     const repProf = rr * ro * ra * mp * nb;
+    const waCost = (nb * rr * 12) * wm * 0.9204;
+    const fatPct = wm === 0 ? 0 : (wm <= 2 ? 1.5 : (wm <= 4 ? 3.0 : Math.min(45, 3.0 + (wm - 4) * 3.5)));
+    const netRepMo = repProf - waCost - (repProf * (fatPct / 100));
     const rRoi = rs > 0 ? repProf / rs : 0;
     const netProf = (o1 * mp - cac) * nb + repProf - rs;
     const upProf = Math.max(0, (Math.min(1, rr + 0.05) - rr) * ro * ra * mp * nb);
     rows.push([
       item.label || 'Cohort', Math.round(nb), Math.round(o1), Math.round(mp * 100),
       Math.round(rr * 100), ro, Math.round(ra), Math.round(cac), Math.round(rs),
+      wm, Math.round(waCost), fatPct.toFixed(1) + '%', Math.round(netRepMo), Math.round(netRepMo * 12),
       Math.round(nLtv), ratio.toFixed(1) + 'x', rRoi.toFixed(1) + 'x', Math.round(netProf), Math.round(upProf)
     ].map(escapeCsvCell).join(','));
   });
@@ -6955,7 +7055,8 @@ function buildRetainPulseBriefText(m) {
     'WhatsApp/Retention Spend: ' + rpFmtInr(m.retentionSpend) + '/mo -> Retention ROI: ' + m.retentionRoi.toFixed(1) + 'x',
     '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)',
     'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)',
-    '90-Day Cohort Cash Flow: ' + rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash'
+    '90-Day Cohort Cash Flow: ' + rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash',
+    'WA Cadence & Churn Guard (' + m.waCadenceStatus + '): ' + m.waMsgsPerMonth + ' msgs/mo @ ₹0.9204/msg = ' + rpFmtInr(m.waMonthlyCost) + '/mo | Fatigue ' + m.optOutFatiguePct.toFixed(1) + '% -> Net Repeat Margin: ' + rpFmtInr(m.netIncrementalRepeatMonthly) + '/mo (' + rpFmtInr(m.netIncrementalRepeatAnnual) + '/yr)'
   ].join('\n');
 }
 

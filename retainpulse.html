@@ -136,6 +136,11 @@
               <input type="number" class="mono-input" id="rpRepeatAov" value="1349" min="0" step="50" oninput="calcRetainPulse()" />
             </label>
           </div>
+          <div class="form-row" style="margin-top:8px;">
+            <label>WhatsApp Broadcasts / Customer / Month (Meta India &#8377;0.9204/msg incl. 18% GST)
+              <input type="number" class="mono-input" id="rpWaMsgsPerMonth" value="4" min="0" max="30" step="1" oninput="calcRetainPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">12-Month Net Contribution LTV subtracts Acquisition CAC and per-buyer WhatsApp/retention spend from total gross contribution across Order 1 and repeat orders.</p>
         </div>
 
@@ -158,6 +163,8 @@
             <div style="width:100%;"><span>Max Safe Retention Budget Guardrail</span><strong id="rpPaybackGuardrail" style="color:var(--brand);">&#8377;0/retained buyer (&#8377;0/mo cap)</strong></div>
             <div style="width:100%;"><span>90-Day Repeat Cohort Revenue &amp; Net Cash</span><strong id="rpCohort90dSummary" style="color:var(--brand);">&#8377;0</strong></div>
           </div>
+
+          <div id="rpFreqChurnGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:10px;"></div>
 
           <div id="rpSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
 

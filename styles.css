@@ -1415,3 +1415,15 @@ input:focus, select:focus, textarea:focus {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Responsive TapPing country code + phone row */
+.tp-phone-row {
+  grid-template-columns: minmax(145px, 0.42fr) 1fr;
+  gap: 10px;
+  align-items: end;
+}
+@media (max-width: 640px) {
+  .tp-phone-row {
+    grid-template-columns: 1fr;
+  }
+}
