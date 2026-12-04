@@ -4322,7 +4322,8 @@ function handleContact(e) {
 const CP_SAVED_KEY = 'kitedesk_cashpulse_snapshots_v1';
 const CP_FIELD_IDS = [
   'cpOpeningBank', 'cpMonthlyRev', 'cpCodShare', 'cpCodLag',
-  'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve'
+  'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve',
+  'cpMktShare', 'cpMktReservePct', 'cpMktLagDays'
 ];
 
 function cpNum(id) {
@@ -4406,9 +4407,29 @@ function computeCashPulseMetrics() {
     cashZeroAlertText = 'Cash-Flow Positive · 30d Buffer Shortfall (-' + cpFmtInr(Math.abs(buffer30dGap)) + ')';
   }
 
+  const mktShare = Math.min(100, cpNum('cpMktShare'));
+  const mktReservePct = Math.min(50, cpNum('cpMktReservePct'));
+  const mktLagDays = Math.min(45, cpNum('cpMktLagDays'));
+  const dailyMktSales = dailyRev * (mktShare / 100);
+  const mktIncrementalLag = Math.max(0, mktLagDays - 1);
+  const mktLagLocked = dailyMktSales * mktIncrementalLag;
+  const mktReserveLocked = (monthlyRev * (mktShare / 100)) * (mktReservePct / 100);
+  const mktTotalLocked = mktLagLocked + mktReserveLocked;
+  const mktOdAnnualCost = mktTotalLocked * 0.16;
+  const mktOdMonthlyCost = mktOdAnnualCost / 12;
+  let mktRunwayImpactDays = dailyOutflow > 0 ? Math.round((mktTotalLocked / dailyOutflow) * 10) / 10 : 0;
+  if (dailyNet < 0) {
+    const absBurn = Math.abs(dailyNet);
+    const baseRunway = absBurn > 0 ? Math.max(0, Math.floor(Math.max(0, bufferAfterFloat) / absBurn)) : 0;
+    const mktAdjRunway = absBurn > 0 ? Math.max(0, Math.floor(Math.max(0, bufferAfterFloat - mktTotalLocked) / absBurn)) : 0;
+    mktRunwayImpactDays = Math.max(0, baseRunway - mktAdjRunway);
+  }
+
   return {
     openingBank, monthlyRev, codShare, codLag,
     adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
+    mktShare, mktReservePct, mktLagDays, mktLagLocked, mktReserveLocked, mktTotalLocked,
+    mktOdAnnualCost, mktOdMonthlyCost, mktRunwayImpactDays,
     dailyRev, dailyCodSales, monthlyOutflow, dailyOutflow, dailyNet,
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
     prepaidUnlock, codOdMonthlyInterest, codOdAnnualInterest, upiShiftOdMonthlySavings,
@@ -4454,6 +4475,17 @@ function calcCashPulse() {
     } else {
       bridgeEl.textContent = '₹0/mo (Zero COD Float Trapped)';
       bridgeEl.style.color = 'var(--success, #059669)';
+    }
+  }
+
+  const mktGuardEl = document.getElementById('cpMarketplaceHoldGuard');
+  if (mktGuardEl) {
+    if (m.mktTotalLocked > 0) {
+      mktGuardEl.textContent = cpFmtInr(m.mktTotalLocked) + ' locked (' + cpFmtInr(m.mktReserveLocked) + ' reserve + ' + cpFmtInr(m.mktLagLocked) + ' T+' + m.mktLagDays + 'd lag) · ' + cpFmtInr(m.mktOdAnnualCost) + '/yr @ 16% OD · -' + m.mktRunwayImpactDays + 'd runway buffer';
+      mktGuardEl.style.color = m.mktTotalLocked >= m.openingBank * 0.35 ? 'var(--danger, #dc2626)' : 'var(--warning, #d97706)';
+    } else {
+      mktGuardEl.textContent = '₹0 locked (0% Marketplace Share / Reserve)';
+      mktGuardEl.style.color = 'var(--success, #059669)';
     }
   }
 
@@ -4585,7 +4617,8 @@ function resetCashPulseSim() {
   } else {
     const defaults = {
       cpOpeningBank: 450000, cpMonthlyRev: 1800000, cpCodShare: 62, cpCodLag: 6,
-      cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000, cpTaxReserve: 0
+      cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000, cpTaxReserve: 0,
+      cpMktShare: 35, cpMktReservePct: 15, cpMktLagDays: 14
     };
     Object.keys(defaults).forEach(function(id) {
       const el = document.getElementById(id);
@@ -4683,7 +4716,7 @@ function clearSavedCashPulseSnapshots() {
 
 function exportCashPulseCsv() {
   const m = computeCashPulseMetrics();
-  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR'];
+  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR', 'Mkt_Locked_Cash_INR', 'Mkt_OD_Monthly_Cost_INR'];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
   const dailyPrepaid = m.dailyRev * (1 - m.codShare / 100);
@@ -4700,7 +4733,9 @@ function exportCashPulseCsv() {
       m.dailyOutflow.toFixed(2),
       dailyTaxRes.toFixed(2),
       closing.toFixed(2),
-      m.codTrapped.toFixed(2)
+      m.codTrapped.toFixed(2),
+      m.mktTotalLocked.toFixed(2),
+      m.mktOdMonthlyCost.toFixed(2)
     ].map(escapeCsvCell).join(','));
     bal = closing;
   }
@@ -4736,7 +4771,8 @@ function buildCashPulseBriefText(m) {
     'Runway Status: ' + m.runwayStatus,
     'Cash-Zero & 30d Buffer: ' + m.cashZeroAlertText,
     'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock),
-    'COD Bridge Cost (16% p.a. OD): ' + cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) | +15% UPI Shift Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo'
+    'COD Bridge Cost (16% p.a. OD): ' + cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) | +15% UPI Shift Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo',
+    'Marketplace Hold Guard (' + m.mktShare + '% share, ' + m.mktReservePct + '% reserve @ T+' + m.mktLagDays + 'd): ' + cpFmtInr(m.mktTotalLocked) + ' locked (' + cpFmtInr(m.mktOdAnnualCost) + '/yr @ 16% OD, -' + m.mktRunwayImpactDays + 'd runway buffer)'
   ].join('\n');
 }
 
