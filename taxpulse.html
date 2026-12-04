@@ -115,7 +115,7 @@
               <input type="number" class="mono-input" id="txPurchases" value="950000" min="0" step="10000" oninput="calcTaxPulse()" />
             </label>
           </div>
-          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+          <div class="form-row form-row-3">
             <label>Input GST Rate (%)
               <input type="number" class="mono-input" id="txInRate" value="18" min="0" max="28" step="0.5" oninput="calcTaxPulse()" />
             </label>
@@ -128,7 +128,7 @@
           </div>
 
           <h3 style="margin-top:8px;">2. Advance / Income Tax Reserve Inputs</h3>
-          <div class="form-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+          <div class="form-row form-row-3">
             <label>Net Profit Margin (%)
               <input type="number" class="mono-input" id="txProfitMargin" value="14" min="0" max="100" step="0.5" oninput="calcTaxPulse()" />
             </label>
@@ -161,7 +161,7 @@
 
           <div style="margin-top:4px;">
             <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary,#475569);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Annualized Sec 208 Advance Tax Cumulative Schedule</div>
-            <div class="kpi-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;">
+            <div class="kpi-grid kpi-grid-4">
               <div class="kpi-box" style="padding:8px 10px;"><span>Jun 15 &middot; 15%</span><strong id="txAdvJun15" style="font-size:0.92rem;">&#8377;0</strong></div>
               <div class="kpi-box" style="padding:8px 10px;"><span>Sep 15 &middot; 45%</span><strong id="txAdvSep15" style="font-size:0.92rem;">&#8377;0</strong></div>
               <div class="kpi-box" style="padding:8px 10px;"><span>Dec 15 &middot; 75%</span><strong id="txAdvDec15" style="font-size:0.92rem;">&#8377;0</strong></div>

@@ -5343,6 +5343,24 @@ function computeAdPulseMetrics() {
     paybackStatus = 'Negative Unit Economics';
   }
 
+  const surgeCpc = cpc * 1.35;
+  const surgeClicks = surgeCpc > 0 ? Math.floor(adSpend / surgeCpc) : 0;
+  const surgeOrders = Math.round(surgeClicks * (cvr / 100));
+  const surgeDeliveredOrders = surgeOrders * (1 - rtoRatePct / 100);
+  const surgeDeliveredRev = surgeDeliveredOrders * aov;
+  const surgeBlendedMer = adSpend > 0 ? surgeDeliveredRev / adSpend : 0;
+  const surgeFirstOrderContrib = surgeDeliveredRev * (grossMarginPct / 100);
+  const surgeFirstOrderNet = surgeFirstOrderContrib - adSpend;
+  const surgeLtvNet = (surgeFirstOrderContrib * repeatMult) - adSpend;
+  const plannedDailySpend = adSpend / 30;
+  const safeDailySpendCeiling = (adSpend > 0 && estOrders > 0)
+    ? (surgeFirstOrderNet >= 0
+      ? plannedDailySpend
+      : (surgeLtvNet >= 0 && surgeCpc > 0 && maxSafeCpc > 0
+        ? plannedDailySpend * Math.min(1, maxSafeCpc / surgeCpc)
+        : 0))
+    : 0;
+
   return {
     campaignName,
     adSpend,
@@ -5370,7 +5388,15 @@ function computeAdPulseMetrics() {
     perOrderContrib,
     cacHeadroom,
     requiredRepeatMult,
-    paybackStatus
+    paybackStatus,
+    surgeCpc,
+    surgeOrders,
+    surgeDeliveredRev,
+    surgeBlendedMer,
+    surgeFirstOrderNet,
+    surgeLtvNet,
+    plannedDailySpend,
+    safeDailySpendCeiling
   };
 }
 
@@ -5465,6 +5491,31 @@ function calcAdPulse() {
       fatigueEl.style.color = '#991b1b';
     }
   }
+
+  const surgeEl = document.getElementById('apSaleSurgeGuard');
+  if (surgeEl) {
+    if (m.adSpend <= 0 || m.estOrders <= 0 || m.cpc <= 0) {
+      surgeEl.textContent = 'Sale-Event CPM Surge (+35%) & Net-Cash ROAS Floor Guard: Enter ad budget, CPC, and CVR to model festive/payday CPM spikes and your safe daily spend ceiling.';
+      surgeEl.style.background = '#f8fafc';
+      surgeEl.style.borderColor = 'var(--border)';
+      surgeEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.surgeFirstOrderNet >= 0) {
+      surgeEl.innerHTML = '<strong>Sale-Event CPM Surge (+35%) Guard (RESILIENT):</strong> At +35% CPM (CPC ' + escapeHtml('₹' + m.surgeCpc.toFixed(2)) + '), Blended MER holds at <strong>' + escapeHtml(m.surgeBlendedMer.toFixed(2) + '×') + '</strong> vs ' + escapeHtml(m.breakEvenMer.toFixed(2) + '×') + ' Net-Cash Floor (Platform ROAS Floor: ' + escapeHtml(m.breakEvenRoas.toFixed(2) + '×') + '), keeping Order-1 cash positive at <strong>' + escapeHtml(apFmtInr(m.surgeFirstOrderNet)) + '/mo</strong>. Safe Daily Spend Ceiling: <strong>' + escapeHtml(apFmtInr(m.safeDailySpendCeiling)) + '/day</strong>.';
+      surgeEl.style.background = '#f0fdf4';
+      surgeEl.style.borderColor = '#bbf7d0';
+      surgeEl.style.color = '#166534';
+    } else if (m.surgeLtvNet >= 0) {
+      surgeEl.innerHTML = '<strong>Sale-Event CPM Surge (+35%) Guard (THROTTLE):</strong> A +35% CPM spike (CPC ' + escapeHtml('₹' + m.surgeCpc.toFixed(2)) + ') drops MER to <strong>' + escapeHtml(m.surgeBlendedMer.toFixed(2) + '×') + '</strong> (below ' + escapeHtml(m.breakEvenMer.toFixed(2) + '×') + ' Net-Cash Floor), creating a <strong>' + escapeHtml(apFmtInr(Math.abs(m.surgeFirstOrderNet))) + '/mo</strong> Order-1 cash deficit. Cap daily spend at <strong>' + escapeHtml(apFmtInr(m.safeDailySpendCeiling)) + '/day</strong> (down from ' + escapeHtml(apFmtInr(m.plannedDailySpend)) + '/day) until repeat cash clears.';
+      surgeEl.style.background = '#fffbeb';
+      surgeEl.style.borderColor = '#fde68a';
+      surgeEl.style.color = '#92400e';
+    } else {
+      surgeEl.innerHTML = '<strong>Sale-Event CPM Surge (+35%) Guard (PAUSE / CAP BIDS):</strong> At +35% CPM (CPC ' + escapeHtml('₹' + m.surgeCpc.toFixed(2)) + '), MER collapses to <strong>' + escapeHtml(m.surgeBlendedMer.toFixed(2) + '×') + '</strong> (Platform ROAS Floor: ' + escapeHtml(m.breakEvenRoas.toFixed(2) + '×') + '), burning <strong>' + escapeHtml(apFmtInr(Math.abs(m.surgeFirstOrderNet))) + '/mo</strong> on Order 1 and ' + escapeHtml(apFmtInr(Math.abs(m.surgeLtvNet))) + '/mo on 90-day LTV. Safe Daily Spend Ceiling: <strong>₹0/day</strong> until CPC drops below ₹' + escapeHtml(m.maxSafeCpc.toFixed(2)) + '.';
+      surgeEl.style.background = '#fef2f2';
+      surgeEl.style.borderColor = '#fecaca';
+      surgeEl.style.color = '#991b1b';
+    }
+  }
 }
 
 function getSavedAdPulseCampaigns() {
@@ -5512,6 +5563,8 @@ function saveAdPulseCampaign() {
     rtoRate: m.rtoRatePct,
     repeatMult: m.repeatMult,
     paybackStatus: m.paybackStatus,
+    surgeBlendedMer: Number(m.surgeBlendedMer.toFixed(2)),
+    safeDailySpendCeiling: Math.round(m.safeDailySpendCeiling),
     savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
@@ -5575,7 +5628,8 @@ function exportAdPulseCsv() {
     'Campaign Name', 'Monthly Ad Budget (INR)', 'Blended CPC (INR)', 'CVR (%)',
     'AOV (INR)', 'Gross Margin (%)', 'RTO Rate (%)', '90-Day Repeat Multiplier',
     'Estimated Monthly Orders', 'Blended CPA (INR)', 'Blended ROAS / MER',
-    'First-Order Net Ad Profit (INR)', '90-Day LTV Profit (INR)', 'Payback Status'
+    'First-Order Net Ad Profit (INR)', '90-Day LTV Profit (INR)', 'Payback Status',
+    '+35% CPM Surge MER', 'Surge Order-1 Cash Net (INR)', 'Net-Cash ROAS Floor', 'Safe Daily Spend Ceiling (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
@@ -5601,9 +5655,21 @@ function exportAdPulseCsv() {
       if (firstNet >= 0) status = 'Profitable Day 1';
       else if (ltvNet >= 0) status = 'Breaks Even via Repeat';
     }
+    const beMer = gm > 0 ? 100 / gm : 0;
+    const beRoas = (gm > 0 && rto < 100) ? beMer / (1 - rto / 100) : 0;
+    const maxCpc = (cvr / 100) * (1 - rto / 100) * aov * (gm / 100);
+    const sCpc = cpc * 1.35;
+    const sOrders = sCpc > 0 ? Math.round(Math.floor(spend / sCpc) * (cvr / 100)) : 0;
+    const sDelRev = sOrders * (1 - rto / 100) * aov;
+    const sMer = spend > 0 ? (sDelRev / spend).toFixed(2) : '0.00';
+    const sContrib = sDelRev * (gm / 100);
+    const sFirstNet = Math.round(sContrib - spend);
+    const sLtvNet = Math.round((sContrib * rep) - spend);
+    const safeDaily = (spend > 0 && orders > 0) ? (sFirstNet >= 0 ? Math.round(spend / 30) : (sLtvNet >= 0 && sCpc > 0 && maxCpc > 0 ? Math.round((spend / 30) * Math.min(1, maxCpc / sCpc)) : 0)) : 0;
     rows.push([
       item.campaignName || 'Campaign', spend, cpc, cvr, aov, gm, rto, rep,
-      orders, cpa, mer + 'x', firstNet, ltvNet, status
+      orders, cpa, mer + 'x', firstNet, ltvNet, status,
+      sMer + 'x', sFirstNet, beRoas.toFixed(2) + 'x', safeDaily
     ].map(escapeCsvCell).join(','));
   });
 
@@ -5629,7 +5695,8 @@ function buildAdPulseBriefText(m) {
     'Monthly Creative Refresh Budget (10% of Spend): ' + apFmtInr(m.creativeRefreshBudget),
     'First-Order Net Ad Profit: ' + apFmtInr(m.firstOrderNetProfit),
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
-    'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)'
+    'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)',
+    '+35% Sale-Event CPM Surge: Surge MER ' + m.surgeBlendedMer.toFixed(2) + 'x | Order-1 Cash Net ' + apFmtInr(m.surgeFirstOrderNet) + ' | Net-Cash ROAS Floor ' + m.breakEvenRoas.toFixed(2) + 'x | Safe Daily Spend Ceiling ' + apFmtInr(m.safeDailySpendCeiling) + '/day'
   ].join('\n');
 }
 
