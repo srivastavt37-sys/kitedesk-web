@@ -829,7 +829,7 @@ const MM_FIELD_IDS = [
   'mmCur', 'mmSell', 'mmCogs', 'mmQty', 'mmShip', 'mmPack',
   'mmDeadWt', 'mmLen', 'mmWid', 'mmHgt', 'mmSlabRate',
   'mmFee', 'mmMktFee', 'mmGst', 'mmRto', 'mmRevShip', 'mmCpa',
-  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders'
+  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward'
 ];
 
 function getSavedMarginScenarios() {
@@ -918,7 +918,8 @@ function exportMarginScenariosCsv() {
 
   const headers = [
     'SKU', 'SellingPrice', 'GSTPct', 'COGS', 'Pack', 'Shipping',
-    'FeePct', 'RTOPct', 'NetProfit', 'BreakEvenROAS', 'MaxSafeCPA'
+    'FeePct', 'RTOPct', 'NetProfit', 'BreakEvenROAS', 'MaxSafeCPA',
+    'QComCommPct', 'QComEffectiveTakePct', 'QComInwardFreight', 'QComNetPerUnit', 'QComMonthlyGap', 'MinSafeQComMRP'
   ];
   const lines = [headers.join(',')];
 
@@ -948,6 +949,18 @@ function exportMarginScenariosCsv() {
     const rtoFrac = Math.min(0.99, Math.max(0, rtoPct / 100));
     const targetNetProfit = sell * 0.15;
     const maxSafeCpa = Math.max(0, (net - targetNetProfit) * (1 - rtoFrac));
+    const qcomCommRaw = Number(f.mmQcomComm);
+    const qcomCommPct = Number.isFinite(qcomCommRaw) ? Math.min(60, Math.max(0, qcomCommRaw)) : 22;
+    const qcomInwardRaw = Number(f.mmQcomInward);
+    const qcomInward = Number.isFinite(qcomInwardRaw) && qcomInwardRaw >= 0 ? qcomInwardRaw : 38;
+    const qcomEffTakePct = qcomCommPct * 1.18;
+    const qcomNetUnit = sell - cogs - pack - qcomInward - (sell * (qcomEffTakePct / 100)) - gstAmt;
+    const ownUpiNet = sell - cogs - ship - pack - (sell * 0.02) - gstAmt;
+    const monthlyOrdRaw = Number(f.mmMonthlyOrders);
+    const monthlyOrd = Number.isFinite(monthlyOrdRaw) && monthlyOrdRaw > 0 ? Math.round(monthlyOrdRaw) : 300;
+    const qcomMonthlyGap = Math.round((qcomNetUnit - ownUpiNet) * monthlyOrd);
+    const qcomMrpDenom = (1 / (1 + gstPct / 100)) - (qcomEffTakePct / 100) - 0.15;
+    const minSafeQcomMrp = qcomMrpDenom > 0 ? Math.ceil((cogs + pack + qcomInward) / qcomMrpDenom) : 0;
 
     const row = [
       item.label || 'Saved SKU',
@@ -960,7 +973,13 @@ function exportMarginScenariosCsv() {
       rtoPct.toFixed(2),
       net.toFixed(2),
       breakevenRoas > 0 ? breakevenRoas.toFixed(2) : 'N/A',
-      maxSafeCpa.toFixed(2)
+      maxSafeCpa.toFixed(2),
+      qcomCommPct.toFixed(1),
+      qcomEffTakePct.toFixed(2),
+      qcomInward.toFixed(2),
+      qcomNetUnit.toFixed(2),
+      qcomMonthlyGap.toFixed(0),
+      minSafeQcomMrp > 0 ? minSafeQcomMrp.toFixed(0) : 'N/A'
     ].map(escapeCsvCell);
 
     lines.push(row.join(','));
@@ -3621,7 +3640,7 @@ function calcMargin() {
   document.getElementById('mmMarginPct').textContent = `${marginPct.toFixed(1)}%`;
   document.getElementById('mmRoas').textContent = breakevenRoas > 0 ? `${breakevenRoas.toFixed(2)}x` : 'N/A';
   document.getElementById('mmCostTotal').textContent = `${cur}${totalCost.toFixed(2)}`;
-  document.getElementById('mmFeeAmt').textContent = `${cur}${feeAmt.toFixed(2)}`;
+  document.getElementById('mmFeeAmt').textContent = `${cur}${(feeAmt + mktFeeAmt).toFixed(2)}`;
   const mktFeeEl = document.getElementById('mmMktFeeAmt');
   if (mktFeeEl) mktFeeEl.textContent = `${cur}${mktFeeAmt.toFixed(2)}`;
   document.getElementById('mmGstAmt').textContent = `${cur}${gstAmt.toFixed(2)}`;
@@ -3864,6 +3883,71 @@ function calcMargin() {
     chSaveEl.style.color = channelMonthlySave >= 0 ? '#059669' : 'var(--danger)';
   }
 
+  // Quick-Commerce (Blinkit / Zepto / Instamart) Take-Rate & Minimum Safe MRP Guard
+  const qcomCommRaw = Number(document.getElementById('mmQcomComm')?.value);
+  const qcomCommPct = Number.isFinite(qcomCommRaw) ? Math.min(60, Math.max(0, qcomCommRaw)) : 22;
+  const qcomInwardRaw = Number(document.getElementById('mmQcomInward')?.value);
+  const qcomInward = Number.isFinite(qcomInwardRaw) && qcomInwardRaw >= 0 ? qcomInwardRaw : 38;
+  const qcomEffTakePct = qcomCommPct * 1.18;
+  const qcomTakeAmt = sell * (qcomEffTakePct / 100);
+  const qcomNetUnit = sell - cogs - pack - qcomInward - qcomTakeAmt - gstAmt;
+  const qcomMonthlyGap = Math.round((qcomNetUnit - ownSiteUpiNet) * monthlyOrders);
+  const qcomMrpDenom = (1 / (1 + gstPct / 100)) - (qcomEffTakePct / 100) - 0.15;
+  const minSafeQcomMrp = qcomMrpDenom > 0 ? Math.ceil((cogs + pack + qcomInward) / qcomMrpDenom) : 0;
+
+  const qcomTakeEl = document.getElementById('mmQcomTakeRate');
+  if (qcomTakeEl) qcomTakeEl.textContent = `${qcomEffTakePct.toFixed(2)}%`;
+
+  const qcomNetEl = document.getElementById('mmQcomNetUnit');
+  if (qcomNetEl) {
+    const qSign = qcomNetUnit < 0 ? '-' : '';
+    qcomNetEl.textContent = `${qSign}${cur}${Math.abs(qcomNetUnit).toFixed(2)}`;
+    qcomNetEl.style.color = qcomNetUnit >= 0 ? '#0f172a' : 'var(--danger)';
+  }
+
+  const qcomOwnEl = document.getElementById('mmQcomOwnUnit');
+  if (qcomOwnEl) {
+    const oSign = ownSiteUpiNet < 0 ? '-' : '';
+    qcomOwnEl.textContent = `${oSign}${cur}${Math.abs(ownSiteUpiNet).toFixed(2)}`;
+    qcomOwnEl.style.color = ownSiteUpiNet >= 0 ? '#059669' : 'var(--danger)';
+  }
+
+  const qcomSafeMrpEl = document.getElementById('mmQcomSafeMrp');
+  if (qcomSafeMrpEl) {
+    qcomSafeMrpEl.textContent = minSafeQcomMrp > 0 ? `${cur}${minSafeQcomMrp.toLocaleString('en-IN')}` : 'N/A';
+    qcomSafeMrpEl.style.color = (minSafeQcomMrp > 0 && sell >= minSafeQcomMrp) ? '#059669' : 'var(--danger)';
+  }
+
+  const qcomGapEl = document.getElementById('mmQcomMonthlyGap');
+  if (qcomGapEl) {
+    if (qcomMonthlyGap >= 0) {
+      qcomGapEl.textContent = `+${cur}${qcomMonthlyGap.toLocaleString('en-IN')}/mo on Q-Com`;
+      qcomGapEl.style.color = '#059669';
+    } else {
+      qcomGapEl.textContent = `-${cur}${Math.abs(qcomMonthlyGap).toLocaleString('en-IN')}/mo vs Own-Site`;
+      qcomGapEl.style.color = '#c2410c';
+    }
+  }
+
+  const qcomVerdictEl = document.getElementById('mmQcomVerdict');
+  if (qcomVerdictEl) {
+    if (qcomMrpDenom <= 0) {
+      qcomVerdictEl.textContent = `At ${qcomEffTakePct.toFixed(1)}% effective take-rate + ${gstPct}% GST, a 15% net margin is mathematically unreachable — cut Q-Com commission or create a higher-MRP bundle.`;
+      qcomVerdictEl.style.color = 'var(--danger)';
+    } else if (qcomNetUnit <= 0) {
+      const mrpShortfall = Math.max(0, minSafeQcomMrp - sell);
+      qcomVerdictEl.textContent = `LOSS ON Q-COM: You lose ${cur}${Math.abs(qcomNetUnit).toFixed(2)}/unit. Raise Q-Com pack MRP by ${cur}${mrpShortfall.toLocaleString('en-IN')} (to ${cur}${minSafeQcomMrp.toLocaleString('en-IN')}) for a 15% net floor.`;
+      qcomVerdictEl.style.color = 'var(--danger)';
+    } else if (sell < minSafeQcomMrp) {
+      const mrpShortfall = minSafeQcomMrp - sell;
+      qcomVerdictEl.textContent = `THIN MARGIN: Q-Com clears ${cur}${qcomNetUnit.toFixed(2)}/unit (${sell > 0 ? ((qcomNetUnit / sell) * 100).toFixed(1) : '0.0'}%), below 15% floor. Raise Q-Com MRP by ${cur}${mrpShortfall.toLocaleString('en-IN')} to ${cur}${minSafeQcomMrp.toLocaleString('en-IN')}.`;
+      qcomVerdictEl.style.color = '#b45309';
+    } else {
+      qcomVerdictEl.textContent = `SAFE Q-COM MRP: Clears ${cur}${qcomNetUnit.toFixed(2)}/unit (${sell > 0 ? ((qcomNetUnit / sell) * 100).toFixed(1) : '0.0'}% net) above ${cur}${minSafeQcomMrp.toLocaleString('en-IN')} minimum safe MRP.`;
+      qcomVerdictEl.style.color = '#065f46';
+    }
+  }
+
 }
 calcMargin();
 
@@ -4021,6 +4105,10 @@ function buildMarginMintBriefText() {
   const ownCm2Text = document.getElementById('mmOwnSiteCm2')?.textContent?.trim() || `${cur}0.00`;
   const mktNetText = document.getElementById('mmMktNetOrder')?.textContent?.trim() || `${cur}0.00`;
   const chSaveText = document.getElementById('mmChannelMonthlySave')?.textContent?.trim() || '';
+  const qcomTakeText = document.getElementById('mmQcomTakeRate')?.textContent?.trim() || '';
+  const qcomNetText = document.getElementById('mmQcomNetUnit')?.textContent?.trim() || '';
+  const qcomSafeMrpText = document.getElementById('mmQcomSafeMrp')?.textContent?.trim() || '';
+  const qcomGapText = document.getElementById('mmQcomMonthlyGap')?.textContent?.trim() || '';
 
   return [
     `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
@@ -4032,6 +4120,7 @@ function buildMarginMintBriefText() {
     `• Prepaid vs Free Shipping Winner: ${winnerText}`,
     ...(guardText ? [`• ${guardText}`] : []),
     ...(chSaveText ? [`• Own-Site CM2 (${ownCm2Text}) vs Marketplace 22%+GST (${mktNetText}): ${chSaveText}`] : []),
+    ...(qcomTakeText ? [`• Q-Com (${qcomTakeText} eff. take): ${qcomNetText}/unit (${qcomGapText}) | Min Safe Q-Com MRP: ${qcomSafeMrpText}`] : []),
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
 }

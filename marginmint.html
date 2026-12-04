@@ -218,27 +218,32 @@
             </div>
           </div>
           <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
-            <div style="width:100%;"><span>Included GST Portion</span><strong id="mmGstAmt">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>Gateway Fee</span><strong id="mmFeeAmt">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>Platform Fee</span><strong id="mmMktFeeAmt">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>COD RTO Drag per Delivered Order</span><strong id="mmRtoAmt">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>RTO Loss / 100 Orders</span><strong id="mmRtoLoss100">&#8377;0</strong></div>
-            <div style="width:100%;"><span>100-Order Net Profit (After RTO)</span><strong id="mmNet100AfterRto">&#8377;0</strong></div>
-            <div style="width:100%;"><span>CM2 Contribution Before Ads</span><strong id="mmContribProfit">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>Break-Even ROAS (CM2 Stop-Loss)</span><strong id="mmBreakEvenRoas">0.00&times;</strong></div>
-            <div style="width:100%;"><span>100-Order Blended Net Profit</span><strong id="mmBlended100">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Net Gain vs 100% COD (100 Orders)</span><strong id="mmCodGain">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Max Safe UPI Discount (Beats COD)</span><strong id="mmMaxPrepaidDisc">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Max Safe Ad CPA (15% Net Margin)</span><strong id="mmMaxCpa">&#8377;0.00</strong></div>
-            <div style="width:100%;"><span>Suggested MRP (for 20% Net Margin)</span><strong id="mmTargetMrp">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Projected Monthly Net Profit</span><strong id="mmMonthlyProfit">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Break-Even Orders / Month</span><strong id="mmBreakEvenOrders">0 orders</strong></div>
-            <div style="width:100%;"><span>Orders Needed for Goal</span><strong id="mmOrdersForGoal">0 orders</strong></div>
-            <div style="width:100%;"><span>Monthly RTO Cash Burn</span><strong id="mmMonthlyRtoBurn">&#8377;0</strong></div>
-            <div style="width:100%;border-top:1px dashed var(--line, #e2e8f0);padding-top:8px;margin-top:4px;"><span>Offer A: Prepaid Discount (100 Orders)</span><strong id="mmOfferPrepaid100">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Offer B: Free Shipping Only (30% UPI, 100 Orders)</span><strong id="mmOfferFreeShip100">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Prepaid vs Free Shipping Verdict</span><strong id="mmOfferVerdict">Calculating...</strong></div>
+            <div><span>Included GST Portion</span><strong id="mmGstAmt">&#8377;0.00</strong></div>
+            <div><span>Gateway + Platform Fee</span><strong id="mmFeeAmt">&#8377;0.00</strong></div>
+            <div style="display:none;"><span>Platform Fee</span><strong id="mmMktFeeAmt">&#8377;0.00</strong></div>
+            <div><span>COD RTO Drag / Delivered Order</span><strong id="mmRtoAmt">&#8377;0.00</strong></div>
+            <div><span>CM2 Contribution Before Ads</span><strong id="mmContribProfit">&#8377;0.00</strong></div>
+            <div><span>Break-Even ROAS (CM2 Stop-Loss)</span><strong id="mmBreakEvenRoas">0.00&times;</strong></div>
+            <div><span>Max Safe Ad CPA (15% Net Margin)</span><strong id="mmMaxCpa">&#8377;0.00</strong></div>
+            <div><span>Suggested MRP (20% Net Margin)</span><strong id="mmTargetMrp">&#8377;0</strong></div>
+            <div><span>Projected Monthly Net Profit</span><strong id="mmMonthlyProfit">&#8377;0</strong></div>
+            <div><span>Break-Even Orders / Month</span><strong id="mmBreakEvenOrders">0 orders</strong></div>
           </div>
+          <details style="margin-top:8px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg-alt,#f8fafc);">
+            <summary style="cursor:pointer;font-size:0.82rem;font-weight:700;color:var(--ink-secondary,#475569);">100-Order Blended, Prepaid vs Free-Shipping &amp; Goal Math</summary>
+            <div class="inv-totals" style="align-items:stretch;width:100%;margin:8px 0 0 0;">
+              <div><span>RTO Loss / 100 Orders</span><strong id="mmRtoLoss100">&#8377;0</strong></div>
+              <div><span>100-Order Net Profit (After RTO)</span><strong id="mmNet100AfterRto">&#8377;0</strong></div>
+              <div><span>100-Order Blended Net Profit</span><strong id="mmBlended100">&#8377;0</strong></div>
+              <div><span>Net Gain vs 100% COD (100 Orders)</span><strong id="mmCodGain">&#8377;0</strong></div>
+              <div><span>Max Safe UPI Discount (Beats COD)</span><strong id="mmMaxPrepaidDisc">&#8377;0</strong></div>
+              <div><span>Orders Needed for Goal</span><strong id="mmOrdersForGoal">0 orders</strong></div>
+              <div><span>Monthly RTO Cash Burn</span><strong id="mmMonthlyRtoBurn">&#8377;0</strong></div>
+              <div style="border-top:1px dashed var(--line, #e2e8f0);padding-top:8px;margin-top:4px;"><span>Offer A: Prepaid Discount (100 Orders)</span><strong id="mmOfferPrepaid100">&#8377;0</strong></div>
+              <div><span>Offer B: Free Shipping Only (30% UPI, 100 Orders)</span><strong id="mmOfferFreeShip100">&#8377;0</strong></div>
+              <div><span>Prepaid vs Free Shipping Verdict</span><strong id="mmOfferVerdict">Calculating...</strong></div>
+            </div>
+          </details>
           <div id="mmBreakEvenGuard" class="article-callout" style="margin:12px 0 0 0;padding:10px 12px;font-size:0.84rem;line-height:1.5;">Calculating break-even guard &amp; +20% UPI shift upside...</div>
           <div id="mmChannelCompare" class="article-callout" style="margin:10px 0 0 0;padding:10px 12px;font-size:0.84rem;line-height:1.5;background:#f0fdf4;border-color:#bbf7d0;overflow-wrap:anywhere;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
@@ -249,6 +254,27 @@
               <span>Own-Site CM2: <strong id="mmOwnSiteCm2" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
               <span>Marketplace Net/Order: <strong id="mmMktNetOrder" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
             </div>
+          </div>
+          <div id="mmQcomCompare" class="article-callout" style="margin:10px 0 0 0;padding:10px 12px;font-size:0.84rem;line-height:1.5;background:#fff7ed;border-color:#fed7aa;overflow-wrap:anywhere;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+              <strong style="color:#9a3412;">Quick-Commerce (Blinkit / Zepto / Instamart) Take-Rate Guard</strong>
+              <span id="mmQcomMonthlyGap" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#c2410c;overflow-wrap:anywhere;">&#8377;0/mo vs Own-Site</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">
+              <label style="font-size:0.78rem;font-weight:600;margin:0;color:#334155;">Q-Com Commission (%)
+                <input type="number" class="mono-input" id="mmQcomComm" value="22" step="0.5" min="0" max="60" style="padding:5px 8px;margin-top:3px;" oninput="calcMargin()" />
+              </label>
+              <label style="font-size:0.78rem;font-weight:600;margin:0;color:#334155;">Dark-Store Inward Freight (&#8377;/unit)
+                <input type="number" class="mono-input" id="mmQcomInward" value="38" step="1" min="0" style="padding:5px 8px;margin-top:3px;" oninput="calcMargin()" />
+              </label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:0.8rem;color:#1e293b;">
+              <span>Effective Take-Rate (+18% GST): <strong id="mmQcomTakeRate" style="font-family:'JetBrains Mono',monospace;">25.96%</strong></span>
+              <span>Min Safe Q-Com MRP (15% Net): <strong id="mmQcomSafeMrp" style="font-family:'JetBrains Mono',monospace;">&#8377;0</strong></span>
+              <span>Q-Com Net / Unit: <strong id="mmQcomNetUnit" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
+              <span>Own-Site UPI Net / Unit: <strong id="mmQcomOwnUnit" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
+            </div>
+            <div id="mmQcomVerdict" style="margin-top:6px;font-size:0.79rem;color:#475569;">Calculating Quick-Commerce MRP floor...</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;background:var(--bg-alt,#f8fafc);border:1px solid var(--border);border-radius:8px;">
             <button type="button" class="btn btn-sm btn-outline" id="mmDiscountStressBtn" onclick="stressTestMarginDiscount(10)">Stress-Test -10% Promo (100 Orders)</button>
@@ -362,9 +388,9 @@
   </footer>
   <script>
     const MARGIN_PRESETS = {
-      jootis: { cur: '₹', sell: 1499, cogs: 540, ship: 85, pack: 35, fee: 2.5, gst: 12, rto: 15, deadWt: 0.45, len: 26, wid: 17, hgt: 10, slabRate: 42.5 },
-      serum:  { cur: '₹', sell: 799,  cogs: 195, ship: 65, pack: 24, fee: 2.0, gst: 18, rto: 18, deadWt: 0.18, len: 14, wid: 10, hgt: 7,  slabRate: 65.0 },
-      hoodie: { cur: '₹', sell: 1299, cogs: 460, ship: 110, pack: 25, fee: 2.5, gst: 12, rto: 22, deadWt: 0.62, len: 30, wid: 24, hgt: 9,  slabRate: 55.0 }
+      jootis: { cur: '₹', sell: 1499, cogs: 540, ship: 85, pack: 35, fee: 2.5, gst: 12, rto: 15, deadWt: 0.45, len: 26, wid: 17, hgt: 10, slabRate: 42.5, qcomComm: 22, qcomInward: 42 },
+      serum:  { cur: '₹', sell: 799,  cogs: 195, ship: 65, pack: 24, fee: 2.0, gst: 18, rto: 18, deadWt: 0.18, len: 14, wid: 10, hgt: 7,  slabRate: 65.0, qcomComm: 24, qcomInward: 28 },
+      hoodie: { cur: '₹', sell: 1299, cogs: 460, ship: 110, pack: 25, fee: 2.5, gst: 12, rto: 22, deadWt: 0.62, len: 30, wid: 24, hgt: 9,  slabRate: 55.0, qcomComm: 20, qcomInward: 48 }
     };
 
     function applyMarginPreset(key, btnEl) {
@@ -383,6 +409,8 @@
       if (document.getElementById('mmWid')) document.getElementById('mmWid').value = p.wid;
       if (document.getElementById('mmHgt')) document.getElementById('mmHgt').value = p.hgt;
       if (document.getElementById('mmSlabRate')) document.getElementById('mmSlabRate').value = p.slabRate;
+      if (document.getElementById('mmQcomComm')) document.getElementById('mmQcomComm').value = p.qcomComm;
+      if (document.getElementById('mmQcomInward')) document.getElementById('mmQcomInward').value = p.qcomInward;
 
       document.querySelectorAll('.mm-preset-btn').forEach(function(b) {
         b.classList.remove('active');
