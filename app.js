@@ -5760,6 +5760,8 @@ function computeShipPulseMetrics() {
   const codFee = Math.max(0, gVal('shpCodFee', 35));
   const rtoRate = Math.max(0, Math.min(100, gVal('shpRtoRate', 18)));
   const orders = Math.max(0, Math.round(gVal('shpOrders', 600)));
+  const tokenDeposit = Math.max(0, gVal('shpTokenDeposit', 99));
+  const tokenRtoDrop = Math.max(0, Math.min(90, gVal('shpTokenRtoDrop', 45)));
 
   const volWeight = (length * width * height) / divisor;
   const chargeableWeight = Math.max(deadWeight, volWeight);
@@ -5796,15 +5798,25 @@ function computeShipPulseMetrics() {
   const perGatedRecovery = codFee + codRtoDragPerCodOrder * 0.75;
   const monthlyCodGuardSavings = Math.round(gatedCodOrders * perGatedRecovery);
 
+  const partialCodNewRtoRate = rtoRate * (1 - tokenRtoDrop / 100);
+  const fullCodRtoOrders = codOrders * (rtoRate / 100);
+  const partialCodRtoOrders = codOrders * (partialCodNewRtoRate / 100);
+  const partialCodRtoAvoided = Math.max(0, fullCodRtoOrders - partialCodRtoOrders);
+  const partialCodReverseSaved = partialCodRtoAvoided * forwardCost;
+  const partialCodTokenOffset = partialCodRtoOrders * Math.min(tokenDeposit, forwardCost * 2);
+  const monthlyPartialCodRecovery = tokenDeposit > 0 ? Math.round(partialCodReverseSaved + partialCodTokenOffset) : 0;
+  const annualPartialCodRecovery = monthlyPartialCodRecovery * 12;
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
-    codShare, codFee, rtoRate, orders,
+    codShare, codFee, rtoRate, orders, tokenDeposit, tokenRtoDrop,
     volWeight, chargeableWeight, chargeableGrams, slabCount, slabGrams, forwardCost,
     blendedCodFee, rtoReverseDrag, blendedLogistics, monthlySpend,
     heightTrimAnnualSavings, slabStatus, isVolOvercharge,
     gramsToNextSlab, gramsOverPrevSlab, monthlySlabStepDelta,
     codOrders, codRtoDragPerCodOrder, codRtoPerCodOrder,
-    breakEvenPrepaidDiscount, gatedCodOrders, monthlyCodGuardSavings
+    breakEvenPrepaidDiscount, gatedCodOrders, monthlyCodGuardSavings,
+    partialCodNewRtoRate, partialCodRtoAvoided, monthlyPartialCodRecovery, annualPartialCodRecovery
   };
 }
 
@@ -5884,6 +5896,26 @@ function calcShipPulse() {
     }
   }
 
+  const partialCodEl = document.getElementById('spPartialCodGuard');
+  if (partialCodEl) {
+    if (m.codOrders <= 0 || m.codShare <= 0) {
+      partialCodEl.textContent = 'Partial-COD UPI Token Guard: 0% COD share — no token deposit needed.';
+      partialCodEl.style.background = '#f0fdf4';
+      partialCodEl.style.borderColor = '#bbf7d0';
+      partialCodEl.style.color = '#166534';
+    } else if (m.tokenDeposit <= 0) {
+      partialCodEl.textContent = 'Partial-COD UPI Token Guard: Enter a ₹99 or ₹149 UPI token deposit to model RTO drop and freight recovery.';
+      partialCodEl.style.background = '#f8fafc';
+      partialCodEl.style.borderColor = 'var(--border)';
+      partialCodEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      partialCodEl.textContent = 'Partial-COD UPI Token Guard (' + shpFmtInr(m.tokenDeposit) + ' Token): COD RTO drops from ' + m.rtoRate.toFixed(1) + '% to ' + m.partialCodNewRtoRate.toFixed(1) + '% (' + m.partialCodRtoAvoided.toFixed(0) + ' fewer RTOs/mo). Net monthly cash saved (reverse freight + token offset): ' + shpFmtInr(m.monthlyPartialCodRecovery) + '/month (' + shpFmtInr(m.annualPartialCodRecovery) + '/year).';
+      partialCodEl.style.background = '#ecfdf5';
+      partialCodEl.style.borderColor = '#a7f3d0';
+      partialCodEl.style.color = '#065f46';
+    }
+  }
+
   const noteEl = document.getElementById('shpActionNote');
   if (noteEl) {
     if (m.heightTrimAnnualSavings > 0) {
@@ -5932,7 +5964,7 @@ function saveShipPulseBox() {
   const entry = {
     name: m.name, length: m.length, width: m.width, height: m.height,
     deadWeight: m.deadWeight, divisor: m.divisor, baseRate: m.baseRate, addonRate: m.addonRate,
-    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders,
+    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop,
     slabGrams: m.slabGrams, blendedLogistics: Math.round(m.blendedLogistics),
     savedAt: Date.now()
   };
@@ -5961,6 +5993,8 @@ function loadShipPulseBox(idx) {
   setVal('shpCodFee', item.codFee);
   setVal('shpRtoRate', item.rtoRate);
   setVal('shpOrders', item.orders);
+  setVal('shpTokenDeposit', item.tokenDeposit !== undefined ? item.tokenDeposit : 99);
+  setVal('shpTokenRtoDrop', item.tokenRtoDrop !== undefined ? item.tokenRtoDrop : 45);
   shpSimBaseline = null;
   const simB = document.getElementById('shpSimBanner'); if (simB) { simB.style.display = 'none'; simB.textContent = ''; }
   const simR = document.getElementById('shpSimResetBtn'); if (simR) simR.style.display = 'none';
@@ -5992,7 +6026,8 @@ function exportShipPulseCsv() {
   const headers = [
     'SKU / Box Name', 'L (cm)', 'W (cm)', 'H (cm)', 'Dead Weight (kg)', 'Volumetric Weight (kg)',
     'Billing Slab (g)', 'Forward Rate (INR)', 'Blended COD + RTO / Order (INR)',
-    'Monthly Spend (INR)', '1-cm Height Trim Annual Savings (INR)', 'Slab Status'
+    'Monthly Spend (INR)', '1-cm Height Trim Annual Savings (INR)', 'Slab Status',
+    'Partial-COD Token (INR)', 'Token RTO Drop (%)', 'Partial-COD Monthly Recovery (INR)', 'Partial-COD Annual Recovery (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(item => {
@@ -6024,10 +6059,17 @@ function exportShipPulseCsv() {
     const tbl = tfwd + (cs / 100) * cf + (rr / 100) * tfwd;
     const sav = Math.max(0, (bl - tbl) * ord * 12);
     const st = vw > dw + 0.001 ? 'Volumetric Overcharge' : 'Dead-Weight Optimal';
+    const td = Math.max(0, parseFloat(item.tokenDeposit !== undefined ? item.tokenDeposit : 99) || 0);
+    const trd = Math.max(0, Math.min(90, parseFloat(item.tokenRtoDrop !== undefined ? item.tokenRtoDrop : 45) || 0));
+    const cOrd = Math.round(ord * (cs / 100));
+    const fRto = cOrd * (rr / 100);
+    const pRto = cOrd * ((rr * (1 - trd / 100)) / 100);
+    const pRec = td > 0 ? Math.round(Math.max(0, fRto - pRto) * fwd + pRto * Math.min(td, fwd * 2)) : 0;
 
     rows.push([
       item.name || 'Box Spec', l, w, h, dw.toFixed(3), vw.toFixed(3),
-      sg, Math.round(fwd), Math.round(bl), Math.round(msp), Math.round(sav), st
+      sg, Math.round(fwd), Math.round(bl), Math.round(msp), Math.round(sav), st,
+      Math.round(td), trd, pRec, pRec * 12
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -6051,7 +6093,8 @@ function buildShipPulseBriefText(m) {
     'Monthly Courier Spend (' + m.orders.toLocaleString('en-IN') + ' orders): ' + shpFmtInr(m.monthlySpend),
     'Next-Slab Headroom: ' + m.gramsToNextSlab + 'g before ' + (m.slabGrams + 500) + 'g slab (1-slab step = ' + shpFmtInr(m.monthlySlabStepDelta) + '/mo)',
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings),
-    'Prepaid-Only Pin-Code Guard: COD Fee + RTO Gap ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + ') | Gating Top 25% High-RTO COD Pin Codes Saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/mo'
+    'Prepaid-Only Pin-Code Guard: COD Fee + RTO Gap ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + ') | Gating Top 25% High-RTO COD Pin Codes Saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/mo',
+    'Partial-COD UPI Token Guard (' + shpFmtInr(m.tokenDeposit) + ' Token): RTO drops ' + m.rtoRate.toFixed(1) + '% -> ' + m.partialCodNewRtoRate.toFixed(1) + '% | Net Cash Saved: ' + shpFmtInr(m.monthlyPartialCodRecovery) + '/mo (' + shpFmtInr(m.annualPartialCodRecovery) + '/yr)'
   ].join('\n');
 }
 
@@ -6120,6 +6163,54 @@ function resetShipPulseSim() {
     banner.textContent = '';
   }
   if (resetBtn) resetBtn.style.display = 'none';
+  calcShipPulse();
+}
+
+function applyShipPulsePreset(presetKey, btn) {
+  const presets = {
+    apparel_polybag: {
+      name: 'Cotton Kurta Polybag (32x24x4 cm)',
+      deadWeight: 0.38, length: 32, width: 24, height: 4, divisor: 5000,
+      orders: 600, baseRate: 58, addonRate: 42, codShare: 65, codFee: 35,
+      rtoRate: 18, tokenDeposit: 99, tokenRtoDrop: 45
+    },
+    skincare_box: {
+      name: 'Skincare Rigid Box (22x16x10 cm)',
+      deadWeight: 0.55, length: 22, width: 16, height: 10, divisor: 5000,
+      orders: 450, baseRate: 62, addonRate: 45, codShare: 55, codFee: 35,
+      rtoRate: 14, tokenDeposit: 99, tokenRtoDrop: 45
+    },
+    homeware_2kg: {
+      name: 'Ceramic Homeware Box (30x25x12 cm)',
+      deadWeight: 1.45, length: 30, width: 25, height: 12, divisor: 5000,
+      orders: 250, baseRate: 70, addonRate: 48, codShare: 70, codFee: 40,
+      rtoRate: 22, tokenDeposit: 149, tokenRtoDrop: 50
+    }
+  };
+  const p = presets[presetKey];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('shpName', p.name);
+  setVal('shpDeadWeight', p.deadWeight);
+  setVal('shpLength', p.length);
+  setVal('shpWidth', p.width);
+  setVal('shpHeight', p.height);
+  setVal('shpDivisor', p.divisor);
+  setVal('shpOrders', p.orders);
+  setVal('shpBaseRate', p.baseRate);
+  setVal('shpAddonRate', p.addonRate);
+  setVal('shpCodShare', p.codShare);
+  setVal('shpCodFee', p.codFee);
+  setVal('shpRtoRate', p.rtoRate);
+  setVal('shpTokenDeposit', p.tokenDeposit);
+  setVal('shpTokenRtoDrop', p.tokenRtoDrop);
+  shpSimBaseline = null;
+  const banner = document.getElementById('shpSimBanner');
+  if (banner) { banner.style.display = 'none'; banner.textContent = ''; }
+  const resetBtn = document.getElementById('shpSimResetBtn');
+  if (resetBtn) resetBtn.style.display = 'none';
+  document.querySelectorAll('.shp-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
   calcShipPulse();
 }
 
