@@ -1246,7 +1246,10 @@ input:focus, select:focus, textarea:focus {
   .site-nav.open { display: flex; }
 }
 
+.tp-bc-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tp-bc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; }
 @media (max-width: 680px) {
+  .tp-bc-inputs, .tp-bc-kpis { grid-template-columns: 1fr; }
   .ai-vp-stage {
     min-height: 290px;
     padding: 14px 16px;

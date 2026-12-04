@@ -6343,6 +6343,13 @@ function computeTaxPulseMetrics() {
   const sec194oTds = mktMonthlySales * 0.001;
   const gstTcs = mktMonthlySales * 0.005;
   const mktCashBlock = sec194oTds + gstTcs;
+  const isInvertedDuty = inRate > outRate;
+  const rateSpread = Math.max(0, inRate - outRate);
+  const netGstCashIfZeroBlocked = Math.max(0, grossOutputGst - (rawInputGst + creditBal));
+  const extraCashOutflowMonth = Math.max(0, netGstCash - netGstCashIfZeroBlocked);
+  const extraCashOutflowYear = extraCashOutflowMonth * 12;
+  const monthlyTrappedGst = blockedItcAmt + closingCredit;
+  const annualTrappedGst = monthlyTrappedGst * 12;
 
   return {
     label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate, mktShare,
@@ -6350,7 +6357,8 @@ function computeTaxPulseMetrics() {
     netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
     dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
     complianceBadge, badgeColor,
-    annualSales, eInvoiceTriggered, compositionCapExceeded, mktMonthlySales, sec194oTds, gstTcs, mktCashBlock
+    annualSales, eInvoiceTriggered, compositionCapExceeded, mktMonthlySales, sec194oTds, gstTcs, mktCashBlock,
+    isInvertedDuty, rateSpread, extraCashOutflowMonth, extraCashOutflowYear, monthlyTrappedGst, annualTrappedGst
   };
 }
 
@@ -6434,6 +6442,23 @@ function calcTaxPulse() {
     threshEl.textContent = 'Annualised Turnover Guard (' + txFmtInr(m.annualSales) + '/yr): ' + irnStatus + ' | ' + compStatus + '. ' + mktLine;
     threshEl.style.borderColor = m.eInvoiceTriggered ? '#fed7aa' : 'var(--border)';
     threshEl.style.background = m.eInvoiceTriggered ? '#fff7ed' : '#f8fafc';
+  }
+
+  const trapEl = document.getElementById('tpItcTrapGuard');
+  if (trapEl) {
+    if (m.isInvertedDuty && m.closingCredit > 0.5) {
+      trapEl.textContent = 'Inverted-Duty & GSTR-2B Trap (HIGH RISK): Input rate (' + m.inRate + '%) exceeds Output (' + m.outRate + '% by +' + m.rateSpread + '% pts), piling ' + txFmtInr(m.closingCredit) + '/mo in Credit Ledger plus ' + txFmtInr(m.blockedItcAmt) + '/mo Rule 36(4) disallowed ITC = ' + txFmtInr(m.monthlyTrappedGst) + '/mo (' + txFmtInr(m.annualTrappedGst) + '/yr) trapped. Extra GSTR-3B cash outflow: ' + txFmtInr(m.extraCashOutflowMonth) + '/mo (' + txFmtInr(m.extraCashOutflowYear) + '/yr). CA Action: Sec 54(3) refunds exclude 18% ad/courier input services — reconcile GSTR-2B before the 14th and hold vendor GST until matched.';
+      trapEl.style.borderColor = '#fecaca';
+      trapEl.style.background = '#fef2f2';
+    } else if (m.blockedItcAmt > 0.5 || m.isInvertedDuty) {
+      trapEl.textContent = 'Inverted-Duty & GSTR-2B Trap (' + (m.isInvertedDuty ? 'INVERTED SLAB +' + m.rateSpread + '% pts' : '2B MISMATCH') + '): ' + txFmtInr(m.blockedItcAmt) + '/mo (' + txFmtInr(m.blockedItcAmt * 12) + '/yr) ITC disallowed under Rule 36(4) supplier non-filing, forcing ' + txFmtInr(m.extraCashOutflowMonth) + '/mo (' + txFmtInr(m.extraCashOutflowYear) + '/yr) extra GSTR-3B cash outflow. CA Action: Withhold 18% GST on non-compliant vendor bills until reflected in GSTR-2B.';
+      trapEl.style.borderColor = '#fed7aa';
+      trapEl.style.background = '#fff7ed';
+    } else {
+      trapEl.textContent = 'Inverted-Duty & GSTR-2B Trap (CLEAR): ₹0 Rule 36(4) blocked ITC and ₹0 inverted-duty credit lockup (' + m.inRate + '% input vs ' + m.outRate + '% output). CA Action: Maintain monthly GSTR-2B reconciliation before filing GSTR-3B on the 20th.';
+      trapEl.style.borderColor = '#a7f3d0';
+      trapEl.style.background = '#ecfdf5';
+    }
   }
 
   const noteEl = document.getElementById('txActionNote');
@@ -6537,6 +6562,7 @@ function exportTaxPulseCsv() {
     'Input GST (%)', 'Blocked GSTR-2B ITC (%)', 'Opening Credit Ledger (INR)',
     'Gross Output GST (INR)', 'Claimable ITC (INR)', 'Net GSTR-3B Cash Payable (INR)',
     'Monthly Advance Tax Reserve (INR)', 'Total Monthly Tax Cash Set-Aside (INR)',
+    'Extra Cash Outflow from Blocked ITC (INR)', 'Monthly Trapped ITC + Blocked Leak (INR)',
     'ITC Shield Ratio (%)', 'Compliance Status'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
@@ -6556,12 +6582,18 @@ function exportTaxPulseCsv() {
     const netGst = Math.max(0, gOut - avail);
     const advTax = Math.max(0, s * (pm / 100) * (itr / 100));
     const totCash = netGst + advTax;
+    const rawIn = p * (irate / 100);
+    const blkAmt = rawIn - cItc;
+    const closeCred = Math.max(0, avail - gOut);
+    const extraCash = Math.max(0, netGst - Math.max(0, gOut - (rawIn + cb)));
+    const trappedGst = blkAmt + closeCred;
     const shield = gOut > 0 ? Math.min(100, (avail / gOut) * 100) : 0;
     const status = netGst <= 0.5 ? 'ITC Surplus — ₹0 GST Cash' : (shield >= 50 ? 'Balanced GSTR-3B Outflow' : 'High Cash GST Outflow');
 
     rows.push([
       item.label || 'Month Estimate', Math.round(s), orate, Math.round(p), irate, bpct, Math.round(cb),
       Math.round(gOut), Math.round(cItc), Math.round(netGst), Math.round(advTax), Math.round(totCash),
+      Math.round(extraCash), Math.round(trappedGst),
       shield.toFixed(1), status
     ].map(escapeCsvCell).join(','));
   });
@@ -6590,7 +6622,8 @@ function buildTaxPulseBriefText(m) {
   ,
     'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || ''),
     (document.getElementById('tpLatePenaltyGuard')?.textContent || ''),
-    (document.getElementById('tpThresholdGuard')?.textContent || '')
+    (document.getElementById('tpThresholdGuard')?.textContent || ''),
+    (document.getElementById('tpItcTrapGuard')?.textContent || '')
   ].filter(Boolean).join('\n');
 }
 
