@@ -78,7 +78,7 @@
   <li><strong>Example C (Exempt + Taxable Mixed Bill):</strong> If a single invoice carries ₹35,000 of 18% taxable skincare (₹41,300 with GST) and ₹15,000 of 0% exempt goods, you subtract the exempt supply value when computing the ₹50,000 threshold under Explanation 2 to Rule 138(1)—putting the taxable consignment at ₹41,300 (exempt from E-Way Bill).</li>
 </ul>
 
-<p>If you generate invoices in <a href="../billfold.html">BillFold</a>, the live compliance badge inside the totals card flags any INR invoice at or above ₹50,000 automatically and appends the E-Way Bill dispatch reminder directly into your WhatsApp payment message.</p>
+<p>If you generate invoices in <a href="billfold.html">BillFold</a>, the live compliance badge inside the totals card flags any INR invoice at or above ₹50,000 automatically and appends the E-Way Bill dispatch reminder directly into your WhatsApp payment message.</p>
 
 <h2>2. State-by-State Intra-State Limits: Why ₹50,000 Is Not Uniform</h2>
 
@@ -141,7 +141,7 @@
   <li><strong>Impact on Net Margin:</strong> If your net wholesale margin on that order was 18% (₹21,600), a single detention wipes out 100% of your profit and puts you <strong>₹7,200 in the red</strong>, plus ₹4,000–₹8,000 in transporter detention charges for a two-day truck hold.</li>
 </ul>
 
-<p>Even worse: you cannot claim Input Tax Credit (ITC) on a Section 129 penalty paid via DRC-03, and it is disallowed as a business expense under Section 37(1) of the Income Tax Act. That ₹28,800 comes straight out of post-tax cash reserves. Use <a href="../marginmint.html">MarginMint</a> to model how even one compliance penalty alters your monthly unit economics.</p>
+<p>Even worse: you cannot claim Input Tax Credit (ITC) on a Section 129 penalty paid via DRC-03, and it is disallowed as a business expense under Section 37(1) of the Income Tax Act. That ₹28,800 comes straight out of post-tax cash reserves. Use <a href="marginmint.html">MarginMint</a> to model how even one compliance penalty alters your monthly unit economics.</p>
 
 <h2>4. Part-A, Part-B, and the Consolidated EWB-02 Courier Trap</h2>
 
@@ -166,7 +166,7 @@
   <li><strong>Extension Window:</strong> If a truck breaks down or faces a highway delay, you must extend the E-Way Bill <strong>within 8 hours before expiry or within 8 hours after expiry</strong> on the portal. Once that 8-hour grace window closes, the expired E-Way Bill cannot be extended and triggers a Section 129 violation if the truck is still moving.</li>
 </ul>
 
-<p>Check your courier transit SLAs inside <a href="../shippulse.html">ShipPulse</a> so your dispatch desk knows which lane consistently takes 4+ days by surface and needs a proactive validity check before day 3 closes.</p>
+<p>Check your courier transit SLAs inside <a href="shippulse.html">ShipPulse</a> so your dispatch desk knows which lane consistently takes 4+ days by surface and needs a proactive validity check before day 3 closes.</p>
 
 <h2>6. HSN Code Rules: 4-Digit vs 6-Digit Mandatory Digits</h2>
 
@@ -199,7 +199,7 @@
 <ul>
   <li><strong>Apparel Split at ₹1,000:</strong> Knitted T-shirts (HSN 6109) and woven shirts (HSN 6205) attract 5% GST up to ₹1,000 sale value and 12% GST above ₹1,000. Putting a flat 5% across a ₹1,299 kurta triggers an instant rate mismatch notice.</li>
   <li><strong>Shipping &amp; COD Fee HSN (Composite Supply):</strong> Under Section 8 of the CGST Act, packing and shipping charged on the same invoice as goods follow the <strong>principal supply's HSN and GST rate</strong>. If you ship 18% cosmetics (HSN 3304), your ₹99 shipping fee is taxed at 18% under HSN 3304—not 5% GTA or 18% SAC 9965.</li>
-  <li><strong>GSTR-1 Table 12 Validation:</strong> Since the 2025–26 GST portal updates, GSTR-1 rejects manual or invalid HSN strings that do not exist in the CBIC master directory. Always pick the exact 6-digit HSN once and save it inside your <a href="../billfold.html">BillFold</a> saved invoice templates so warehouse staff never type it from memory.</li>
+  <li><strong>GSTR-1 Table 12 Validation:</strong> Since the 2025–26 GST portal updates, GSTR-1 rejects manual or invalid HSN strings that do not exist in the CBIC master directory. Always pick the exact 6-digit HSN once and save it inside your <a href="billfold.html">BillFold</a> saved invoice templates so warehouse staff never type it from memory.</li>
 </ul>
 
 <h2>7. The ₹5 Crore E-Invoice IRN + E-Way Bill Overlap</h2>
@@ -211,12 +211,12 @@
   <li><strong>B2C Orders ≥ ₹50,000:</strong> E-Invoicing does <em>not</em> apply to B2C supplies, even above ₹5 Crore turnover. For a ₹58,000 D2C order to an unregistered customer, skip the IRP and generate a standard E-Way Bill with recipient marked as <code>URP</code>.</li>
 </ul>
 
-<p>You can cross-check your monthly GSTR-3B output liability and B2B vs B2C tax split inside <a href="../taxpulse.html">TaxPulse</a> before filing, ensuring your IRP, E-Way Bill, and GSTR-1 registers reconcile to the rupee.</p>
+<p>You can cross-check your monthly GSTR-3B output liability and B2B vs B2C tax split inside <a href="taxpulse.html">TaxPulse</a> before filing, ensuring your IRP, E-Way Bill, and GSTR-1 registers reconcile to the rupee.</p>
 
 <h2>8. Clean Dispatch SOP Checklist for Indian D2C &amp; B2B Teams</h2>
 
 <ol>
-  <li><strong>Check Total Invoice Value Before Packing:</strong> Verify taxable value + packing/shipping + GST in <a href="../billfold.html">BillFold</a>. If the compliance badge reads <strong>Required (≥ ₹50k)</strong>, hold dispatch until the EWB number is printed on the packing slip.</li>
+  <li><strong>Check Total Invoice Value Before Packing:</strong> Verify taxable value + packing/shipping + GST in <a href="billfold.html">BillFold</a>. If the compliance badge reads <strong>Required (≥ ₹50k)</strong>, hold dispatch until the EWB number is printed on the packing slip.</li>
   <li><strong>Verify Recipient GSTIN State Code:</strong> Match the first 2 digits of the buyer's GSTIN against the ship-to state to ensure CGST+SGST vs IGST is billed accurately.</li>
   <li><strong>Lock 6-Digit HSN Codes per SKU:</strong> Store verified 6-digit HSN codes and GST slabs inside your SKU master so nobody guesses rates during peak sale days.</li>
   <li><strong>Confirm Part-B Before Handover:</strong> Never hand a ≥ ₹50,000 box to a line-haul driver with only Part-A unless the pickup hub is within 50 km intra-state and the transporter updates Part-B on the same day.</li>

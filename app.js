@@ -2601,7 +2601,7 @@ function exportTapPingLinksCsv() {
       fullPhone,
       item.sourceTag || '',
       item.msg || '',
-      buildSavedTapPingUrl(item)
+      formatTapPingUrlFromEntry(item)
     ].map(escapeCsvCell);
     lines.push(row.join(','));
   });
