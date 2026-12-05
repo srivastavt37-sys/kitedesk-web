@@ -780,6 +780,7 @@ calcTapPingBroadcastRoi();
   if (document.getElementById("fmtInput")) {
     updateFormatter();
     renderSavedCopyCraftBar();
+    updateCopyCraftCtrGuard();
   }
   if (document.getElementById("gbpDescInput")) {
     updateGbpProfile();
@@ -2956,6 +2957,90 @@ function updateCopyCraftSlopGuard() {
   }
 }
 
+
+function updateCopyCraftCtrGuard() {
+  const guardEl = document.getElementById('ccCtrConversionGuard');
+  if (!guardEl) return;
+
+  const serpTitle = (document.getElementById('serpTitleInput')?.value || '').trim();
+  const cleanDesc = (document.getElementById('fmtInput')?.value || '').replace(/\s+/g, ' ').trim();
+  const ogDesc = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim();
+  const kw = (document.getElementById('serpKeyword')?.value || '').trim().toLowerCase();
+  const gbpCity = (document.getElementById('gbpCityInput')?.value || '').trim();
+  const gbpDesc = (document.getElementById('gbpDescInput')?.value || '').replace(/\s+/g, ' ').trim();
+
+  const impRaw = Number(document.getElementById('ccCtrImpressions')?.value);
+  const aovRaw = Number(document.getElementById('ccCtrAov')?.value);
+  const convRaw = Number(document.getElementById('ccCtrConvPct')?.value);
+  const impressions = Number.isFinite(impRaw) && impRaw > 0 ? impRaw : 14000;
+  const aov = Number.isFinite(aovRaw) && aovRaw > 0 ? aovRaw : 549;
+  const convPct = Number.isFinite(convRaw) && convRaw > 0 ? Math.min(50, convRaw) : 2.8;
+
+  const first50 = serpTitle.slice(0, 50);
+  const hasMobileHook = first50.length >= 20 && (
+    (kw && first50.toLowerCase().includes(kw)) ||
+    /\b(serum|kurta|clinic|jootis|oil|tea|coffee|cream|shirt|bag|watch|book|kit|pack|set|store)\b/i.test(first50) ||
+    /(?:₹|rs\.?|inr|\d+%|free|same-day|48-hr|24-hr)/i.test(first50)
+  );
+
+  const combinedOffer = `${serpTitle} ${cleanDesc} ${ogDesc}`;
+  const hasRupeeAnchor = /(?:₹|rs\.?\s*|inr\s*)\d+|\b\d+%\s*off\b|\bflat\s*(?:₹|rs\.?\s*)?\d+/i.test(combinedOffer);
+  const hasTrustCue = /\b(upi|cod|prepaid|free\s*ship|free\s*delivery|zero\s*cod|gst|exchange|return|whatsapp)\b/i.test(combinedOffer);
+  const localPool = `${serpTitle} ${cleanDesc} ${gbpCity} ${gbpDesc}`;
+  const hasLocalOrSpeed = /\b(jaipur|surat|delhi|mumbai|bengaluru|bangalore|pune|hyderabad|chennai|kolkata|ahmedabad|lucknow|indore|kochi|chandigarh|noida|gurgaon|gurugram|indiranagar|pan-india|india|24-hr|48-hr|24\s*hr|48\s*hr|same-day|same\s*day|dispatch|\d{6})\b/i.test(localPool);
+
+  let score = 0;
+  if (hasMobileHook) score += 25;
+  if (hasRupeeAnchor) score += 25;
+  if (hasTrustCue) score += 25;
+  if (hasLocalOrSpeed) score += 25;
+
+  const setSig = (id, ok, passText, missText) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = ok ? passText : missText;
+    el.style.color = ok ? '#059669' : '#c2410c';
+  };
+  setSig('ccSigMobile', hasMobileHook, '+25 pts · Crisp ✓', '0 pts · Tighten first 50 chars');
+  setSig('ccSigRupee', hasRupeeAnchor, '+25 pts · ₹ Anchor ✓', '0 pts · Add ₹ price or % off');
+  setSig('ccSigTrust', hasTrustCue, '+25 pts · UPI/COD/Ship ✓', '0 pts · Add UPI/COD/Free Ship');
+  setSig('ccSigLocal', hasLocalOrSpeed, '+25 pts · City/Speed ✓', '0 pts · Add city or 48-hr ETA');
+
+  const baseCtr = 1.8;
+  const liftPct = Number(((score / 100) * 1.8).toFixed(2));
+  const projectedCtr = Number((baseCtr + liftPct).toFixed(2));
+  const extraClicks = Math.round(impressions * (liftPct / 100));
+  const extraOrders = Math.round(extraClicks * (convPct / 100));
+  const extraRevenue = Math.round(extraClicks * (convPct / 100) * aov);
+
+  const scoreEl = document.getElementById('ccCtrScore');
+  if (scoreEl) {
+    const tier = score === 100 ? 'High-Intent SERP' : (score >= 75 ? 'Strong SERP' : (score >= 50 ? 'Needs Trust Cue' : 'Low-CTR Risk'));
+    scoreEl.textContent = `${score} / 100 · ${tier}`;
+    scoreEl.style.color = score >= 75 ? '#059669' : (score >= 50 ? '#0f4c5c' : '#c2410c');
+  }
+  const liftEl = document.getElementById('ccCtrLift');
+  if (liftEl) liftEl.textContent = `+${liftPct.toFixed(1)}% CTR (${baseCtr.toFixed(1)}% → ${projectedCtr.toFixed(1)}%)`;
+  const clicksEl = document.getElementById('ccCtrTrafficDelta');
+  if (clicksEl) clicksEl.textContent = `+${extraClicks.toLocaleString('en-IN')} clicks/mo`;
+  const revEl = document.getElementById('ccCtrRevenueDelta');
+  if (revEl) revEl.textContent = `+₹${extraRevenue.toLocaleString('en-IN')}/mo (~${extraOrders.toLocaleString('en-IN')} extra orders)`;
+
+  const missing = [];
+  if (!hasMobileHook) missing.push('put your core product keyword + proof in the first 50 title chars');
+  if (!hasRupeeAnchor) missing.push('add an explicit ₹ price or Flat ₹/percentage savings anchor');
+  if (!hasTrustCue) missing.push('add Free UPI, Zero COD fee, or GST invoice trust cue');
+  if (!hasLocalOrSpeed) missing.push('add an Indian city name or 24-hr/48-hr dispatch ETA');
+
+  const hintEl = document.getElementById('ccCtrFixHint');
+  if (hintEl) {
+    hintEl.textContent = missing.length
+      ? `Next CTR lift fix: ${missing.join('; ')}.`
+      : 'All 4 Indian D2C SERP conversion triggers active — ready to paste into your store <head>.';
+  }
+}
+window.updateCopyCraftCtrGuard = updateCopyCraftCtrGuard;
+
 function updateFormatter() {
   const el = document.getElementById('fmtInput');
   if (!el) return;
@@ -3194,6 +3279,7 @@ function updateFormatter() {
     }
   }
   updateCopyCraftSlopGuard();
+  updateCopyCraftCtrGuard();
 }
 
 function setSerpDeviceMode(mode) {
@@ -3395,6 +3481,7 @@ function updateGbpProfile() {
     prevEl.textContent = clean ? clean.slice(0, 750) : 'Write your Google Business Profile description to check length and local keyword coverage.';
   }
   updateCopyCraftSlopGuard();
+  updateCopyCraftCtrGuard();
 }
 
 function formatGbpClean() {
@@ -3490,7 +3577,10 @@ function saveCopyCraftDraft() {
     fmtInput: fmtEl ? fmtEl.value : '',
     gbpCity: gbpCity,
     gbpService: (document.getElementById('gbpServiceInput')?.value || '').trim(),
-    gbpDesc: gbpEl ? gbpEl.value : ''
+    gbpDesc: gbpEl ? gbpEl.value : '',
+    ctrImpressions: Number(document.getElementById('ccCtrImpressions')?.value) || 14000,
+    ctrAov: Number(document.getElementById('ccCtrAov')?.value) || 549,
+    ctrConvPct: Number(document.getElementById('ccCtrConvPct')?.value) || 2.8
   };
   const list = getSavedCopyCraftDrafts().filter(item => (item.label || '').toLowerCase() !== entry.label.toLowerCase());
   list.unshift(entry);
@@ -3516,8 +3606,12 @@ function loadSavedCopyCraftDraft(idx) {
   if (document.getElementById('gbpCityInput')) document.getElementById('gbpCityInput').value = d.gbpCity || '';
   if (document.getElementById('gbpServiceInput')) document.getElementById('gbpServiceInput').value = d.gbpService || '';
   if (document.getElementById('gbpDescInput')) document.getElementById('gbpDescInput').value = d.gbpDesc || '';
+  if (document.getElementById('ccCtrImpressions') && d.ctrImpressions) document.getElementById('ccCtrImpressions').value = d.ctrImpressions;
+  if (document.getElementById('ccCtrAov') && d.ctrAov) document.getElementById('ccCtrAov').value = d.ctrAov;
+  if (document.getElementById('ccCtrConvPct') && d.ctrConvPct) document.getElementById('ccCtrConvPct').value = d.ctrConvPct;
   updateFormatter();
   updateGbpProfile();
+  updateCopyCraftCtrGuard();
 }
 
 function deleteSavedCopyCraftDraft(idx, ev) {
@@ -4285,6 +4379,9 @@ function buildCopyCraftBriefText() {
   const slugStatus = (document.getElementById('serpSlugStatus')?.textContent || '').trim();
   const mobileHookStatus = (document.getElementById('serpMobileHookStatus')?.textContent || '').trim();
   const slopGuardStatus = (document.getElementById('ccSlopGuard')?.textContent || '').trim();
+  const ctrScore = (document.getElementById('ccCtrScore')?.textContent || '').trim();
+  const ctrLift = (document.getElementById('ccCtrLift')?.textContent || '').trim();
+  const ctrRev = (document.getElementById('ccCtrRevenueDelta')?.textContent || '').trim();
 
   return [
     '*CopyCraft SEO Brief (KiteDesk Studio)*',
@@ -4292,6 +4389,7 @@ function buildCopyCraftBriefText() {
     slugStatus ? `Slug Check: ${slugStatus}` : '',
     mobileHookStatus ? `Mobile 50-Char Hook: ${mobileHookStatus}` : '',
     slopGuardStatus ? `Anti-Slop & Local SEO: ${slopGuardStatus}` : '',
+    ctrScore ? `SERP CTR Guard: ${ctrScore} (${ctrLift} | ${ctrRev})` : '',
     kwText ? `Target Keyword: ${kwText}` : '',
     `Title (${titleText.length}ch / ${titlePx}px): ${titleText}`,
     `Meta Desc (${descText.length}ch / ${descPx}px): ${descText}`,

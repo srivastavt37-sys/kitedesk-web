@@ -158,25 +158,12 @@
             <input type="text" id="serpKeyword" placeholder="Target keyword (optional, e.g. leather jootis)" oninput="updateFormatter()" style="flex:1;min-width:180px;padding:6px 10px;font-size:0.8rem;" aria-label="Target keyword for SERP match check" />
             <span id="serpKeywordStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);white-space:nowrap;">Optional keyword check</span>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <span style="font-size:0.78rem;color:var(--muted);">Indian Buyer SERP Hook</span>
-            <span id="serpIndiaHookStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Add &#8377; price, % off, UPI/COD/GST, or city/hours</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <span style="font-size:0.78rem;color:var(--muted);">Mobile 50-Char Hook</span>
-            <span id="serpMobileHookStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Checking first 50 chars for keyword + proof</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <span style="font-size:0.78rem;color:var(--muted);">WhatsApp OG Share</span>
-            <span id="serpOgStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Checking og:title &amp; og:description</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <span style="font-size:0.78rem;color:var(--muted);">URL Slug Alignment</span>
-            <span id="serpSlugStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);">Clean kebab-case slug</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <span style="font-size:0.78rem;color:var(--muted);">Anti-Slop &amp; Local City Guard</span>
-            <span id="ccSlopGuard" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);overflow-wrap:anywhere;text-align:right;">Checking hype words &amp; Indian city SEO</span>
+          <div class="char-meters" style="margin-top:10px;">
+            <div class="meter"><span>Indian Buyer SERP Hook</span><strong id="serpIndiaHookStatus">Checking &#8377; / UPI / COD</strong></div>
+            <div class="meter"><span>Mobile 50-Char Hook</span><strong id="serpMobileHookStatus">Checking first 50 chars</strong></div>
+            <div class="meter"><span>WhatsApp OG Share</span><strong id="serpOgStatus">Checking OG tags</strong></div>
+            <div class="meter"><span>URL Slug Alignment</span><strong id="serpSlugStatus">Clean kebab-case slug</strong></div>
+            <div class="meter" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>Anti-Slop &amp; Local City Guard</span><strong id="ccSlopGuard" style="overflow-wrap:anywhere;text-align:right;">Checking hype words &amp; Indian city SEO</strong></div>
           </div>
           <div class="tool-actions" style="margin: 10px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" id="ccFullSeoPackBtn" class="btn btn-sm btn-primary" onclick="copyFullSeoHeadPack(this)" title="Copy title, meta description, canonical, Open Graph tags, and JSON-LD in one click">Copy Full SEO Head Pack</button>
@@ -191,6 +178,39 @@
           </div>
         </div>
       </div>
+
+      <section class="card form-card" id="ccCtrConversionGuard" style="margin-top:20px;" aria-label="Indian D2C SERP CTR and Rupee Conversion Guard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Indian D2C SERP CTR &amp; Rupee/Trust-Cue Conversion Guard</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Scores your live SERP title, meta copy, and GBP city against 4 Indian buyer click triggers and models monthly &#8377; organic order impact.</p>
+          </div>
+          <span id="ccCtrScore" class="mini-badge" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">0 / 100</span>
+        </div>
+        <div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+          <label>Monthly Organic Impressions
+            <input type="number" class="mono-input" id="ccCtrImpressions" value="14000" min="100" step="500" oninput="updateCopyCraftCtrGuard()" />
+          </label>
+          <label>Avg Order Value (&#8377;)
+            <input type="number" class="mono-input" id="ccCtrAov" value="549" min="50" step="50" oninput="updateCopyCraftCtrGuard()" />
+          </label>
+          <label>Storefront Conv. Rate (%)
+            <input type="number" class="mono-input" id="ccCtrConvPct" value="2.8" min="0.1" max="25" step="0.1" oninput="updateCopyCraftCtrGuard()" />
+          </label>
+        </div>
+        <div id="ccCtrSignals" class="char-meters" style="margin-top:10px;">
+          <div class="meter"><span>1. Mobile 50-Char Hook</span><strong id="ccSigMobile">Pending</strong></div>
+          <div class="meter"><span>2. &#8377; Price / Savings Anchor</span><strong id="ccSigRupee">Pending</strong></div>
+          <div class="meter"><span>3. COD / UPI / Free-Ship Cue</span><strong id="ccSigTrust">Pending</strong></div>
+          <div class="meter"><span>4. Local City / Dispatch Speed</span><strong id="ccSigLocal">Pending</strong></div>
+        </div>
+        <div class="char-meters" style="margin-top:10px;">
+          <div class="meter"><span>Estimated CTR Lift</span><strong id="ccCtrLift">+0.0% CTR</strong></div>
+          <div class="meter"><span>Monthly Organic Clicks</span><strong id="ccCtrTrafficDelta">+0 clicks/mo</strong></div>
+          <div class="meter" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>Monthly Organic Order Value Impact</span><strong id="ccCtrRevenueDelta" style="color:var(--brand);font-size:1rem;">+&#8377;0/mo</strong></div>
+        </div>
+        <p id="ccCtrFixHint" class="muted" style="margin:8px 0 0;font-size:0.82rem;"></p>
+      </section>
 
       <div class="tool-layout" style="margin-top:20px;">
         <div class="card form-card">
@@ -271,7 +291,8 @@
 
       <section class="alt-section">
         <h2>Distraction-free alternative to ad-bloated word counters &amp; SEO plugins</h2>
-        <table class="cmp-table">
+        <div class="table-wrap">
+<table class="cmp-table">
           <thead><tr><th>Capability</th><th>CopyCraft (by KiteDesk)</th><th>Generic Word Counter Sites</th></tr></thead>
           <tbody>
             <tr><td>Live Google SERP Preview</td><td><strong>Included side-by-side</strong></td><td>Separate SEO tool required</td></tr>
@@ -279,6 +300,7 @@
             <tr><td>URL Slug Converter</td><td><strong>Instant clean hyphenated slugs</strong></td><td>Not included</td></tr>
           </tbody>
         </table>
+</div>
       </section>
     </div>
   </main>
@@ -339,6 +361,9 @@
         schemaType: "Product",
         gbpCity: "Mumbai",
         gbpService: "skincare serum",
+        impressions: 14000,
+        aov: 549,
+        convPct: 2.8,
         gbpDesc: "Dermatologist-tested 10% Niacinamide and 1% Zinc face serum formulated in Mumbai for humid Indian weather. Starts at Rs 549 with GST invoice, flat 15% OFF on UPI prepaid orders, and 48-hour dispatch across India."
       },
       kurta: {
@@ -351,6 +376,9 @@
         schemaType: "Product",
         gbpCity: "Jaipur",
         gbpService: "cotton kurta set",
+        impressions: 9500,
+        aov: 1699,
+        convPct: 1.9,
         gbpDesc: "Handloom Chanderi cotton kurta sets with matching dupatta stitched in Jaipur. Available in XS to 3XL starting at Rs 1,699 with GST billing, free 7-day size exchange, and 10% prepaid UPI discount."
       },
       clinic: {
@@ -363,6 +391,9 @@
         schemaType: "LocalBusiness",
         gbpCity: "Bangalore",
         gbpService: "physiotherapy clinic",
+        impressions: 4200,
+        aov: 700,
+        convPct: 5.5,
         gbpDesc: "Sports and orthopedic physiotherapy clinic in Indiranagar, Bangalore near 100 Feet Road. Our male and female physiotherapists treat back pain, ACL rehab, dry needling, and post-surgery recovery from 8 AM to 8 PM daily. Consultation starts at Rs 700 with same-day slots."
       }
     };
@@ -398,8 +429,17 @@
       if (typeof updateFormatter === 'function') {
         updateFormatter();
       }
+      const impEl = document.getElementById('ccCtrImpressions');
+      const aovEl = document.getElementById('ccCtrAov');
+      const convEl = document.getElementById('ccCtrConvPct');
+      if (impEl && preset.impressions) impEl.value = preset.impressions;
+      if (aovEl && preset.aov) aovEl.value = preset.aov;
+      if (convEl && preset.convPct) convEl.value = preset.convPct;
       if (typeof updateGbpProfile === 'function') {
         updateGbpProfile();
+      }
+      if (typeof updateCopyCraftCtrGuard === 'function') {
+        updateCopyCraftCtrGuard();
       }
     }
   </script>
