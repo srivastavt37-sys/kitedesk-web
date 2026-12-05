@@ -7291,7 +7291,10 @@ const PP_PRESETS = {
     gstPct: 18,
     bundleUnits: 2,
     bundleDiscPct: 17,
-    targetMarginPct: 22
+    targetMarginPct: 22,
+    addonPrice: 199,
+    addonCogs: 48,
+    monthlyOrders: 400
   },
   coffee_starter: {
     label: 'Coffee Starter Pack (₹599)',
@@ -7303,7 +7306,10 @@ const PP_PRESETS = {
     gstPct: 5,
     bundleUnits: 2,
     bundleDiscPct: 14,
-    targetMarginPct: 18
+    targetMarginPct: 18,
+    addonPrice: 199,
+    addonCogs: 52,
+    monthlyOrders: 600
   },
   kurta_festive: {
     label: 'Kurta Festive Combo (₹1,899)',
@@ -7315,7 +7321,10 @@ const PP_PRESETS = {
     gstPct: 12,
     bundleUnits: 2,
     bundleDiscPct: 14,
-    targetMarginPct: 20
+    targetMarginPct: 20,
+    addonPrice: 299,
+    addonCogs: 85,
+    monthlyOrders: 300
   }
 };
 
@@ -7375,6 +7384,9 @@ function computePricePulseMetrics() {
   const bundleUnits = Math.max(2, Math.min(12, Math.round(val('ppBundleUnits', 2))));
   const bundleDiscPct = Math.max(0, Math.min(80, val('ppBundleDiscPct', 17)));
   const targetMarginPct = Math.max(1, Math.min(70, val('ppTargetMarginPct', 22)));
+  const addonPrice = Math.max(0, val('ppAddonPrice', 199));
+  const addonCogs = Math.max(0, val('ppAddonCogs', 48));
+  const monthlyOrders = Math.max(1, Math.round(val('ppMonthlyOrders', 400)));
 
   const single = ppCalcAtPrice(singlePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
   const bundlePrice = Math.max(1, singlePrice * bundleUnits * (1 - bundleDiscPct / 100));
@@ -7419,9 +7431,22 @@ function computePricePulseMetrics() {
     }
   }
 
+  const addonGst = addonPrice - (addonPrice / (1 + gstPct / 100));
+  const addonCodFee = addonPrice * (codFeePct / 100);
+  const addonNetProfit = addonPrice - addonGst - addonCodFee - addonCogs;
+  const cartWithAddonPrice = singlePrice + addonPrice;
+  const cartWithAddonProfit = single.profit + addonNetProfit;
+  const cartWithAddonMarginPct = cartWithAddonPrice > 0 ? (cartWithAddonProfit / cartWithAddonPrice) * 100 : 0;
+  const addonMonthlyLift25 = Math.round(monthlyOrders * 0.25 * addonNetProfit);
+  const safeAddonCogsCeiling = Math.max(0, addonPrice * ((1 / (1 + gstPct / 100)) - (codFeePct / 100) - (targetMarginPct / 100)));
+  const addonClearsFreeShip = freeShipFloor > 0 && cartWithAddonPrice >= freeShipFloor;
+
   return {
     label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
     bundleUnits, bundleDiscPct, targetMarginPct,
+    addonPrice, addonCogs, monthlyOrders,
+    addonNetProfit, cartWithAddonPrice, cartWithAddonProfit, cartWithAddonMarginPct,
+    addonMonthlyLift25, safeAddonCogsCeiling, addonClearsFreeShip,
     single, bundlePrice, bundle, charmMrp, charm, profitLift,
     freeShipFloor, freeShipCharm, clearsFreeShip,
     erodedDiscPct, erodedPrice, eroded, erosionDrop,
@@ -7496,6 +7521,37 @@ function calcPricePulse() {
       banner.textContent = 'Healthy Bundle Anchor: ' + ppFmtInr(m.charmMrp) + ' Charm MRP yields ' + ppFmtInr(m.charm.profit) + '/order (' + m.charm.marginPct.toFixed(1) + '% net) and clears your free-shipping floor.';
     }
   }
+
+  const boostEl = document.getElementById('ppShippingBoostGuard');
+  if (boostEl) {
+    const addonSign = m.addonNetProfit >= 0 ? '+' : '';
+    const monthSign = m.addonMonthlyLift25 >= 0 ? '+' : '';
+    const shipStatus = m.freeShipFloor <= 0
+      ? 'add-on cart ' + ppFmtInr(m.cartWithAddonPrice)
+      : (m.addonClearsFreeShip
+        ? 'clears ' + ppFmtInr(m.freeShipFloor) + ' free-ship floor (' + ppFmtInr(m.cartWithAddonPrice) + ')'
+        : 'reaches ' + ppFmtInr(m.cartWithAddonPrice) + ' vs ' + ppFmtInr(m.freeShipFloor) + ' floor');
+    if (m.addonNetProfit <= 0) {
+      boostEl.style.background = '#fef2f2';
+      boostEl.style.borderColor = '#fecaca';
+      boostEl.style.color = '#991b1b';
+    } else if (m.addonCogs > m.safeAddonCogsCeiling) {
+      boostEl.style.background = '#fffbeb';
+      boostEl.style.borderColor = '#fde68a';
+      boostEl.style.color = '#92400e';
+    } else {
+      boostEl.style.background = '#f0fdf4';
+      boostEl.style.borderColor = '#bbf7d0';
+      boostEl.style.color = '#14532d';
+    }
+    boostEl.innerHTML = '<strong>Free-Shipping Threshold Add-On &amp; Margin Lift Guard:</strong> ' +
+      escapeHtml(ppFmtInr(m.addonPrice)) + ' mini-SKU (' + escapeHtml(ppFmtInr(m.addonCogs)) + ' COGS) ' +
+      escapeHtml(shipStatus) + ' &rarr; <strong>' + escapeHtml(addonSign + ppFmtInr(m.addonNetProfit)) + '/order</strong> extra net profit ' +
+      '(cart ' + escapeHtml(m.cartWithAddonMarginPct.toFixed(1)) + '% net), ' +
+      '<strong>' + escapeHtml(monthSign + ppFmtInr(m.addonMonthlyLift25)) + '/mo</strong> lift at 25% attach on ' +
+      escapeHtml(String(m.monthlyOrders)) + ' orders. Safe Add-On COGS Ceiling: <strong>&le; ' +
+      escapeHtml(ppFmtInr(m.safeAddonCogsCeiling)) + '</strong> (for ' + escapeHtml(String(m.targetMarginPct)) + '% net margin).';
+  }
 }
 
 function applyPricePulsePreset(key, btn) {
@@ -7515,6 +7571,9 @@ function applyPricePulsePreset(key, btn) {
   setVal('ppBundleUnits', p.bundleUnits);
   setVal('ppBundleDiscPct', p.bundleDiscPct);
   setVal('ppTargetMarginPct', p.targetMarginPct);
+  setVal('ppAddonPrice', p.addonPrice);
+  setVal('ppAddonCogs', p.addonCogs);
+  setVal('ppMonthlyOrders', p.monthlyOrders);
 
   document.querySelectorAll('.pp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -7579,6 +7638,9 @@ function savePricePulseScenario() {
     bundleUnits: m.bundleUnits,
     bundleDiscPct: m.bundleDiscPct,
     targetMarginPct: m.targetMarginPct,
+    addonPrice: m.addonPrice,
+    addonCogs: m.addonCogs,
+    monthlyOrders: m.monthlyOrders,
     charmMrp: m.charmMrp
   });
   try {
@@ -7605,6 +7667,9 @@ function loadPricePulseScenario(idx) {
   setVal('ppBundleUnits', item.bundleUnits);
   setVal('ppBundleDiscPct', item.bundleDiscPct);
   setVal('ppTargetMarginPct', item.targetMarginPct);
+  setVal('ppAddonPrice', item.addonPrice !== undefined ? item.addonPrice : 199);
+  setVal('ppAddonCogs', item.addonCogs !== undefined ? item.addonCogs : 48);
+  setVal('ppMonthlyOrders', item.monthlyOrders !== undefined ? item.monthlyOrders : 400);
   calcPricePulse();
 }
 
@@ -7637,22 +7702,37 @@ function exportPricePulseCsv() {
     gstPct: current.gstPct,
     bundleUnits: current.bundleUnits,
     bundleDiscPct: current.bundleDiscPct,
-    targetMarginPct: current.targetMarginPct
+    targetMarginPct: current.targetMarginPct,
+    addonPrice: current.addonPrice,
+    addonCogs: current.addonCogs,
+    monthlyOrders: current.monthlyOrders
   }];
   const headers = [
     'Label', 'Single Price (INR)', 'Unit COGS (INR)', 'Pack (INR)', 'Ship+RTO (INR)',
     'COD Fee (%)', 'GST (%)', 'Bundle Units', 'Bundle Disc (%)', 'Bundle Price (INR)',
-    'Suggested Charm MRP (INR)', 'Bundle Net Profit (INR)', 'Bundle Net Margin (%)'
+    'Suggested Charm MRP (INR)', 'Bundle Net Profit (INR)', 'Bundle Net Margin (%)',
+    'Add-On Price (INR)', 'Add-On COGS (INR)', 'Add-On Net Profit (INR)',
+    'Monthly Lift 25% Attach (INR)', 'Safe Add-On COGS Ceiling (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(it => {
     const bp = Math.max(1, it.singlePrice * it.bundleUnits * (1 - it.bundleDiscPct / 100));
     const b = ppCalcAtPrice(bp, it.bundleUnits, it.unitCogs, it.packCost, it.shipCost, it.codFeePct, it.gstPct);
     const ch = ppSuggestCharmMrp(bp);
+    const ap = Number.isFinite(it.addonPrice) ? it.addonPrice : 199;
+    const ac = Number.isFinite(it.addonCogs) ? it.addonCogs : 48;
+    const mo = Number.isFinite(it.monthlyOrders) ? it.monthlyOrders : 400;
+    const tm = Number.isFinite(it.targetMarginPct) ? it.targetMarginPct : 22;
+    const aGst = ap - (ap / (1 + it.gstPct / 100));
+    const aCod = ap * (it.codFeePct / 100);
+    const aNet = ap - aGst - aCod - ac;
+    const aLift = Math.round(mo * 0.25 * aNet);
+    const aCeil = Math.max(0, ap * ((1 / (1 + it.gstPct / 100)) - (it.codFeePct / 100) - (tm / 100)));
     rows.push([
       it.label, Math.round(it.singlePrice), Math.round(it.unitCogs), Math.round(it.packCost),
       Math.round(it.shipCost), it.codFeePct, it.gstPct, it.bundleUnits, it.bundleDiscPct,
-      Math.round(bp), ch, Math.round(b.profit), b.marginPct.toFixed(1) + '%'
+      Math.round(bp), ch, Math.round(b.profit), b.marginPct.toFixed(1) + '%',
+      Math.round(ap), Math.round(ac), Math.round(aNet), aLift, Math.round(aCeil)
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -7675,7 +7755,10 @@ function buildPricePulseBriefText(m) {
     'Suggested Charm MRP: ' + ppFmtInr(m.charmMrp) + ' -> Net Profit ' + ppFmtInr(m.charm.profit) + ' (' + m.charm.marginPct.toFixed(1) + '%)',
     'Free-Shipping Floor: ' + (m.freeShipFloor > 0 ? ppFmtInr(m.freeShipFloor) + ' (Tag ' + ppFmtInr(m.freeShipCharm) + ')' : 'N/A'),
     '+10% Discount Erosion (' + m.erodedDiscPct + '% off): ' + ppFmtInr(m.eroded.profit) + ' (' + m.eroded.marginPct.toFixed(1) + '%, -' + ppFmtInr(m.erosionDrop) + '/order)',
-    'Bundle Volume Guardrail: ' + m.volGuardrailText
+    'Bundle Volume Guardrail: ' + m.volGuardrailText,
+    'Free-Shipping Add-On Guard (' + ppFmtInr(m.addonPrice) + ' @ ' + ppFmtInr(m.addonCogs) + ' COGS): ' +
+      (m.addonNetProfit >= 0 ? '+' : '') + ppFmtInr(m.addonNetProfit) + '/order | ' +
+      (m.addonMonthlyLift25 >= 0 ? '+' : '') + ppFmtInr(m.addonMonthlyLift25) + '/mo (25% attach on ' + m.monthlyOrders + ' orders) | Safe COGS <= ' + ppFmtInr(m.safeAddonCogsCeiling)
   ].join('\n');
 }
 

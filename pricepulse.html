@@ -139,7 +139,18 @@
               <input type="number" class="mono-input" id="ppTargetMarginPct" value="22" min="1" max="70" step="1" oninput="calcPricePulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">All selling prices are treated as GST-inclusive MRP (standard Indian D2C storefront pricing). Bundling amortizes your fixed shipping and pick-pack cost across multiple units in one parcel.</p>
+          <div class="form-row form-row-3" style="margin-top:10px;">
+            <label>Add-On Mini-SKU Price (&#8377;)
+              <input type="number" class="mono-input" id="ppAddonPrice" value="199" min="0" step="10" oninput="calcPricePulse()" />
+            </label>
+            <label>Add-On COGS + Pack (&#8377;)
+              <input type="number" class="mono-input" id="ppAddonCogs" value="48" min="0" step="5" oninput="calcPricePulse()" />
+            </label>
+            <label>Monthly Orders (for Lift)
+              <input type="number" class="mono-input" id="ppMonthlyOrders" value="400" min="1" step="25" oninput="calcPricePulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">All prices are GST-inclusive MRP. Bundling and mini-SKU add-ons amortize fixed shipping across one parcel.</p>
         </div>
 
         <div class="card form-card">
@@ -160,6 +171,7 @@
           </div>
 
           <div id="ppGuardBanner" style="padding:10px 12px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;color:#831843;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
+          <div id="ppShippingBoostGuard" style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="applyCharmMrpToDiscount()">Snap Discount to Charm MRP</button>
