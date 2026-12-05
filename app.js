@@ -8161,7 +8161,9 @@ const STP_PRESETS = {
     monthlyRev: 1400000,
     grossMarginPct: 58,
     monthlyOrders: 950,
-    newHireCtc: 35000
+    newHireCtc: 35000,
+    retainerFee: 32000,
+    gstItc: 'yes'
   },
   creative_agency: {
     label: 'Performance & Creative Agency (6 Staff)',
@@ -8172,7 +8174,9 @@ const STP_PRESETS = {
     monthlyRev: 750000,
     grossMarginPct: 72,
     monthlyOrders: 12,
-    newHireCtc: 55000
+    newHireCtc: 55000,
+    retainerFee: 50000,
+    gstItc: 'yes'
   },
   retail_kirana: {
     label: 'Retail / Kirana Store (5 Staff)',
@@ -8183,7 +8187,9 @@ const STP_PRESETS = {
     monthlyRev: 950000,
     grossMarginPct: 24,
     monthlyOrders: 1650,
-    newHireCtc: 18000
+    newHireCtc: 18000,
+    retainerFee: 17000,
+    gstItc: 'no'
   }
 };
 
@@ -8206,6 +8212,8 @@ function applyStaffPulsePreset(key, btn) {
   setVal('stpGrossMarginPct', p.grossMarginPct);
   setVal('stpMonthlyOrders', p.monthlyOrders);
   setVal('stpNewHireCtc', p.newHireCtc);
+  setVal('stpRetainerFee', p.retainerFee);
+  setVal('stpGstItc', p.gstItc);
   document.querySelectorAll('.stp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcStaffPulse();
@@ -8225,6 +8233,8 @@ function computeStaffPulseMetrics() {
   const grossMarginPct = Math.max(1, Math.min(95, Number(g('stpGrossMarginPct', 58)) || 58));
   const monthlyOrders = Math.max(1, Math.round(Number(g('stpMonthlyOrders', 950)) || 1));
   const newHireCtc = Math.max(0, Number(g('stpNewHireCtc', 35000)) || 0);
+  const retainerFee = Math.max(0, Number(g('stpRetainerFee', 32000)) || 0);
+  const gstItc = (g('stpGstItc', 'yes') || 'yes') === 'yes';
 
   const basePayroll = headcount * avgSalary;
   let epfMonthly = 0;
@@ -8248,9 +8258,20 @@ function computeStaffPulseMetrics() {
   const aov = monthlyRev / monthlyOrders;
   const extraOrdersNeeded = Math.ceil(extraRevNeeded / Math.max(1, aov));
 
+  // Full-Time Hire vs Sec 194J 10% TDS / 18% GST Retainer Consultant comparison
+  const retainerGst = retainerFee * 0.18;
+  const retainerGross = retainerFee + retainerGst;
+  const retainerTds = retainerFee * 0.10;
+  const retainerCashToConsultant = retainerGross - retainerTds;
+  const retainerNetCost = gstItc ? retainerFee : retainerGross;
+  const ftVsRetainerDelta = newHireCtc - retainerNetCost;
+  const annualGratuityReserve = newHireCtc * 0.0481 * 12;
+
   return {
     label, headcount, avgSalary, epfMode, esicSharePct,
     monthlyRev, grossMarginPct, monthlyOrders, newHireCtc,
+    retainerFee, gstItc, retainerGst, retainerGross, retainerTds,
+    retainerCashToConsultant, retainerNetCost, ftVsRetainerDelta, annualGratuityReserve,
     basePayroll, epfMonthly, esicMonthly, bonusGratuityMonthly,
     statutoryBurden, totalLoadedPayroll,
     payrollPctOfRev, payrollPerOrder, revPerEmployee,
@@ -8291,6 +8312,26 @@ function calcStaffPulse() {
       escapeHtml(stpFmtInr(m.extraRevNeeded)) + '/mo</strong> in extra revenue (<strong>+' +
       escapeHtml(String(m.extraOrdersNeeded)) + ' orders/mo</strong> at ' + escapeHtml(stpFmtInr(m.aov)) + ' AOV) just to break even, lifting total payroll to ' +
       escapeHtml(m.postHirePctOfRev.toFixed(1) + '%') + ' of current revenue.';
+  }
+
+  const compareEl = document.getElementById('spContractorCompareGuard');
+  if (compareEl) {
+    const retainerSaves = m.ftVsRetainerDelta >= 0;
+    const statusLabel = retainerSaves ? 'RETAINER SAVES CASH' : 'FULL-TIME CHEAPER';
+    compareEl.style.background = retainerSaves ? '#ecfdf5' : '#fffbeb';
+    compareEl.style.borderColor = retainerSaves ? '#a7f3d0' : '#fde68a';
+    compareEl.style.color = retainerSaves ? '#065f46' : '#92400e';
+    const itcNote = m.gstItc
+      ? 'after ' + escapeHtml(stpFmtInr(m.retainerGst)) + ' 18% GST ITC recovery'
+      : 'incl. ' + escapeHtml(stpFmtInr(m.retainerGst)) + ' unrecovered 18% GST';
+    const deltaText = retainerSaves
+      ? 'Retainer saves <strong>' + escapeHtml(stpFmtInr(m.ftVsRetainerDelta)) + '/mo</strong> (' + escapeHtml(stpFmtInr(m.ftVsRetainerDelta * 12)) + '/yr)'
+      : 'Retainer costs <strong>+' + escapeHtml(stpFmtInr(Math.abs(m.ftVsRetainerDelta))) + '/mo</strong> more than full-time CTC, though with zero statutory lock-in';
+    compareEl.innerHTML =
+      '<strong>Full-Time vs GST/TDS Retainer Cost Guard (' + escapeHtml(statusLabel) + '):</strong>&nbsp;' +
+      'Full-time loaded CTC <strong>' + escapeHtml(stpFmtInr(m.newHireCtc)) + '/mo</strong> (plus ~' + escapeHtml(stpFmtInr(m.annualGratuityReserve)) + '/yr Gratuity reserve @ 4.81%) vs Sec 194J consultant net cash cost <strong>' +
+      escapeHtml(stpFmtInr(m.retainerNetCost)) + '/mo</strong> (' + itcNote + '; pay vendor ' + escapeHtml(stpFmtInr(m.retainerCashToConsultant)) + ' + deposit ' +
+      escapeHtml(stpFmtInr(m.retainerTds)) + ' 10% TDS). ' + deltaText + '.';
   }
 }
 
@@ -8335,6 +8376,8 @@ function saveStaffPulseScenario() {
     grossMarginPct: m.grossMarginPct,
     monthlyOrders: m.monthlyOrders,
     newHireCtc: m.newHireCtc,
+    retainerFee: m.retainerFee,
+    gstItc: m.gstItc ? 'yes' : 'no',
     payrollPctOfRev: m.payrollPctOfRev
   });
   try {
@@ -8357,6 +8400,8 @@ function loadStaffPulseScenario(idx) {
   setVal('stpGrossMarginPct', it.grossMarginPct);
   setVal('stpMonthlyOrders', it.monthlyOrders);
   setVal('stpNewHireCtc', it.newHireCtc);
+  setVal('stpRetainerFee', it.retainerFee != null ? it.retainerFee : it.newHireCtc);
+  setVal('stpGstItc', it.gstItc === 'no' ? 'no' : 'yes');
   calcStaffPulse();
 }
 
@@ -8374,6 +8419,8 @@ function exportStaffPulseCsv() {
   const headers = [
     'Label', 'Headcount', 'Avg Gross Salary (INR)', 'EPF Mode', 'ESIC Share (%)',
     'Monthly Revenue (INR)', 'Gross Margin (%)', 'Monthly Orders', 'New Hire CTC (INR)',
+    'Retainer Fee (INR)', 'GST ITC Eligible', 'Retainer Net Cost (INR)',
+    'Full-Time vs Retainer Delta (INR/mo)', 'Annual Gratuity Reserve (INR/yr)',
     'Base Payroll (INR)', 'Statutory Burden (INR)', 'Total Loaded Payroll (INR)',
     'Payroll % of Revenue', 'Extra Revenue Needed for Hire (INR)'
   ];
@@ -8390,10 +8437,17 @@ function exportStaffPulseCsv() {
     const rev = Math.max(1, Number(it.monthlyRev) || 1);
     const gm = Math.max(1, Number(it.grossMarginPct) || 55);
     const hire = Math.max(0, Number(it.newHireCtc) || 0);
+    const retFee = Math.max(0, Number(it.retainerFee != null ? it.retainerFee : hire) || 0);
+    const hasItc = it.gstItc === undefined ? true : (it.gstItc === true || it.gstItc === 'yes');
+    const retNet = hasItc ? retFee : retFee * 1.18;
+    const delta = hire - retNet;
+    const gratYr = hire * 0.0481 * 12;
     const lift = hire / (gm / 100);
     rows.push([
       it.label, hc, Math.round(sal), it.epfMode, Number(it.esicSharePct) || 0,
       Math.round(rev), gm, Math.round(Number(it.monthlyOrders) || 1), Math.round(hire),
+      Math.round(retFee), hasItc ? 'Yes' : 'No', Math.round(retNet),
+      Math.round(delta), Math.round(gratYr),
       Math.round(base), Math.round(stat), Math.round(loaded),
       ((loaded / rev) * 100).toFixed(1) + '%', Math.round(lift)
     ].map(escapeCsvCell).join(','));
@@ -8411,6 +8465,9 @@ function exportStaffPulseCsv() {
 }
 
 function buildStaffPulseBriefText(m) {
+  const retDeltaTxt = m.ftVsRetainerDelta >= 0
+    ? 'Retainer saves ' + stpFmtInr(m.ftVsRetainerDelta) + '/mo'
+    : 'Retainer costs +' + stpFmtInr(Math.abs(m.ftVsRetainerDelta)) + '/mo more';
   return [
     'SMB & D2C Payroll Brief — ' + m.label + ' (StaffPulse by KiteDesk)',
     'Headcount: ' + m.headcount + ' staff @ ' + stpFmtInr(m.avgSalary) + ' avg gross',
@@ -8418,7 +8475,8 @@ function buildStaffPulseBriefText(m) {
     'Employer Statutory Burden (EPF + ESIC + 8.33% Bonus/Grat): ' + stpFmtInr(m.statutoryBurden),
     'Total Loaded Monthly Payroll: ' + stpFmtInr(m.totalLoadedPayroll) + ' (' + m.payrollPctOfRev.toFixed(1) + '% of revenue · ' + stpFmtInr(m.payrollPerOrder) + '/order)',
     'Revenue per Employee: ' + stpFmtInr(m.revPerEmployee) + '/mo',
-    'New-Hire Break-Even (' + stpFmtInr(m.newHireCtc) + '/mo CTC @ ' + m.grossMarginPct + '% GM): +' + stpFmtInr(m.extraRevNeeded) + '/mo (+' + m.extraOrdersNeeded + ' orders/mo)'
+    'New-Hire Break-Even (' + stpFmtInr(m.newHireCtc) + '/mo CTC @ ' + m.grossMarginPct + '% GM): +' + stpFmtInr(m.extraRevNeeded) + '/mo (+' + m.extraOrdersNeeded + ' orders/mo)',
+    'FT vs Retainer (Sec 194J 10% TDS / 18% GST): FT ' + stpFmtInr(m.newHireCtc) + '/mo (+~' + stpFmtInr(m.annualGratuityReserve) + '/yr Gratuity) vs Retainer ' + stpFmtInr(m.retainerNetCost) + '/mo (' + (m.gstItc ? 'GST ITC recovered' : 'no GST ITC') + ') -> ' + retDeltaTxt
   ].join('\n');
 }
 
