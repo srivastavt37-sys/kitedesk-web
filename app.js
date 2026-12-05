@@ -5141,6 +5141,32 @@ function computeStockPulseMetrics() {
     ? `60/40 Split: T1 ${splitTranche1Units.toLocaleString('en-IN')}u (${spFmtInr(splitTranche1Cash)} now) + T2 ${splitTranche2Units.toLocaleString('en-IN')}u (${spFmtInr(splitTranche2Cash)} in 15d) · Frees ${spFmtInr(splitPeakCashFreed)} peak cash · ${splitCoversLead ? 'Covers lead-time demand' : 'Stockout risk on 15d split'}`
     : 'No PO needed (0 units)';
 
+  const unitMargin = spSafeNum('spUnitMargin', 320);
+  const airFreightExtra = spSafeNum('spAirFreightExtra', 55);
+  const surgeDailySales = dailySales > 0 ? Math.ceil(dailySales * 1.45) : 0;
+  const surgeDaysLeft = surgeDailySales > 0 ? currentStock / surgeDailySales : (currentStock > 0 ? 999 : 0);
+  const surfaceGapDays = surgeDailySales > 0 ? Math.max(0, leadDays - surgeDaysLeft) : 0;
+  const bridgeUnits = surfaceGapDays > 0 ? Math.ceil(surfaceGapDays * surgeDailySales) : 0;
+  const lostGrossMargin = Math.round(bridgeUnits * unitMargin);
+  const airRushExtraCost = Math.round(bridgeUnits * airFreightExtra);
+  const airRushNetSaved = lostGrossMargin - airRushExtraCost;
+
+  let airRushVerdict = 'SURFACE OK';
+  let airRushSummary = '';
+  if (dailySales <= 0) {
+    airRushVerdict = 'SURFACE OK';
+    airRushSummary = 'Idle SKU (0 daily sales) — no festive surge bridge needed.';
+  } else if (bridgeUnits <= 0) {
+    airRushVerdict = 'SURFACE OK';
+    airRushSummary = `+45% surge (${surgeDailySales.toLocaleString('en-IN')}u/day) leaves ${surgeDaysLeft.toFixed(1)}d cover vs ${leadDays}d surface lead — zero stockout gap.`;
+  } else if (airRushNetSaved > 0) {
+    airRushVerdict = 'AIR-RUSH BRIDGE';
+    airRushSummary = `+45% surge (${surgeDailySales.toLocaleString('en-IN')}u/day) compresses cover to ${surgeDaysLeft.toFixed(1)}d (${surfaceGapDays.toFixed(1)}d gap, ${bridgeUnits.toLocaleString('en-IN')}u). Air-rush extra ${spFmtInr(airRushExtraCost)} saves ${spFmtInr(airRushNetSaved)} net vs ${spFmtInr(lostGrossMargin)} lost margin.`;
+  } else {
+    airRushVerdict = 'SURFACE OK';
+    airRushSummary = `+45% surge leaves ${surfaceGapDays.toFixed(1)}d gap (${bridgeUnits.toLocaleString('en-IN')}u), but air-rush extra (${spFmtInr(airRushExtraCost)}) exceeds lost margin (${spFmtInr(lostGrossMargin)}) — hold surface PO.`;
+  }
+
   return {
     skuName,
     dailySales,
@@ -5148,6 +5174,17 @@ function computeStockPulseMetrics() {
     safetyDays,
     currentStock,
     unitCost,
+    unitMargin,
+    airFreightExtra,
+    surgeDailySales,
+    surgeDaysLeft,
+    surfaceGapDays,
+    bridgeUnits,
+    lostGrossMargin,
+    airRushExtraCost,
+    airRushNetSaved,
+    airRushVerdict,
+    airRushSummary,
     moqUnits,
     moqDiscountPct,
     moqTotalCash,
@@ -5272,6 +5309,27 @@ function calcStockPulse() {
       splitGuardEl.style.borderColor = '#f59e0b';
       splitGuardEl.style.background = '#fffbeb';
       splitGuardEl.innerHTML = `<span><strong>Staggered 60/40 PO Cash-Split Guard (Stockout Risk):</strong> Tranche 1 (60% now): <strong>${escapeHtml(m.splitTranche1Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche1Cash))})</strong> &bull; Tranche 2 (40% in 15d): <strong>${escapeHtml(m.splitTranche2Units.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.splitTranche2Cash))})</strong>. Frees <strong>${escapeHtml(spFmtInr(m.splitPeakCashFreed))}</strong> peak cash, but T1 + on-hand does <strong>not</strong> safely cover ${escapeHtml(m.leadDays)}d lead + 15d split gap &mdash; fund 100% PO or pull T2 to Day 7.</span>`;
+    }
+  }
+
+  const airGuardEl = document.getElementById('spStockoutAirGuard');
+  if (airGuardEl) {
+    if (m.dailySales <= 0) {
+      airGuardEl.style.borderColor = '#cbd5e1';
+      airGuardEl.style.background = '#f8fafc';
+      airGuardEl.innerHTML = `<strong>Festive Surge (+45%) &amp; Air-Freight Rush Guard (${escapeHtml(m.airRushVerdict)}):</strong> ${escapeHtml(m.airRushSummary)}`;
+    } else if (m.bridgeUnits <= 0) {
+      airGuardEl.style.borderColor = '#059669';
+      airGuardEl.style.background = '#ecfdf5';
+      airGuardEl.innerHTML = `<strong>Festive Surge (+45%) &amp; Air-Freight Rush Guard (${escapeHtml(m.airRushVerdict)}):</strong> At <strong>${escapeHtml(m.surgeDailySales.toLocaleString('en-IN'))}u/day</strong> (+45% surge), cover drops from ${escapeHtml(m.daysLeft.toFixed(1))}d to <strong>${escapeHtml(m.surgeDaysLeft.toFixed(1))}d</strong> &mdash; still covers your ${escapeHtml(String(m.leadDays))}d surface lead time with <strong>&#8377;0</strong> air-rush needed.`;
+    } else if (m.airRushNetSaved > 0) {
+      airGuardEl.style.borderColor = '#dc2626';
+      airGuardEl.style.background = '#fef2f2';
+      airGuardEl.innerHTML = `<strong>Festive Surge (+45%) &amp; Air-Freight Rush Guard (${escapeHtml(m.airRushVerdict)}):</strong> At <strong>${escapeHtml(m.surgeDailySales.toLocaleString('en-IN'))}u/day</strong>, cover compresses to <strong>${escapeHtml(m.surgeDaysLeft.toFixed(1))}d</strong> leaving a <strong>${escapeHtml(m.surfaceGapDays.toFixed(1))}d gap (${escapeHtml(m.bridgeUnits.toLocaleString('en-IN'))}u)</strong> before ${escapeHtml(String(m.leadDays))}d surface arrival. Unhedged stockout loses <strong>${escapeHtml(spFmtInr(m.lostGrossMargin))}</strong> margin vs <strong>${escapeHtml(spFmtInr(m.airRushExtraCost))}</strong> air-rush extra &mdash; air-shipping bridge batch saves <strong>${escapeHtml(spFmtInr(m.airRushNetSaved))}</strong> net.`;
+    } else {
+      airGuardEl.style.borderColor = '#f59e0b';
+      airGuardEl.style.background = '#fffbeb';
+      airGuardEl.innerHTML = `<strong>Festive Surge (+45%) &amp; Air-Freight Rush Guard (${escapeHtml(m.airRushVerdict)}):</strong> +45% surge leaves a <strong>${escapeHtml(m.surfaceGapDays.toFixed(1))}d gap (${escapeHtml(m.bridgeUnits.toLocaleString('en-IN'))}u)</strong>, but air-rush extra (<strong>${escapeHtml(spFmtInr(m.airRushExtraCost))}</strong>) exceeds lost margin (<strong>${escapeHtml(spFmtInr(m.lostGrossMargin))}</strong>) &mdash; stick to surface PO.`;
     }
   }
 
@@ -5438,6 +5496,8 @@ function saveStockPulseWatchlist() {
     unitCost: m.unitCost,
     moqUnits: m.moqUnits,
     moqDiscountPct: m.moqDiscountPct,
+    unitMargin: m.unitMargin,
+    airFreightExtra: m.airFreightExtra,
     reorderPoint: m.reorderPoint,
     stockStatus: m.stockStatus,
     savedAt: Date.now()
@@ -5464,6 +5524,8 @@ function loadStockPulseWatchlistItem(idx) {
   document.getElementById('spUnitCost').value = item.unitCost ?? 0;
   if (document.getElementById('spMoqUnits')) document.getElementById('spMoqUnits').value = item.moqUnits ?? 0;
   if (document.getElementById('spMoqDiscountPct')) document.getElementById('spMoqDiscountPct').value = item.moqDiscountPct ?? 0;
+  if (document.getElementById('spUnitMargin')) document.getElementById('spUnitMargin').value = item.unitMargin ?? 320;
+  if (document.getElementById('spAirFreightExtra')) document.getElementById('spAirFreightExtra').value = item.airFreightExtra ?? 55;
   document.querySelectorAll('.sp-preset-btn').forEach(b => b.classList.remove('active'));
   calcStockPulse();
 }
@@ -5482,7 +5544,7 @@ function exportStockPulseCsv() {
   const m = computeStockPulseMetrics();
   let list = getSavedStockPulseWatchlist();
   const rows = [
-    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)'].map(escapeCsvCell).join(',')
+    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)', 'Surge +45% Days Left', 'Air-Rush Bridge Units', 'Lost Margin vs Air Extra (INR)', 'Air-Rush Verdict'].map(escapeCsvCell).join(',')
   ];
 
   const items = list.length ? list : [m];
@@ -5504,8 +5566,19 @@ function exportStockPulseCsv() {
     const rQty = dSales > 0 ? Math.max(0, Math.ceil((30 * dSales) + (rop - cStock))) : 0;
     const poCash = rQty * uCost;
     const capTied = cStock * uCost;
+    const uMargin = Number(item.unitMargin ?? 320) || 0;
+    const airExtra = Number(item.airFreightExtra ?? 55) || 0;
+    const surgeSales = dSales > 0 ? Math.ceil(dSales * 1.45) : 0;
+    const surgeDLeft = surgeSales > 0 ? (cStock / surgeSales) : (cStock > 0 ? 999 : 0);
+    const gapD = surgeSales > 0 ? Math.max(0, lDays - surgeDLeft) : 0;
+    const bUnits = gapD > 0 ? Math.ceil(gapD * surgeSales) : 0;
+    const lostM = Math.round(bUnits * uMargin);
+    const airCost = Math.round(bUnits * airExtra);
+    const netSav = lostM - airCost;
+    const airVerdict = (dSales > 0 && bUnits > 0 && netSav > 0) ? 'AIR-RUSH BRIDGE' : 'SURFACE OK';
     rows.push([
-      item.skuName || 'SKU', dSales, lDays, sDays, cStock, uCost, rop, dLeft, st, rQty, poCash, capTied
+      item.skuName || 'SKU', dSales, lDays, sDays, cStock, uCost, rop, dLeft, st, rQty, poCash, capTied,
+      surgeSales > 0 ? surgeDLeft.toFixed(1) : (cStock > 0 ? '999+' : '0.0'), bUnits, netSav, airVerdict
     ].map(escapeCsvCell).join(','));
   });
 
@@ -5533,6 +5606,7 @@ function buildStockPulsePoBriefText(m) {
     'MOQ Check (' + m.moqUnits + 'u @ ' + m.moqDiscountPct + '% off): ' + m.moqVerdict,
     'Dead-Stock / 90d Clearance Check: ' + m.deadStockSummary,
     'Staggered 60/40 PO Split: ' + m.splitSummary,
+    'Festive +45% Surge & Air-Rush Guard: ' + m.airRushVerdict + ' — ' + m.airRushSummary,
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }
