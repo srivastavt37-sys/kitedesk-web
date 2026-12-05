@@ -8075,7 +8075,9 @@ const RET_PRESETS = {
     creditPct: 25,
     bonusPct: 10,
     fitToolCost: 2500,
-    fitDropPts: 4.0
+    fitDropPts: 4.0,
+    refurbCost: 55,
+    liquidRecoveryPct: 35
   },
   footwear_swap: {
     label: 'Footwear Size-Swap (18% Return)',
@@ -8088,7 +8090,9 @@ const RET_PRESETS = {
     creditPct: 35,
     bonusPct: 10,
     fitToolCost: 3500,
-    fitDropPts: 4.5
+    fitDropPts: 4.5,
+    refurbCost: 75,
+    liquidRecoveryPct: 38
   },
   skincare_wellness: {
     label: 'Skincare & Wellness (6% Return)',
@@ -8101,7 +8105,9 @@ const RET_PRESETS = {
     creditPct: 20,
     bonusPct: 15,
     fitToolCost: 1500,
-    fitDropPts: 1.5
+    fitDropPts: 1.5,
+    refurbCost: 85,
+    liquidRecoveryPct: 10
   }
 };
 
@@ -8173,9 +8179,22 @@ function computeReturnPulseMetrics() {
   const fitRoiPct = fitToolCost > 0 ? (fitNetGain / fitToolCost) * 100 : (fitGrossRecovery > 0 ? 999 : 0);
   const fitPaybackDays = fitGrossRecovery > 0 && fitToolCost > 0 ? Math.max(1, Math.round((fitToolCost / fitGrossRecovery) * 30)) : 0;
 
+  const refurbCost = Math.max(0, getNum('retRefurbCost', 55));
+  const liquidRecoveryPct = Math.max(0, Math.min(95, getNum('retLiquidRecoveryPct', 35)));
+  const nonRestockableUnits = returnedUnits * (1 - restockPct / 100);
+  const grossLiquidPerUnit = asp * (liquidRecoveryPct / 100);
+  const netLiquidPerUnit = grossLiquidPerUnit - refurbCost;
+  const liquidVerdict = (nonRestockableUnits > 0 && netLiquidPerUnit > 0) ? 'REFURBISH & LIQUIDATE' : 'SCRAP';
+  const liquidMonthlyRecovered = liquidVerdict === 'REFURBISH & LIQUIDATE' ? nonRestockableUnits * netLiquidPerUnit : 0;
+  const liquidAnnualRecovered = liquidMonthlyRecovered * 12;
+  const liquidDrainReductionPct = (netDrain > 0 && liquidMonthlyRecovered > 0) ? Math.min(100, (liquidMonthlyRecovered / netDrain) * 100) : 0;
+  const scrapSavingsIfSkipped = (nonRestockableUnits > 0 && netLiquidPerUnit <= 0) ? nonRestockableUnits * Math.abs(netLiquidPerUnit) : 0;
+
   return {
     label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
     fitToolCost, fitDropPts, fitOrdersSaved, fitGrossRecovery, fitNetGain, fitRoiPct, fitPaybackDays,
+    refurbCost, liquidRecoveryPct, nonRestockableUnits, grossLiquidPerUnit, netLiquidPerUnit,
+    liquidVerdict, liquidMonthlyRecovered, liquidAnnualRecovered, liquidDrainReductionPct, scrapSavingsIfSkipped,
     grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
     netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
     shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
@@ -8238,6 +8257,26 @@ function calcReturnPulse() {
       fitGuard.innerHTML = '<strong>Size-Chart / Video-Fit ROI Guard (NEGATIVE ROI):</strong> ' + escapeHtml(String(Math.round(m.fitOrdersSaved))) + ' prevented returns/mo only recover ' + escapeHtml(retFmtInr(m.fitGrossRecovery)) + ', below your ' + escapeHtml(retFmtInr(m.fitToolCost)) + '/mo tool cost (' + escapeHtml(retFmtInr(m.fitNetGain)) + '/mo).';
     }
   }
+
+  const liqGuard = document.getElementById('rpLiquidationRecoveryGuard');
+  if (liqGuard) {
+    if (m.nonRestockableUnits <= 0) {
+      liqGuard.style.background = '#f1f5f9';
+      liqGuard.style.borderColor = '#cbd5e1';
+      liqGuard.style.color = '#334155';
+      liqGuard.innerHTML = '<strong>Non-Restockable Seconds / Refurbish Liquidation Guard:</strong> 100% restockable rate &mdash; 0 damaged/open-box units/mo requiring liquidation.';
+    } else if (m.liquidVerdict === 'REFURBISH & LIQUIDATE') {
+      liqGuard.style.background = '#ecfdf5';
+      liqGuard.style.borderColor = '#a7f3d0';
+      liqGuard.style.color = '#065f46';
+      liqGuard.innerHTML = '<strong>Non-Restockable Seconds / Refurbish Liquidation Guard (' + escapeHtml(m.liquidVerdict) + '):</strong> Liquidating ' + escapeHtml(String(Math.round(m.nonRestockableUnits))) + ' non-restockable units/mo at ' + escapeHtml(m.liquidRecoveryPct + '% of ASP') + ' after ' + escapeHtml(retFmtInr(m.refurbCost)) + '/unit repack recovers <strong>' + escapeHtml('+' + retFmtInr(m.liquidMonthlyRecovered) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.liquidAnnualRecovered) + '/yr') + '), cutting net return drain by <strong>' + escapeHtml(m.liquidDrainReductionPct.toFixed(1) + '%') + '</strong>.';
+    } else {
+      liqGuard.style.background = '#fef2f2';
+      liqGuard.style.borderColor = '#fecaca';
+      liqGuard.style.color = '#991b1b';
+      liqGuard.innerHTML = '<strong>Non-Restockable Seconds / Refurbish Liquidation Guard (' + escapeHtml(m.liquidVerdict) + '):</strong> B2B lot value (' + escapeHtml(retFmtInr(m.grossLiquidPerUnit)) + '/unit) minus refurbish cost (' + escapeHtml(retFmtInr(m.refurbCost)) + '/unit) nets <strong>' + escapeHtml(retFmtInr(m.netLiquidPerUnit) + '/unit') + '</strong> across ' + escapeHtml(String(Math.round(m.nonRestockableUnits))) + ' units/mo &mdash; write off &amp; scrap to avoid ' + escapeHtml(retFmtInr(m.scrapSavingsIfSkipped)) + '/mo extra repack loss.';
+    }
+  }
 }
 
 function applyReturnPulsePreset(key, btn) {
@@ -8258,6 +8297,8 @@ function applyReturnPulsePreset(key, btn) {
   setVal('retBonusPct', p.bonusPct);
   setVal('retFitToolCost', p.fitToolCost !== undefined ? p.fitToolCost : 2500);
   setVal('retFitDropPts', p.fitDropPts !== undefined ? p.fitDropPts : 4.0);
+  setVal('retRefurbCost', p.refurbCost !== undefined ? p.refurbCost : 55);
+  setVal('retLiquidRecoveryPct', p.liquidRecoveryPct !== undefined ? p.liquidRecoveryPct : 35);
 
   document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -8309,6 +8350,8 @@ function saveReturnPulseScenario() {
     bonusPct: m.bonusPct,
     fitToolCost: m.fitToolCost,
     fitDropPts: m.fitDropPts,
+    refurbCost: m.refurbCost,
+    liquidRecoveryPct: m.liquidRecoveryPct,
     netDrain: m.netDrain
   });
   try {
@@ -8336,6 +8379,8 @@ function loadReturnPulseScenario(idx) {
   setVal('retBonusPct', item.bonusPct);
   setVal('retFitToolCost', item.fitToolCost !== undefined ? item.fitToolCost : 2500);
   setVal('retFitDropPts', item.fitDropPts !== undefined ? item.fitDropPts : 4.0);
+  setVal('retRefurbCost', item.refurbCost !== undefined ? item.refurbCost : 55);
+  setVal('retLiquidRecoveryPct', item.liquidRecoveryPct !== undefined ? item.liquidRecoveryPct : 35);
   calcReturnPulse();
 }
 
@@ -8362,7 +8407,8 @@ function exportReturnPulseCsv() {
   const headers = [
     'Label', 'Monthly Orders', 'ASP (INR)', 'Gross Margin (%)', 'Return Rate (%)',
     'Reverse Ship+QC (INR)', 'Restockable (%)', 'Store-Credit/Exchange (%)', 'Credit Bonus (%)',
-    'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)', 'Fit Intervention Net Gain (INR/mo)'
+    'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)', 'Fit Intervention Net Gain (INR/mo)',
+    'Refurbish Cost (INR/unit)', 'Seconds Recovery (% ASP)', 'Liquidation Cash Recovered (INR/mo)', 'Liquidation Verdict'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(it => {
@@ -8388,11 +8434,18 @@ function exportReturnPulseCsv() {
     const fitToolCost = Math.max(0, Number(it.fitToolCost) || 0);
     const fitDropPts = Math.min(returnPct, Math.max(0, Number(it.fitDropPts) || 0));
     const fitNetGain = orders * (fitDropPts / 100) * blendedDrain - fitToolCost;
+    const refurbCost = Math.max(0, Number(it.refurbCost !== undefined ? it.refurbCost : 55) || 0);
+    const liquidRecoveryPct = Math.max(0, Math.min(95, Number(it.liquidRecoveryPct !== undefined ? it.liquidRecoveryPct : 35) || 0));
+    const nonRestockUnits = retUnits * (1 - restockPct / 100);
+    const netLiqUnit = asp * (liquidRecoveryPct / 100) - refurbCost;
+    const liqVerdict = (nonRestockUnits > 0 && netLiqUnit > 0) ? 'REFURBISH & LIQUIDATE' : 'SCRAP';
+    const liqMonthly = liqVerdict === 'REFURBISH & LIQUIDATE' ? nonRestockUnits * netLiqUnit : 0;
 
     rows.push([
       it.label, Math.round(orders), Math.round(asp), marginPct, returnPct,
       Math.round(revCost), restockPct, creditPct, bonusPct,
-      Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved), Math.round(fitNetGain)
+      Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved), Math.round(fitNetGain),
+      Math.round(refurbCost), liquidRecoveryPct, Math.round(liqMonthly), liqVerdict
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -8416,7 +8469,8 @@ function buildReturnPulseBriefText(m) {
     'Cash Saved via Store-Credit (' + m.creditPct + '%): ' + retFmtInr(m.cashSaved) + '/mo',
     'Break-Even Return Ceiling: ' + m.breakEvenCeiling.toFixed(1) + '%',
     '+20% Store-Credit Shift (' + m.creditPct + '% -> ' + m.shiftedCreditPct + '%): +' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr saved)',
-    'Size-Chart / Video-Fit Intervention (-' + m.fitDropPts.toFixed(1) + '% pts): ' + Math.round(m.fitOrdersSaved) + ' returns prevented, ' + (m.fitNetGain >= 0 ? '+' : '') + retFmtInr(m.fitNetGain) + '/mo net gain'
+    'Size-Chart / Video-Fit Intervention (-' + m.fitDropPts.toFixed(1) + '% pts): ' + Math.round(m.fitOrdersSaved) + ' returns prevented, ' + (m.fitNetGain >= 0 ? '+' : '') + retFmtInr(m.fitNetGain) + '/mo net gain',
+    'Non-Restockable Seconds Liquidation (' + m.liquidVerdict + '): ' + (m.liquidVerdict === 'REFURBISH & LIQUIDATE' ? ('+' + retFmtInr(m.liquidMonthlyRecovered) + '/mo (+' + retFmtInr(m.liquidAnnualRecovered) + '/yr), -' + m.liquidDrainReductionPct.toFixed(1) + '% drain') : ('Scrap to avoid ' + retFmtInr(m.scrapSavingsIfSkipped) + '/mo extra repack loss'))
   ].join('\n');
 }
 
