@@ -1471,7 +1471,7 @@ function exportSavedInvoicesCsv() {
     }];
   }
 
-  const headers = ['Date', 'DocType', 'InvoiceNo', 'Client', 'ClientGSTIN', 'TaxMode', 'TaxableBase', 'GSTTotal', 'GrandTotal', 'TDSRate'];
+  const headers = ['Date', 'DocType', 'InvoiceNo', 'Client', 'ClientGSTIN', 'TaxMode', 'TaxableBase', 'GSTTotal', 'GrandTotal', 'TDSRate', 'TDSWithheld', 'NetBankReceivable'];
   const lines = [headers.join(',')];
 
   list.forEach(inv => {
@@ -1483,7 +1483,9 @@ function exportSavedInvoicesCsv() {
     const taxRate = Number(inv.tax) || 0;
     const gstTotal = (taxMode === 'none' || taxRate === 0) ? 0 : taxableBase * (taxRate / 100);
     const grandTotal = items.length ? (taxableBase + gstTotal) : (Number(inv.total) || 0);
-    const tdsRate = Number(inv.tdsRate) || 0;
+    const tdsRate = Math.max(0, Number(inv.tdsRate) || 0);
+    const tdsWithheld = tdsRate > 0 ? taxableBase * (tdsRate / 100) : 0;
+    const netBankReceivable = Math.max(0, grandTotal - tdsWithheld);
     const invDate = inv.date || document.getElementById('invDate')?.value || new Date().toISOString().slice(0, 10);
 
     const row = [
@@ -1496,7 +1498,9 @@ function exportSavedInvoicesCsv() {
       taxableBase.toFixed(2),
       gstTotal.toFixed(2),
       grandTotal.toFixed(2),
-      tdsRate.toFixed(2)
+      tdsRate.toFixed(2),
+      tdsWithheld.toFixed(2),
+      netBankReceivable.toFixed(2)
     ].map(escapeCsvCell);
 
     lines.push(row.join(','));
@@ -1929,9 +1933,21 @@ function renderInvoice() {
     }
   }
 
-  const tdsRate = Number(document.getElementById('invTdsRate')?.value) || 0;
+  const tdsRate = Math.max(0, Number(document.getElementById('invTdsRate')?.value) || 0);
   const tdsAmt = tdsRate > 0 ? taxable * (tdsRate / 100) : 0;
-  const netReceivable = Math.max(0, total - tdsAmt);
+  const payableBeforeTds = advancePaid > 0 ? balancePayable : total;
+  const netReceivable = Math.max(0, payableBeforeTds - tdsAmt);
+  const tdsSectionMap = {
+    '0.1': 'Sec 194O (E-Com)',
+    '1': 'Sec 194C (Ind/HUF)',
+    '2': 'Sec 194C (Co./Firm)',
+    '5': 'Sec 194H (Comm.)',
+    '10': 'Sec 194J (Prof./Tech)'
+  };
+  const tdsSectionLabel = tdsSectionMap[String(tdsRate)] || 'TDS';
+  window._currentBillfoldTdsRate = tdsRate;
+  window._currentBillfoldTdsAmt = tdsAmt;
+  window._currentBillfoldNetReceivable = netReceivable;
   const tdsRow = document.getElementById('prevTdsRow');
   const netRow = document.getElementById('prevNetRow');
   if (tdsRow && netRow) {
@@ -1939,7 +1955,7 @@ function renderInvoice() {
       tdsRow.style.display = 'flex';
       netRow.style.display = 'flex';
       const tdsLabelEl = document.getElementById('prevTdsLabel');
-      if (tdsLabelEl) tdsLabelEl.textContent = `TDS on Base (${tdsRate}%)`;
+      if (tdsLabelEl) tdsLabelEl.textContent = `TDS ${tdsSectionLabel} (${tdsRate}%)`;
       const tdsAmtEl = document.getElementById('prevTdsAmt');
       if (tdsAmtEl) tdsAmtEl.textContent = `-${cur}${tdsAmt.toFixed(2)}`;
       const netTotEl = document.getElementById('prevNetTotal');
@@ -1947,6 +1963,22 @@ function renderInvoice() {
     } else {
       tdsRow.style.display = 'none';
       netRow.style.display = 'none';
+    }
+  }
+  const tdsGuardEl = document.getElementById('bfTdsReceivableGuard');
+  if (tdsGuardEl) {
+    if (tdsRate > 0 && cur === '₹' && total > 0) {
+      const fmtTaxable = taxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtTds = tdsAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtNet = netReceivable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const msme43bhNote = 'MSME Sec 43B(h) 45-Day Reminder: Collect net receivable within 45 days (15 days if no written agreement) and match buyer TDS deposit in Form 26AS / AIS.';
+      tdsGuardEl.style.display = 'block';
+      tdsGuardEl.innerHTML = `<strong>TDS Deduction (${escapeHtml(tdsSectionLabel)} @ ${escapeHtml(tdsRate)}%) &amp; Net Bank Receivable Guard:</strong> TDS on taxable value (₹${escapeHtml(fmtTaxable)}, excl. GST) = <strong>-₹${escapeHtml(fmtTds)}</strong> withheld. <strong>Net Bank Receivable After TDS: ₹${escapeHtml(fmtNet)}</strong>. ${escapeHtml(msme43bhNote)}`;
+      window._currentBillfoldTdsGuardText = `TDS (${tdsSectionLabel} @ ${tdsRate}% on taxable ₹${fmtTaxable}): -₹${fmtTds} | Net Bank Receivable After TDS: ₹${fmtNet}. ${msme43bhNote}`;
+    } else {
+      tdsGuardEl.style.display = 'none';
+      tdsGuardEl.textContent = '';
+      window._currentBillfoldTdsGuardText = '';
     }
   }
 
@@ -2153,9 +2185,10 @@ function copyBillfoldPaymentReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
+  const tdsLine = window._currentBillfoldTdsGuardText ? `\n${window._currentBillfoldTdsGuardText}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
   const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const finish = () => {
     if (!btn) return;
     const orig = btn.textContent;
@@ -2194,9 +2227,10 @@ function openBillfoldWhatsAppReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
+  const tdsLine = window._currentBillfoldTdsGuardText ? `\n${window._currentBillfoldTdsGuardText}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
   const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window._lastBillfoldWaUrl = waUrl;
   if (typeof window.open === 'function') {

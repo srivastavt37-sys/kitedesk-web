@@ -153,11 +153,14 @@
               </select>
             </label>
             <label>GST Rate (%) <input type="number" class="mono-input" id="invTax" value="12" min="0" max="28" oninput="renderInvoice()" /></label>
-            <label>TDS Preview
+            <label>TDS Deduction (Sec 194C / 194J / 194O)
               <select id="invTdsRate" onchange="renderInvoice()">
                 <option value="0">No TDS (0%)</option>
-                <option value="2">2% (Sec 194C)</option>
-                <option value="10">10% (Sec 194J)</option>
+                <option value="0.1">0.1% (Sec 194O E-Com)</option>
+                <option value="1">1% (Sec 194C Ind/HUF)</option>
+                <option value="2">2% (Sec 194C Co./Firm)</option>
+                <option value="5">5% (Sec 194H Comm.)</option>
+                <option value="10">10% (Sec 194J Prof.)</option>
               </select>
             </label>
             <label>UPI ID for QR (Optional) <input type="text" class="mono-input" id="invUpi" value="merchant@upi" placeholder="yourname@upi" oninput="renderInvoice()" /></label>
@@ -268,6 +271,7 @@
           </div>
           <div id="prevEwayAlert" class="no-print" role="status" aria-live="polite" style="display:none;margin:10px 0 12px;padding:9px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:0.82rem;line-height:1.45;"></div>
           <div id="bfMsmeInterestGuard" class="no-print" role="status" aria-live="polite" style="display:none;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.82rem;line-height:1.45;"></div>
+          <div id="bfTdsReceivableGuard" class="no-print" role="status" aria-live="polite" style="display:none;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:0.82rem;line-height:1.45;"></div>
           <div class="inv-footer-grid">
             <p class="muted" id="prevNotes" style="margin:0;max-width:340px;"></p>
             <div class="inv-upi-box" id="prevUpiWrap">
@@ -401,6 +405,7 @@
         ]
       },
       inter_b2b: {
+        tdsRate: 10,
         from: 'KiteDesk Digital Labs LLP',
         fromGstin: '09AABCK7741P1Z2',
         to: 'Vanguard D2C Foods Pvt Ltd',
@@ -450,6 +455,7 @@
       if (document.getElementById('invAdvancePaid')) document.getElementById('invAdvancePaid').value = p.advancePaid || 0;
       document.getElementById('invTaxMode').value = p.taxMode;
       document.getElementById('invTax').value = p.tax;
+      if (document.getElementById('invTdsRate')) document.getElementById('invTdsRate').value = String(p.tdsRate ?? 0);
       document.getElementById('invUpi').value = p.upi;
       document.getElementById('invNotes').value = p.notes;
       invoiceItems = p.items.map(i => ({ ...i }));
