@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>StaffPulse by KiteDesk &mdash; Indian SMB &amp; D2C Payroll, PF/ESIC/Gratuity CTC &amp; Hiring Break-Even Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian SMB & D2C Payroll, Employer EPF/ESIC/Gratuity CTC & Hiring Break-Even Calculator. Model monthly base payroll, statutory employer burden, payroll % of revenue, payroll per order, and exact revenue lift needed for your next hire in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/staffpulse.html" />
+  <meta property="og:title" content="StaffPulse by KiteDesk — Indian SMB Payroll, PF/ESIC & Hiring Break-Even Calculator" />
+  <meta property="og:description" content="Calculate monthly base payroll, employer EPF/ESIC/Gratuity burden, payroll % of revenue, payroll per order, and new-hire break-even revenue lift in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/staffpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "StaffPulse Indian SMB & D2C Payroll, PF/ESIC/Gratuity CTC & Hiring Break-Even Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/staffpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Indian SMB & D2C Payroll, PF/ESIC/Gratuity CTC & Hiring Break-Even Calculator.",
+  "featureList": [
+    "Monthly Base Payroll and Employer Statutory Burden (EPF 13%, ESIC 3.25%, 8.33% Bonus/Gratuity)",
+    "Total Loaded Monthly Payroll and Payroll % of Revenue / Payroll per Order (INR)",
+    "New-Hire Break-Even Monthly Revenue Lift Guard and Orders Needed",
+    "3 Indian SMB presets (D2C Ops & Warehouse, Performance & Creative Agency, Retail / Kirana Store)",
+    "localStorage saved team scenarios, CSV export, and 1-Tap WhatsApp Payroll Brief"
+  ]
+}
+  </script>
+</head>
+<body class="sub-brand-page theme-staffpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="staffpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span>StaffPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="staffpulse.html" class="active">StaffPulse</a>
+        <a href="tools.html">Tools (13)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div>
+            <h1>StaffPulse &mdash; Indian Payroll, PF/ESIC CTC &amp; Hiring Break-Even</h1>
+            <p>Model employer EPF, ESIC, and 8.33% bonus/gratuity burden, payroll % of revenue, and exact revenue lift needed before your next hire.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian SMB Payroll Presets">
+          <button type="button" class="chip stp-preset-btn active" onclick="applyStaffPulsePreset('d2c_ops', this)">D2C Ops &amp; Warehouse (8 Staff)</button>
+          <button type="button" class="chip stp-preset-btn" onclick="applyStaffPulsePreset('creative_agency', this)">Performance &amp; Creative Agency (6 Staff)</button>
+          <button type="button" class="chip stp-preset-btn" onclick="applyStaffPulsePreset('retail_kirana', this)">Retail / Kirana Store (5 Staff)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="stpSavedBar" aria-label="Saved Team Scenarios" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Team Scenarios</span>
+          <div id="stpSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveStaffPulseScenario()">+ Save Scenario</button>
+          <button type="button" id="stpClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearStaffPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Team Size, Salary &amp; Statutory Burden</h3>
+          <div class="form-row">
+            <label>Scenario Label
+              <input type="text" id="stpLabel" value="D2C Ops &amp; Warehouse (8 Staff)" maxlength="56" oninput="calcStaffPulse()" />
+            </label>
+            <label>Team Headcount
+              <input type="number" class="mono-input" id="stpHeadcount" value="8" min="1" step="1" oninput="calcStaffPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Avg Monthly Gross Salary (&#8377;)
+              <input type="number" class="mono-input" id="stpAvgSalary" value="22000" min="0" step="500" oninput="calcStaffPulse()" />
+            </label>
+            <label>Employer EPF (13% capped / full %)
+              <select id="stpEpfMode" onchange="calcStaffPulse()">
+                <option value="capped_13" selected>13% Capped (&#8377;15,000 wage)</option>
+                <option value="full_13">13% Full Gross Salary</option>
+                <option value="exempt_0">0% (Exempt / &lt;20 Staff)</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>ESIC Eligible Share (%)
+              <input type="number" class="mono-input" id="stpEsicSharePct" value="65" min="0" max="100" step="5" oninput="calcStaffPulse()" />
+            </label>
+            <label>Planned New Hire CTC (&#8377;)
+              <input type="number" class="mono-input" id="stpNewHireCtc" value="35000" min="0" step="1000" oninput="calcStaffPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Revenue, Gross Margin &amp; Order Throughput</h3>
+          <div class="form-row">
+            <label>Monthly Revenue (&#8377;)
+              <input type="number" class="mono-input" id="stpMonthlyRev" value="1400000" min="1" step="10000" oninput="calcStaffPulse()" />
+            </label>
+            <label>Gross Margin (%)
+              <input type="number" class="mono-input" id="stpGrossMarginPct" value="58" min="1" max="95" step="1" oninput="calcStaffPulse()" />
+            </label>
+            <label>Monthly Orders
+              <input type="number" class="mono-input" id="stpMonthlyOrders" value="950" min="1" step="10" oninput="calcStaffPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Employer statutory load combines EPF (13% up to &#8377;15,000 wage cap or full gross), ESIC (3.25% on staff earning &le;&#8377;21,000), and 8.33% statutory bonus/gratuity accrual.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. Loaded Payroll &amp; Hiring Break-Even Guard</h3>
+          <div class="kpi-grid" style="overflow-wrap:anywhere;">
+            <div class="kpi-box"><span>Monthly Base Payroll</span><strong id="stpBasePayroll">&#8377;1,76,000</strong></div>
+            <div class="kpi-box"><span>Employer Statutory Burden</span><strong id="stpStatutoryBurden">&#8377;33,982</strong></div>
+            <div class="kpi-box"><span>Total Loaded Monthly Payroll</span><strong id="stpTotalLoadedPayroll">&#8377;2,09,982</strong></div>
+            <div class="kpi-box"><span>Payroll % of Rev &amp; / Order</span><strong id="stpPayrollRevAndOrder">15.0% &middot; &#8377;221</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;overflow-wrap:anywhere;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Revenue per Employee (Monthly)</span><strong id="stpRevPerEmp" style="overflow-wrap:anywhere;">&#8377;1,75,000 / staff</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Statutory Breakdown (PF + ESIC + Bonus/Grat)</span><strong id="stpStatBreakdown" style="overflow-wrap:anywhere;">&#8377;15,600 + &#8377;3,718 + &#8377;14,664</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Post-Hire Loaded Payroll (% of Rev)</span><strong id="stpPostHirePct" style="overflow-wrap:anywhere;">&#8377;2,44,982 (17.5%)</strong></div>
+          </div>
+
+          <div id="spHireBreakEvenGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="openStaffPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="copyStaffPulseBrief(this)">Copy Payroll Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportStaffPulseCsv()">Export Scenarios (.csv)</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian SMB Payroll Reference</span>
+        <h2 style="margin-top:4px;">Employer Statutory Rates &amp; Healthy Payroll-to-Revenue Ceilings</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">Business Model</th>
+                <th style="padding:10px 8px;">Healthy Loaded Payroll %</th>
+                <th style="padding:10px 8px;">Typical Statutory Mix</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>D2C Ops &amp; Warehouse</strong></td>
+                <td style="padding:10px 8px;">10% &ndash; 16% of net revenue</td>
+                <td style="padding:10px 8px;">EPF capped &#8377;15k + ESIC 3.25% on packers + 8.33% bonus</td>
+                <td style="padding:10px 8px;">Check 90-day runway in <a href="cashpulse.html">CashPulse</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Performance &amp; Creative Agency</strong></td>
+                <td style="padding:10px 8px;">35% &ndash; 48% of retainer fees</td>
+                <td style="padding:10px 8px;">Higher gross salaries; low ESIC share; 8.33% gratuity/bonus</td>
+                <td style="padding:10px 8px;">Verify net B2B billing in <a href="billfold.html">BillFold</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Retail / Kirana Store</strong></td>
+                <td style="padding:10px 8px;">6% &ndash; 11% of store turnover</td>
+                <td style="padding:10px 8px;">&lt;20 staff EPF-exempt or capped; high ESIC eligibility</td>
+                <td style="padding:10px 8px;">Check quarterly tax in <a href="taxpulse.html">TaxPulse</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, PricePulse, ReturnPulse, and StaffPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
+          <li><a href="returnpulse.html">ReturnPulse &mdash; D2C Returns &amp; Store-Credit Recovery</a></li>
+          <li><a href="staffpulse.html">StaffPulse &mdash; Payroll, PF/ESIC &amp; Hiring Break-Even</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
+      <a href="sitemap.xml">Sitemap</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

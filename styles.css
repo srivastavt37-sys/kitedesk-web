@@ -1427,3 +1427,15 @@ input:focus, select:focus, textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* MarginMint responsive 2-col Q-Com grid (replaces inline grid-template-columns) */
+.mm-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 680px) {
+  .mm-two-col-grid {
+    grid-template-columns: 1fr;
+  }
+}

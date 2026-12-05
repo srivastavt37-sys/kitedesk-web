@@ -821,6 +821,10 @@ calcTapPingBroadcastRoi();
     calcReturnPulse();
     renderSavedReturnPulseBar();
   }
+  if (document.getElementById("stpHeadcount")) {
+    calcStaffPulse();
+    renderSavedStaffPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -8141,5 +8145,290 @@ function copyReturnPulseBrief(btn) {
 function openReturnPulseWhatsAppBrief() {
   const m = computeReturnPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildReturnPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* === StaffPulse: Indian SMB & D2C Payroll, PF/ESIC/Gratuity CTC & Hiring Break-Even Engine === */
+const STP_SAVED_KEY = 'stp_saved_scenarios';
+const STP_PRESETS = {
+  d2c_ops: {
+    label: 'D2C Ops & Warehouse (8 Staff)',
+    headcount: 8,
+    avgSalary: 22000,
+    epfMode: 'capped_13',
+    esicSharePct: 65,
+    monthlyRev: 1400000,
+    grossMarginPct: 58,
+    monthlyOrders: 950,
+    newHireCtc: 35000
+  },
+  creative_agency: {
+    label: 'Performance & Creative Agency (6 Staff)',
+    headcount: 6,
+    avgSalary: 45000,
+    epfMode: 'capped_13',
+    esicSharePct: 15,
+    monthlyRev: 750000,
+    grossMarginPct: 72,
+    monthlyOrders: 12,
+    newHireCtc: 55000
+  },
+  retail_kirana: {
+    label: 'Retail / Kirana Store (5 Staff)',
+    headcount: 5,
+    avgSalary: 14500,
+    epfMode: 'exempt_0',
+    esicSharePct: 80,
+    monthlyRev: 950000,
+    grossMarginPct: 24,
+    monthlyOrders: 1650,
+    newHireCtc: 18000
+  }
+};
+
+function stpFmtInr(num) {
+  const n = Number(num) || 0;
+  const sign = n < 0 ? '-' : '';
+  return sign + '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN');
+}
+
+function applyStaffPulsePreset(key, btn) {
+  const p = STP_PRESETS[key];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('stpLabel', p.label);
+  setVal('stpHeadcount', p.headcount);
+  setVal('stpAvgSalary', p.avgSalary);
+  setVal('stpEpfMode', p.epfMode);
+  setVal('stpEsicSharePct', p.esicSharePct);
+  setVal('stpMonthlyRev', p.monthlyRev);
+  setVal('stpGrossMarginPct', p.grossMarginPct);
+  setVal('stpMonthlyOrders', p.monthlyOrders);
+  setVal('stpNewHireCtc', p.newHireCtc);
+  document.querySelectorAll('.stp-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  calcStaffPulse();
+}
+
+function computeStaffPulseMetrics() {
+  const g = (id, fb) => {
+    const el = document.getElementById(id);
+    return el ? el.value : fb;
+  };
+  const label = (g('stpLabel', 'Team Scenario') || 'Team Scenario').trim();
+  const headcount = Math.max(1, Math.round(Number(g('stpHeadcount', 8)) || 1));
+  const avgSalary = Math.max(0, Number(g('stpAvgSalary', 22000)) || 0);
+  const epfMode = g('stpEpfMode', 'capped_13') || 'capped_13';
+  const esicSharePct = Math.max(0, Math.min(100, Number(g('stpEsicSharePct', 65)) || 0));
+  const monthlyRev = Math.max(1, Number(g('stpMonthlyRev', 1400000)) || 1);
+  const grossMarginPct = Math.max(1, Math.min(95, Number(g('stpGrossMarginPct', 58)) || 58));
+  const monthlyOrders = Math.max(1, Math.round(Number(g('stpMonthlyOrders', 950)) || 1));
+  const newHireCtc = Math.max(0, Number(g('stpNewHireCtc', 35000)) || 0);
+
+  const basePayroll = headcount * avgSalary;
+  let epfMonthly = 0;
+  if (epfMode === 'capped_13') {
+    epfMonthly = headcount * Math.min(avgSalary, 15000) * 0.13;
+  } else if (epfMode === 'full_13') {
+    epfMonthly = basePayroll * 0.13;
+  }
+  const esicMonthly = basePayroll * (esicSharePct / 100) * 0.0325;
+  const bonusGratuityMonthly = basePayroll * 0.0833;
+  const statutoryBurden = epfMonthly + esicMonthly + bonusGratuityMonthly;
+  const totalLoadedPayroll = basePayroll + statutoryBurden;
+
+  const payrollPctOfRev = (totalLoadedPayroll / monthlyRev) * 100;
+  const payrollPerOrder = totalLoadedPayroll / monthlyOrders;
+  const revPerEmployee = monthlyRev / headcount;
+
+  const postHirePayroll = totalLoadedPayroll + newHireCtc;
+  const postHirePctOfRev = (postHirePayroll / monthlyRev) * 100;
+  const extraRevNeeded = newHireCtc / (grossMarginPct / 100);
+  const aov = monthlyRev / monthlyOrders;
+  const extraOrdersNeeded = Math.ceil(extraRevNeeded / Math.max(1, aov));
+
+  return {
+    label, headcount, avgSalary, epfMode, esicSharePct,
+    monthlyRev, grossMarginPct, monthlyOrders, newHireCtc,
+    basePayroll, epfMonthly, esicMonthly, bonusGratuityMonthly,
+    statutoryBurden, totalLoadedPayroll,
+    payrollPctOfRev, payrollPerOrder, revPerEmployee,
+    postHirePayroll, postHirePctOfRev, extraRevNeeded, extraOrdersNeeded, aov
+  };
+}
+
+function calcStaffPulse() {
+  if (!document.getElementById('stpHeadcount')) return;
+  const m = computeStaffPulseMetrics();
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  setText('stpBasePayroll', stpFmtInr(m.basePayroll));
+  setText('stpStatutoryBurden', stpFmtInr(m.statutoryBurden));
+  setText('stpTotalLoadedPayroll', stpFmtInr(m.totalLoadedPayroll));
+  setText('stpPayrollRevAndOrder', m.payrollPctOfRev.toFixed(1) + '% · ' + stpFmtInr(m.payrollPerOrder));
+  setText('stpRevPerEmp', stpFmtInr(m.revPerEmployee) + ' / staff');
+  setText('stpStatBreakdown', stpFmtInr(m.epfMonthly) + ' + ' + stpFmtInr(m.esicMonthly) + ' + ' + stpFmtInr(m.bonusGratuityMonthly));
+  setText('stpPostHirePct', stpFmtInr(m.postHirePayroll) + ' (' + m.postHirePctOfRev.toFixed(1) + '%)');
+
+  const guardEl = document.getElementById('spHireBreakEvenGuard');
+  if (guardEl) {
+    let statusTag = 'HEALTHY';
+    let bg = '#ecfdf5', bd = '#a7f3d0', col = '#065f46';
+    if (m.postHirePctOfRev > 25) {
+      statusTag = 'HEAVY PAYROLL LOAD';
+      bg = '#fef2f2'; bd = '#fecaca'; col = '#991b1b';
+    } else if (m.postHirePctOfRev > 18) {
+      statusTag = 'WATCH BAND';
+      bg = '#fffbeb'; bd = '#fde68a'; col = '#92400e';
+    }
+    guardEl.style.background = bg;
+    guardEl.style.borderColor = bd;
+    guardEl.style.color = col;
+    guardEl.innerHTML =
+      '<strong>New-Hire Break-Even Monthly Revenue Lift Guard (' + escapeHtml(statusTag) + '):</strong>&nbsp;' +
+      'Adding a ' + escapeHtml(stpFmtInr(m.newHireCtc)) + '/mo hire at ' + escapeHtml(String(m.grossMarginPct)) + '% gross margin requires <strong>+' +
+      escapeHtml(stpFmtInr(m.extraRevNeeded)) + '/mo</strong> in extra revenue (<strong>+' +
+      escapeHtml(String(m.extraOrdersNeeded)) + ' orders/mo</strong> at ' + escapeHtml(stpFmtInr(m.aov)) + ' AOV) just to break even, lifting total payroll to ' +
+      escapeHtml(m.postHirePctOfRev.toFixed(1) + '%') + ' of current revenue.';
+  }
+}
+
+function getSavedStaffPulseScenarios() {
+  try {
+    const raw = localStorage.getItem(STP_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(0, 6);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function renderSavedStaffPulseBar() {
+  const listEl = document.getElementById('stpSavedList');
+  const clearBtn = document.getElementById('stpClearSavedBtn');
+  if (!listEl) return;
+  const list = getSavedStaffPulseScenarios();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    listEl.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved team scenarios yet. Click "+ Save Scenario" to compare up to 6 teams.</span>';
+    return;
+  }
+  listEl.innerHTML = list.map((item, idx) => {
+    const safeLabel = escapeHtml((item.label || ('Team ' + (idx + 1))).slice(0, 28));
+    const safePct = escapeHtml((Number(item.payrollPctOfRev) || 0).toFixed(1) + '%');
+    return '<button type="button" class="bf-saved-chip" onclick="loadStaffPulseScenario(' + idx + ')">' + safeLabel + ' &middot; ' + safePct + '</button>';
+  }).join('');
+}
+
+function saveStaffPulseScenario() {
+  const m = computeStaffPulseMetrics();
+  const list = getSavedStaffPulseScenarios().filter(it => it.label !== m.label);
+  list.unshift({
+    label: m.label,
+    headcount: m.headcount,
+    avgSalary: m.avgSalary,
+    epfMode: m.epfMode,
+    esicSharePct: m.esicSharePct,
+    monthlyRev: m.monthlyRev,
+    grossMarginPct: m.grossMarginPct,
+    monthlyOrders: m.monthlyOrders,
+    newHireCtc: m.newHireCtc,
+    payrollPctOfRev: m.payrollPctOfRev
+  });
+  try {
+    localStorage.setItem(STP_SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+  renderSavedStaffPulseBar();
+}
+
+function loadStaffPulseScenario(idx) {
+  const list = getSavedStaffPulseScenarios();
+  const it = list[idx];
+  if (!it) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('stpLabel', it.label);
+  setVal('stpHeadcount', it.headcount);
+  setVal('stpAvgSalary', it.avgSalary);
+  setVal('stpEpfMode', it.epfMode);
+  setVal('stpEsicSharePct', it.esicSharePct);
+  setVal('stpMonthlyRev', it.monthlyRev);
+  setVal('stpGrossMarginPct', it.grossMarginPct);
+  setVal('stpMonthlyOrders', it.monthlyOrders);
+  setVal('stpNewHireCtc', it.newHireCtc);
+  calcStaffPulse();
+}
+
+function clearStaffPulseSaved() {
+  try {
+    localStorage.removeItem(STP_SAVED_KEY);
+  } catch (e) {}
+  renderSavedStaffPulseBar();
+}
+
+function exportStaffPulseCsv() {
+  const saved = getSavedStaffPulseScenarios();
+  const current = computeStaffPulseMetrics();
+  const items = saved.length ? saved : [current];
+  const headers = [
+    'Label', 'Headcount', 'Avg Gross Salary (INR)', 'EPF Mode', 'ESIC Share (%)',
+    'Monthly Revenue (INR)', 'Gross Margin (%)', 'Monthly Orders', 'New Hire CTC (INR)',
+    'Base Payroll (INR)', 'Statutory Burden (INR)', 'Total Loaded Payroll (INR)',
+    'Payroll % of Revenue', 'Extra Revenue Needed for Hire (INR)'
+  ];
+  const rows = [headers.map(escapeCsvCell).join(',')];
+  items.forEach(it => {
+    const hc = Math.max(1, Math.round(Number(it.headcount) || 1));
+    const sal = Math.max(0, Number(it.avgSalary) || 0);
+    const base = hc * sal;
+    const epf = it.epfMode === 'capped_13' ? hc * Math.min(sal, 15000) * 0.13 : (it.epfMode === 'full_13' ? base * 0.13 : 0);
+    const esic = base * ((Number(it.esicSharePct) || 0) / 100) * 0.0325;
+    const bonus = base * 0.0833;
+    const stat = epf + esic + bonus;
+    const loaded = base + stat;
+    const rev = Math.max(1, Number(it.monthlyRev) || 1);
+    const gm = Math.max(1, Number(it.grossMarginPct) || 55);
+    const hire = Math.max(0, Number(it.newHireCtc) || 0);
+    const lift = hire / (gm / 100);
+    rows.push([
+      it.label, hc, Math.round(sal), it.epfMode, Number(it.esicSharePct) || 0,
+      Math.round(rev), gm, Math.round(Number(it.monthlyOrders) || 1), Math.round(hire),
+      Math.round(base), Math.round(stat), Math.round(loaded),
+      ((loaded / rev) * 100).toFixed(1) + '%', Math.round(lift)
+    ].map(escapeCsvCell).join(','));
+  });
+  const csvContent = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-staffpulse-scenarios.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function buildStaffPulseBriefText(m) {
+  return [
+    'SMB & D2C Payroll Brief — ' + m.label + ' (StaffPulse by KiteDesk)',
+    'Headcount: ' + m.headcount + ' staff @ ' + stpFmtInr(m.avgSalary) + ' avg gross',
+    'Monthly Base Payroll: ' + stpFmtInr(m.basePayroll),
+    'Employer Statutory Burden (EPF + ESIC + 8.33% Bonus/Grat): ' + stpFmtInr(m.statutoryBurden),
+    'Total Loaded Monthly Payroll: ' + stpFmtInr(m.totalLoadedPayroll) + ' (' + m.payrollPctOfRev.toFixed(1) + '% of revenue · ' + stpFmtInr(m.payrollPerOrder) + '/order)',
+    'Revenue per Employee: ' + stpFmtInr(m.revPerEmployee) + '/mo',
+    'New-Hire Break-Even (' + stpFmtInr(m.newHireCtc) + '/mo CTC @ ' + m.grossMarginPct + '% GM): +' + stpFmtInr(m.extraRevNeeded) + '/mo (+' + m.extraOrdersNeeded + ' orders/mo)'
+  ].join('\n');
+}
+
+function copyStaffPulseBrief(btn) {
+  const m = computeStaffPulseMetrics();
+  copyWithFallback(buildStaffPulseBriefText(m), btn);
+}
+
+function openStaffPulseWhatsAppBrief() {
+  const m = computeStaffPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildStaffPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
 }
