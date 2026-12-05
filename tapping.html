@@ -124,7 +124,7 @@
               <button type="button" class="chip" onclick="setWaTemplate('Hi! Loved my recent order #[Order ID] — sharing my 5-star Google review screenshot. Please send my ₹100 repeat-order UPI code!', this)">5-Star Review + Repeat</button>
               <button type="button" class="chip" onclick="setWaTemplate('Hi! I left items in my cart (Order #[Order ID]). Please share the UPI link so I can claim my ₹100 prepaid discount before stock runs out.', this)">Abandoned Cart ₹100 UPI</button>
               <button type="button" class="chip" onclick="setWaTemplate('Hi! Confirming my COD order #[Order ID] for PIN: ______ (Landmark: ____). Please share the UPI QR so I can switch to Prepaid and save ₹50!', this)">COD Pin-Code Confirm</button>
-                <button type="button" class="chip" onclick="setWaTemplate('Hi! Your COD order #[Order ID] had a delivery miss today. Reply with your nearest Landmark + preferred slot (Morning 10-1 / Evening 4-8) for re-attempt, or pay via UPI QR now to save ₹50!', this)">NDR Re-Attempt</button>
+              <button type="button" class="chip" onclick="setWaTemplate('Hi! Your COD order #[Order ID] had a delivery miss today. Reply with your nearest Landmark + preferred slot (Morning 10-1 / Evening 4-8) for re-attempt, or pay via UPI QR now to save ₹50!', this)">NDR Re-Attempt</button>
               <button type="button" class="chip" style="border-style:dashed;color:var(--ink-secondary,#475569);" onclick="resetTapPingMsg()">Reset Message</button>
             </div>
           </div>
@@ -249,7 +249,42 @@
                 <strong id="tpBcNetRoiOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#059669;">+₹20,361</strong>
               </div>
             </div>
-            <p id="tpBcNote" class="muted" style="font-size:0.72rem;margin:6px 0 0 0;">Meta India Marketing rate: ₹0.78 + 18% GST = ₹0.92/msg. Included automatically in Copy Broadcast Pack.</p>
+                        <p id="tpBcNote" class="muted" style="font-size:0.72rem;margin:6px 0 0 0;">Meta India Marketing rate: ₹0.78 + 18% GST = ₹0.92/msg. Included automatically in Copy Broadcast Pack.</p>
+            <div id="tpCtwaMarginGuard" style="margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.84rem;color:#0f4c5c;">CTWA / Catalog Lead-to-Order Margin Simulator</strong>
+                <span id="tpCtwaBadge" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">Net Positive</span>
+              </div>
+              <div class="tp-bc-inputs">
+                <label style="font-size:0.74rem;margin:0;">CTWA / QR Leads
+                  <input type="number" id="tpCtwaLeads" class="mono-input" value="180" min="1" step="10" oninput="calcTapPingCtwaMargin()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">Lead-to-Order Close (%)
+                  <input type="number" id="tpCtwaClosePct" class="mono-input" value="14" min="0.1" max="100" step="0.5" oninput="calcTapPingCtwaMargin()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">Cost / Lead (₹)
+                  <input type="number" id="tpCtwaCpl" class="mono-input" value="28" min="0" step="1" oninput="calcTapPingCtwaMargin()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+              </div>
+              <div class="tp-bc-kpis" style="margin-top:8px;">
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Closed Orders</div>
+                  <strong id="tpCtwaOrdersOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f172a;">25 orders</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Meta + Lead Cost</div>
+                  <strong id="tpCtwaCostOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f4c5c;">₹5,206</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Net Rupee Profit</div>
+                  <strong id="tpCtwaNetOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#059669;">+₹7,384</strong>
+                </div>
+              </div>
+              <p id="tpCtwaNote" class="muted" style="font-size:0.72rem;margin:6px 0 0 0;">25 orders at 14% close · ₹5,040 ad/QR cost + ₹166 Meta GST (₹0.9204/msg) · ROAS 5.76x</p>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="tpCopyCtwaBriefBtn" class="btn btn-sm btn-outline" onclick="copyTapPingCtwaBrief(this)">Copy WhatsApp Campaign Brief</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -370,8 +405,38 @@
         el.classList.remove('active');
       });
       if (btn) btn.classList.add('active');
+      var aovEl = document.getElementById('tpBcAov');
+      var marginEl = document.getElementById('tpBcMarginPct');
+      var leadsEl = document.getElementById('tpCtwaLeads');
+      var closeEl = document.getElementById('tpCtwaClosePct');
+      var cplEl = document.getElementById('tpCtwaCpl');
+      if (phone === '919820445566') {
+        if (aovEl) aovEl.value = 1499;
+        if (marginEl) marginEl.value = 55;
+        if (leadsEl) leadsEl.value = 120;
+        if (closeEl) closeEl.value = 22;
+        if (cplEl) cplEl.value = 35;
+      } else if (phone === '919833778899') {
+        if (aovEl) aovEl.value = 8500;
+        if (marginEl) marginEl.value = 28;
+        if (leadsEl) leadsEl.value = 60;
+        if (closeEl) closeEl.value = 18;
+        if (cplEl) cplEl.value = 65;
+      } else {
+        if (aovEl) aovEl.value = 1199;
+        if (marginEl) marginEl.value = 42;
+        if (leadsEl) leadsEl.value = 180;
+        if (closeEl) closeEl.value = 14;
+        if (cplEl) cplEl.value = 28;
+      }
       if (typeof buildWhatsApp === 'function') {
         buildWhatsApp();
+      }
+      if (typeof calcTapPingBroadcastRoi === 'function') {
+        calcTapPingBroadcastRoi();
+      }
+      if (typeof calcTapPingCtwaMargin === 'function') {
+        calcTapPingCtwaMargin();
       }
     }
 

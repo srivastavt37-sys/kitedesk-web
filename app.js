@@ -773,6 +773,7 @@ window.downloadTapPingQrSvg = downloadTapPingQrSvg;
 
 buildWhatsApp();
 calcTapPingBroadcastRoi();
+calcTapPingCtwaMargin();
     updateStandeeBrand();
     renderSavedTapPingBar();
     renderSavedTapPingTemplates();
@@ -2454,9 +2455,102 @@ function calcTapPingBroadcastRoi() {
   if (note) {
     note.textContent = `Est. ${projOrders} orders at ${convPct}% conv · Contribution ₹${Math.round(contributionPerOrder).toLocaleString('en-IN')}/order · Break-even at ${((breakEvenOrders / listSize) * 100).toFixed(2)}% conv.`;
   }
+  if (typeof calcTapPingCtwaMargin === 'function' && document.getElementById('tpCtwaLeads')) {
+    calcTapPingCtwaMargin(true);
+  }
   return { listSize, fee, breakEvenOrders, projOrders, netProfit };
 }
 window.calcTapPingBroadcastRoi = calcTapPingBroadcastRoi;
+
+function calcTapPingCtwaMargin(skipBroadcastSync) {
+  const leadsEl = document.getElementById('tpCtwaLeads');
+  const closeEl = document.getElementById('tpCtwaClosePct');
+  const cplEl = document.getElementById('tpCtwaCpl');
+  const aovEl = document.getElementById('tpBcAov');
+  const marginEl = document.getElementById('tpBcMarginPct');
+  if (!leadsEl && !document.getElementById('tpCtwaMarginGuard')) {
+    return { leads: 180, closePct: 14, cpl: 28, closedOrders: 25, metaGstCost: 166, totalCost: 5206, netProfit: 7384, roas: 5.76 };
+  }
+  const leads = Math.max(1, parseFloat(leadsEl?.value) || 0);
+  const closePct = Math.min(100, Math.max(0.1, parseFloat(closeEl?.value) || 0));
+  const cpl = Math.max(0, parseFloat(cplEl?.value) || 0);
+  const aov = Math.max(1, parseFloat(aovEl?.value) || 1199);
+  const marginPct = Math.min(100, Math.max(1, parseFloat(marginEl?.value) || 42));
+
+  const feePerMsg = 0.78 * 1.18; // ₹0.9204 incl. 18% GST
+  const metaGstCost = Math.round(leads * feePerMsg);
+  const adCost = Math.round(leads * cpl);
+  const totalCost = adCost + metaGstCost;
+  const closedOrders = Math.round(leads * (closePct / 100));
+  const contributionPerOrder = aov * (marginPct / 100);
+  const grossContribution = closedOrders * contributionPerOrder;
+  const netProfit = Math.round(grossContribution - totalCost);
+  const revenue = closedOrders * aov;
+  const roas = totalCost > 0 ? (revenue / totalCost) : 0;
+  const fmt = (n) => Math.abs(Math.round(n)).toLocaleString('en-IN');
+
+  const ordersOut = document.getElementById('tpCtwaOrdersOut');
+  if (ordersOut) ordersOut.textContent = `${closedOrders} ${closedOrders === 1 ? 'order' : 'orders'}`;
+  const costOut = document.getElementById('tpCtwaCostOut');
+  if (costOut) costOut.textContent = `₹${fmt(totalCost)}`;
+  const netOut = document.getElementById('tpCtwaNetOut');
+  if (netOut) {
+    netOut.textContent = `${netProfit >= 0 ? '+' : '-'}₹${fmt(netProfit)}`;
+    netOut.style.color = netProfit >= 0 ? '#059669' : '#dc2626';
+  }
+  const badge = document.getElementById('tpCtwaBadge');
+  if (badge) {
+    if (netProfit > 0 && netProfit >= totalCost * 0.5) {
+      badge.textContent = 'Net Positive';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+    } else if (netProfit >= 0) {
+      badge.textContent = 'Tight Margin';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+    } else {
+      badge.textContent = 'Loss Risk';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#991b1b';
+    }
+  }
+  const note = document.getElementById('tpCtwaNote');
+  if (note) {
+    const roasText = totalCost > 0 ? `${roas.toFixed(2)}x` : 'Organic';
+    note.textContent = `${closedOrders} orders at ${closePct}% close · ₹${fmt(adCost)} ad/QR cost + ₹${fmt(metaGstCost)} Meta GST (₹0.9204/msg) · ROAS ${roasText}`;
+  }
+  return { leads, closePct, cpl, closedOrders, metaGstCost, totalCost, netProfit, roas: Number(roas.toFixed(2)) };
+}
+window.calcTapPingCtwaMargin = calcTapPingCtwaMargin;
+
+function copyTapPingCtwaBrief(btn) {
+  buildWhatsApp();
+  const ctwa = calcTapPingCtwaMargin(true);
+  const bc = calcTapPingBroadcastRoi();
+  const brand = (document.getElementById('waBrand')?.value || 'Your Shop Name').trim();
+  const sourceTag = (document.getElementById('waSourceTag')?.value || 'CTWA / QR Funnel').trim();
+  const waUrl = document.getElementById('waOutput')?.value || '';
+  const netStr = `${ctwa.netProfit >= 0 ? '+' : '-'}₹${Math.abs(ctwa.netProfit).toLocaleString('en-IN')}`;
+  const brief = [
+    `*${brand} — WhatsApp CTWA & Broadcast Brief (${sourceTag})*`,
+    `• Leads: ${ctwa.leads.toLocaleString('en-IN')} | Close Rate: ${ctwa.closePct}% (${ctwa.closedOrders} orders) | CPL: ₹${ctwa.cpl}`,
+    `• Total Cost: ₹${ctwa.totalCost.toLocaleString('en-IN')} (incl. ₹${ctwa.metaGstCost.toLocaleString('en-IN')} Meta GST @ ₹0.9204/msg)`,
+    `• Projected CTWA Net Profit: ${netStr} (${ctwa.roas}x ROAS)`,
+    `• Broadcast Break-Even: ${bc.breakEvenOrders} orders on ${bc.listSize.toLocaleString('en-IN')} msgs`,
+    waUrl ? `• Target Link: ${waUrl}` : ''
+  ].filter(Boolean).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(brief).then(() => {
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied Campaign Brief!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+    }).catch(() => {});
+  }
+  return brief;
+}
+window.copyTapPingCtwaBrief = copyTapPingCtwaBrief;
 
 function copyWaBroadcastPack(btn) {
   buildWhatsApp();
@@ -2641,7 +2735,7 @@ function exportTapPingLinksCsv() {
     }];
   }
 
-  const headers = ['Label', 'Phone', 'SourceTag', 'Message', 'WaMeURL'];
+  const headers = ['Label', 'Phone', 'SourceTag', 'Message', 'WaMeURL', 'CtwaLeads', 'CtwaClosePct', 'CtwaNetProfit'];
   const lines = [headers.map(escapeCsvCell).join(',')];
 
   list.forEach(item => {
@@ -2654,12 +2748,22 @@ function exportTapPingLinksCsv() {
       else if (cc) fullPhone = cc + digits;
       else fullPhone = digits;
     }
+    const leadsVal = Math.max(1, parseFloat(item.ctwaLeads) || parseFloat(document.getElementById('tpCtwaLeads')?.value) || 180);
+    const closeVal = Math.min(100, Math.max(0.1, parseFloat(item.ctwaClosePct) || parseFloat(document.getElementById('tpCtwaClosePct')?.value) || 14));
+    const cplVal = Math.max(0, parseFloat(item.ctwaCpl ?? document.getElementById('tpCtwaCpl')?.value) || 28);
+    const aovVal = Math.max(1, parseFloat(document.getElementById('tpBcAov')?.value) || 1199);
+    const marginVal = Math.min(100, Math.max(1, parseFloat(document.getElementById('tpBcMarginPct')?.value) || 42));
+    const estOrders = Math.round(leadsVal * (closeVal / 100));
+    const estNet = Math.round((estOrders * aovVal * (marginVal / 100)) - (leadsVal * cplVal + leadsVal * 0.78 * 1.18));
     const row = [
       item.label || 'Saved Link',
       fullPhone,
       item.sourceTag || '',
       item.msg || '',
-      formatTapPingUrlFromEntry(item)
+      formatTapPingUrlFromEntry(item),
+      leadsVal,
+      closeVal,
+      estNet
     ].map(escapeCsvCell);
     lines.push(row.join(','));
   });
@@ -2715,7 +2819,10 @@ function saveTapPingLink() {
     sourceTag: document.getElementById('waSourceTag')?.value || '',
     utmUrl: (document.getElementById('waUtmUrl')?.value || '').trim(),
     utmCampaign: (document.getElementById('waUtmCampaign')?.value || '').trim(),
-    msg: document.getElementById('waMsg')?.value || ''
+    msg: document.getElementById('waMsg')?.value || '',
+    ctwaLeads: document.getElementById('tpCtwaLeads')?.value || '180',
+    ctwaClosePct: document.getElementById('tpCtwaClosePct')?.value || '14',
+    ctwaCpl: document.getElementById('tpCtwaCpl')?.value || '28'
   };
   const list = getSavedTapPingLinks().filter(item => item.label.toLowerCase() !== entry.label.toLowerCase());
   list.unshift(entry);
@@ -2826,8 +2933,12 @@ function loadSavedTapPingLink(idx) {
   setVal('waUtmUrl', item.utmUrl || '');
   setVal('waUtmCampaign', item.utmCampaign || '');
   setVal('waMsg', item.msg || '');
+  if (item.ctwaLeads !== undefined) setVal('tpCtwaLeads', item.ctwaLeads);
+  if (item.ctwaClosePct !== undefined) setVal('tpCtwaClosePct', item.ctwaClosePct);
+  if (item.ctwaCpl !== undefined) setVal('tpCtwaCpl', item.ctwaCpl);
   buildWhatsApp();
   if (typeof updateStandeeBrand === 'function') updateStandeeBrand();
+  if (typeof calcTapPingCtwaMargin === 'function') calcTapPingCtwaMargin();
 }
 
 function copySavedTapPingLink(idx, event) {
