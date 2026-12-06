@@ -827,6 +827,10 @@ calcTapPingCtwaMargin();
     calcStaffPulse();
     renderSavedStaffPulseBar();
   }
+  if (document.getElementById("pkOrders")) {
+    calcPackPulse();
+    renderSavedPackPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -9047,5 +9051,298 @@ function copyStaffPulseBrief(btn) {
 function openStaffPulseWhatsAppBrief() {
   const m = computeStaffPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildStaffPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* === PackPulse: Indian D2C Packaging Cost, 3-Ply vs 5-Ply Box Damage & Unboxing-Insert ROI Engine === */
+const PK_SAVED_KEY = 'pk_saved_specs';
+const PK_PRESETS = {
+  glass_serum: {
+    label: 'Glass Serum Jar (5-Ply + Honeycomb)',
+    orders: 1200,
+    boxCost: 22,
+    cushionCost: 11,
+    insertCost: 4,
+    aov: 899,
+    damageRate: 3.8,
+    replaceCost: 360,
+    upgradeCost: 6
+  },
+  kurta_apparel: {
+    label: 'Kurta / Apparel (Tamper Polybag)',
+    orders: 1800,
+    boxCost: 7,
+    cushionCost: 2,
+    insertCost: 3,
+    aov: 1299,
+    damageRate: 1.2,
+    replaceCost: 520,
+    upgradeCost: 8
+  },
+  ceramic_mug: {
+    label: 'Ceramic Mug / Homeware (5-Ply + Foam)',
+    orders: 850,
+    boxCost: 28,
+    cushionCost: 16,
+    insertCost: 5,
+    aov: 749,
+    damageRate: 6.4,
+    replaceCost: 340,
+    upgradeCost: 9
+  }
+};
+
+function pkFmtInr(num) {
+  const n = Number(num) || 0;
+  const sign = n < 0 ? '-' : '';
+  return sign + '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN');
+}
+
+function applyPackPulsePreset(key, btn) {
+  const p = PK_PRESETS[key];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('pkLabel', p.label);
+  setVal('pkOrders', p.orders);
+  setVal('pkBoxCost', p.boxCost);
+  setVal('pkCushionCost', p.cushionCost);
+  setVal('pkInsertCost', p.insertCost);
+  setVal('pkAov', p.aov);
+  setVal('pkDamageRate', p.damageRate);
+  setVal('pkReplaceCost', p.replaceCost);
+  setVal('pkUpgradeCost', p.upgradeCost);
+  document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  calcPackPulse();
+}
+
+function computePackPulseMetrics() {
+  const g = (id, fb) => {
+    const el = document.getElementById(id);
+    return el ? el.value : fb;
+  };
+  const label = (g('pkLabel', 'Glass Serum Jar (5-Ply + Honeycomb)') || 'Packaging Spec').trim();
+  const orders = Math.max(1, Math.round(Number(g('pkOrders', 1200)) || 1));
+  const boxCost = Math.max(0, Number(g('pkBoxCost', 22)) || 0);
+  const cushionCost = Math.max(0, Number(g('pkCushionCost', 11)) || 0);
+  const insertCost = Math.max(0, Number(g('pkInsertCost', 4)) || 0);
+  const aov = Math.max(1, Number(g('pkAov', 899)) || 1);
+  const damageRate = Math.max(0, Math.min(100, Number(g('pkDamageRate', 3.8)) || 0));
+  const replaceCost = Math.max(0, Number(g('pkReplaceCost', 360)) || 0);
+  const upgradeCost = Math.max(0, Number(g('pkUpgradeCost', 6)) || 0);
+
+  const packCostPerOrder = boxCost + cushionCost + insertCost;
+  const packPctOfAov = (packCostPerOrder / aov) * 100;
+  const monthlyPackSpend = packCostPerOrder * orders;
+
+  const damagedOrders = orders * (damageRate / 100);
+  const damageLossMonthly = damagedOrders * replaceCost;
+  const damagePerOrder = damageLossMonthly / orders;
+
+  const totalBurdenPerOrder = packCostPerOrder + damagePerOrder;
+  const totalBurdenMonthly = monthlyPackSpend + damageLossMonthly;
+
+  const insertMonthly = insertCost * orders;
+  const insertSharePct = monthlyPackSpend > 0 ? (insertMonthly / monthlyPackSpend) * 100 : 0;
+
+  const upgradeSpendMonthly = upgradeCost * orders;
+  const breakEvenDropPct = replaceCost > 0 ? (upgradeCost / replaceCost) * 100 : 0;
+  const damageSaved50 = damageLossMonthly * 0.5;
+  const netUpgradeSavingsMonthly = damageSaved50 - upgradeSpendMonthly;
+  const netUpgradeSavingsAnnual = netUpgradeSavingsMonthly * 12;
+
+  return {
+    label, orders, boxCost, cushionCost, insertCost, aov,
+    damageRate, replaceCost, upgradeCost,
+    packCostPerOrder, packPctOfAov, monthlyPackSpend,
+    damagedOrders, damageLossMonthly, damagePerOrder,
+    totalBurdenPerOrder, totalBurdenMonthly,
+    insertMonthly, insertSharePct,
+    upgradeSpendMonthly, breakEvenDropPct,
+    damageSaved50, netUpgradeSavingsMonthly, netUpgradeSavingsAnnual
+  };
+}
+
+function calcPackPulse() {
+  if (!document.getElementById('pkOrders')) return;
+  const m = computePackPulseMetrics();
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  setText('pkCostPerOrder', pkFmtInr(m.packCostPerOrder) + ' · ' + m.packPctOfAov.toFixed(1) + '% AOV');
+  setText('pkMonthlySpend', pkFmtInr(m.monthlyPackSpend));
+  setText('pkDamageLoss', pkFmtInr(m.damageLossMonthly) + '/mo');
+  setText('pkTotalBurden', pkFmtInr(m.totalBurdenPerOrder) + ' · ' + pkFmtInr(m.totalBurdenMonthly) + '/mo');
+  setText('pkDamageBreakdown', m.damagedOrders.toFixed(1) + ' orders · ' + pkFmtInr(m.damagePerOrder) + '/order');
+  setText('pkInsertShare', pkFmtInr(m.insertMonthly) + '/mo (' + m.insertSharePct.toFixed(1) + '% of pack)');
+  setText('pkUpgradeSpend', pkFmtInr(m.upgradeSpendMonthly) + '/mo');
+
+  const guardEl = document.getElementById('pkUpgradeGuard');
+  if (guardEl) {
+    const netPositive = m.netUpgradeSavingsMonthly >= 0;
+    const statusTag = m.upgradeCost === 0
+      ? 'NO UPGRADE COST'
+      : (netPositive ? 'UPGRADE PAYS FOR ITSELF' : 'WATCH UPGRADE COST');
+    const bg = netPositive ? '#ecfdf5' : '#fffbeb';
+    const bd = netPositive ? '#a7f3d0' : '#fde68a';
+    const col = netPositive ? '#065f46' : '#92400e';
+    guardEl.style.background = bg;
+    guardEl.style.borderColor = bd;
+    guardEl.style.color = col;
+
+    const savingsPhrase = netPositive
+      ? 'Net gain at 50% damage drop: <strong>+' + escapeHtml(pkFmtInr(m.netUpgradeSavingsMonthly)) + '/mo</strong> (<strong>+' + escapeHtml(pkFmtInr(m.netUpgradeSavingsAnnual)) + '/yr</strong>).'
+      : 'At 50% damage drop, net impact is <strong>' + escapeHtml(pkFmtInr(m.netUpgradeSavingsMonthly)) + '/mo</strong> (' + escapeHtml(pkFmtInr(m.netUpgradeSavingsAnnual)) + '/yr); negotiate box rate or target higher breakage SKUs.';
+
+    guardEl.innerHTML =
+      '<strong>5-Ply Box Upgrade vs Damage-Drop Break-Even Guard (' + escapeHtml(statusTag) + '):</strong>&nbsp;' +
+      'Spending +' + escapeHtml(pkFmtInr(m.upgradeCost)) + '/order (' + escapeHtml(pkFmtInr(m.upgradeSpendMonthly)) + '/mo) breaks even if transit damage drops by <strong>' +
+      escapeHtml(m.breakEvenDropPct.toFixed(2) + '%') + '</strong> percentage points (from ' + escapeHtml(m.damageRate.toFixed(1) + '%') + ' to ' +
+      escapeHtml(Math.max(0, m.damageRate - m.breakEvenDropPct).toFixed(2) + '%') + '). ' + savingsPhrase;
+  }
+}
+
+function getSavedPackPulseSpecs() {
+  try {
+    const raw = localStorage.getItem(PK_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(0, 6);
+    }
+  } catch (e) {}
+  return [];
+}
+
+function renderSavedPackPulseBar() {
+  const listEl = document.getElementById('pkSavedList');
+  const clearBtn = document.getElementById('pkClearSavedBtn');
+  if (!listEl) return;
+  const list = getSavedPackPulseSpecs();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    listEl.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved packaging specs yet. Click "+ Save Spec" to compare up to 6 SKUs.</span>';
+    return;
+  }
+  listEl.innerHTML = list.map((item, idx) => {
+    const safeLabel = escapeHtml((item.label || ('Spec ' + (idx + 1))).slice(0, 28));
+    const safePack = escapeHtml(pkFmtInr(item.packCostPerOrder || 0));
+    return '<button type="button" class="bf-saved-chip" onclick="loadPackPulseSpec(' + idx + ')">' + safeLabel + ' &middot; ' + safePack + '</button>';
+  }).join('');
+}
+
+function savePackPulseSpec() {
+  const m = computePackPulseMetrics();
+  const list = getSavedPackPulseSpecs().filter(it => it.label !== m.label);
+  list.unshift({
+    label: m.label,
+    orders: m.orders,
+    boxCost: m.boxCost,
+    cushionCost: m.cushionCost,
+    insertCost: m.insertCost,
+    aov: m.aov,
+    damageRate: m.damageRate,
+    replaceCost: m.replaceCost,
+    upgradeCost: m.upgradeCost,
+    packCostPerOrder: m.packCostPerOrder
+  });
+  try {
+    localStorage.setItem(PK_SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+  renderSavedPackPulseBar();
+}
+
+function loadPackPulseSpec(idx) {
+  const list = getSavedPackPulseSpecs();
+  const item = list[idx];
+  if (!item) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('pkLabel', item.label || 'Packaging Spec');
+  setVal('pkOrders', item.orders || 1200);
+  setVal('pkBoxCost', item.boxCost ?? 22);
+  setVal('pkCushionCost', item.cushionCost ?? 11);
+  setVal('pkInsertCost', item.insertCost ?? 4);
+  setVal('pkAov', item.aov || 899);
+  setVal('pkDamageRate', item.damageRate ?? 3.8);
+  setVal('pkReplaceCost', item.replaceCost ?? 360);
+  setVal('pkUpgradeCost', item.upgradeCost ?? 6);
+  document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
+  calcPackPulse();
+}
+
+function clearPackPulseSaved() {
+  try {
+    localStorage.removeItem(PK_SAVED_KEY);
+  } catch (e) {}
+  renderSavedPackPulseBar();
+}
+
+function exportPackPulseCsv() {
+  const saved = getSavedPackPulseSpecs();
+  const current = computePackPulseMetrics();
+  const rows = saved.length ? saved : [current];
+  const headers = [
+    'Label', 'Monthly_Orders', 'Box_Cost_INR', 'Cushion_Tape_INR', 'QR_Insert_INR',
+    'AOV_INR', 'Damage_Rate_Pct', 'Replacement_Cost_INR', 'Upgrade_Extra_INR',
+    'Pack_Cost_Per_Order_INR', 'Monthly_Pack_Spend_INR', 'Monthly_Damage_Loss_INR',
+    'Total_Burden_Monthly_INR', 'BreakEven_Drop_Pct', 'Net_Savings_50Pct_Drop_Monthly_INR'
+  ];
+  const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [headers.join(',')];
+  rows.forEach(r => {
+    const orders = Math.max(1, Number(r.orders) || 1);
+    const pack = (Number(r.boxCost) || 0) + (Number(r.cushionCost) || 0) + (Number(r.insertCost) || 0);
+    const monthlyPack = pack * orders;
+    const dmgLoss = orders * ((Number(r.damageRate) || 0) / 100) * (Number(r.replaceCost) || 0);
+    const upgSpend = (Number(r.upgradeCost) || 0) * orders;
+    const beDrop = (Number(r.replaceCost) || 0) > 0 ? ((Number(r.upgradeCost) || 0) / Number(r.replaceCost)) * 100 : 0;
+    const net50 = (dmgLoss * 0.5) - upgSpend;
+    lines.push([
+      r.label || 'Packaging Spec',
+      orders,
+      r.boxCost || 0,
+      r.cushionCost || 0,
+      r.insertCost || 0,
+      r.aov || 0,
+      r.damageRate || 0,
+      r.replaceCost || 0,
+      r.upgradeCost || 0,
+      pack.toFixed(2),
+      Math.round(monthlyPack),
+      Math.round(dmgLoss),
+      Math.round(monthlyPack + dmgLoss),
+      beDrop.toFixed(2),
+      Math.round(net50)
+    ].map(csvEscape).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-packpulse-specs.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildPackPulseBriefText(m) {
+  return [
+    'D2C Packaging & 5-Ply ROI Brief — ' + m.label + ' (PackPulse by KiteDesk)',
+    'Orders/mo: ' + m.orders + ' | AOV: ' + pkFmtInr(m.aov),
+    'Pack Cost/Order: ' + pkFmtInr(m.packCostPerOrder) + ' (' + m.packPctOfAov.toFixed(1) + '% AOV) | Monthly Spend: ' + pkFmtInr(m.monthlyPackSpend),
+    'Transit Damage (' + m.damageRate.toFixed(1) + '%): ' + pkFmtInr(m.damageLossMonthly) + '/mo | Total Burden: ' + pkFmtInr(m.totalBurdenMonthly) + '/mo',
+    '5-Ply Upgrade (+' + pkFmtInr(m.upgradeCost) + '/order): Breaks even at -' + m.breakEvenDropPct.toFixed(2) + '% damage drop | Net @ 50% drop: ' + pkFmtInr(m.netUpgradeSavingsMonthly) + '/mo',
+    'Run live: https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html'
+  ].join('\n');
+}
+
+function copyPackPulseBrief(btn) {
+  const m = computePackPulseMetrics();
+  copyWithFallback(buildPackPulseBriefText(m), btn);
+}
+
+function openPackPulseWhatsAppBrief() {
+  const m = computePackPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildPackPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
 }

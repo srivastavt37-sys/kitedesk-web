@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>PackPulse by KiteDesk &mdash; Indian D2C Packaging Cost, 3-Ply vs 5-Ply Box Damage &amp; Unboxing-Insert ROI Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian D2C Packaging Cost, 3-Ply vs 5-Ply Box Damage & Unboxing-Insert ROI Calculator. Model packaging cost per order, transit-damage loss, 5-ply upgrade break-even guard, and QR insert economics in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html" />
+  <meta property="og:title" content="PackPulse by KiteDesk — Indian D2C Packaging Cost & 5-Ply Box Damage ROI Calculator" />
+  <meta property="og:description" content="Calculate packaging cost per order (% of AOV), monthly packaging spend, transit-damage loss, and 5-ply box upgrade break-even in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PackPulse Indian D2C Packaging Cost, 3-Ply vs 5-Ply Box Damage & Unboxing-Insert ROI Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Indian D2C Packaging Cost, 3-Ply vs 5-Ply Box Damage & Unboxing-Insert ROI Calculator.",
+  "featureList": [
+    "Packaging Cost per Order (INR and % of AOV) across Box, Cushioning, Tape, and QR Inserts",
+    "Monthly Packaging Spend and Transit-Damage Replacement Loss (INR)",
+    "Total Packaging + Damage Burden per Order and Monthly Total",
+    "5-Ply Box Upgrade vs Damage-Drop Break-Even Guard (Required Drop % and Net Savings at 50% Reduction)",
+    "3 Indian D2C presets (Glass Serum Jar, Kurta / Apparel, Ceramic Mug / Homeware)",
+    "localStorage saved packaging specs, CSV export, and 1-Tap WhatsApp Packaging Brief"
+  ]
+}
+  </script>
+</head>
+<body class="sub-brand-page theme-packpulse" data-brand="packpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="packpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span>PackPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="packpulse.html" class="active">PackPulse</a>
+        <a href="tools.html">Tools (14)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+          <div>
+            <h1>PackPulse &mdash; D2C Packaging Cost, 5-Ply Box &amp; Insert ROI</h1>
+            <p>Model box, cushioning, and QR insert cost per order, transit-damage loss, and exact 5-ply box upgrade break-even in &#8377;.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian D2C Packaging Presets">
+          <button type="button" class="chip pk-preset-btn active" onclick="applyPackPulsePreset('glass_serum', this)">Glass Serum Jar (5-Ply + Honeycomb)</button>
+          <button type="button" class="chip pk-preset-btn" onclick="applyPackPulsePreset('kurta_apparel', this)">Kurta / Apparel (Tamper Polybag)</button>
+          <button type="button" class="chip pk-preset-btn" onclick="applyPackPulsePreset('ceramic_mug', this)">Ceramic Mug / Homeware (5-Ply + Foam)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="pkSavedBar" aria-label="Saved Packaging Specs" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Packaging Specs</span>
+          <div id="pkSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="savePackPulseSpec()">+ Save Spec</button>
+          <button type="button" id="pkClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearPackPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Packaging Materials &amp; Order Volume</h3>
+          <div class="form-row">
+            <label>Packaging Spec Label
+              <input type="text" id="pkLabel" value="Glass Serum Jar (5-Ply + Honeycomb)" maxlength="56" oninput="calcPackPulse()" />
+            </label>
+            <label>Monthly Shipped Orders
+              <input type="number" class="mono-input" id="pkOrders" value="1200" min="1" step="10" oninput="calcPackPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Box / Polybag Cost (&#8377;)
+              <input type="number" class="mono-input" id="pkBoxCost" value="22" min="0" step="1" oninput="calcPackPulse()" />
+            </label>
+            <label>Cushioning + Tape (&#8377;)
+              <input type="number" class="mono-input" id="pkCushionCost" value="11" min="0" step="1" oninput="calcPackPulse()" />
+            </label>
+            <label>Thank-You / QR Insert (&#8377;)
+              <input type="number" class="mono-input" id="pkInsertCost" value="4" min="0" step="0.5" oninput="calcPackPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Transit Damage &amp; 5-Ply Upgrade Economics</h3>
+          <div class="form-row">
+            <label>Avg Order Value (&#8377;)
+              <input type="number" class="mono-input" id="pkAov" value="899" min="1" step="10" oninput="calcPackPulse()" />
+            </label>
+            <label>Transit-Damage Rate (%)
+              <input type="number" class="mono-input" id="pkDamageRate" value="3.8" min="0" max="100" step="0.1" oninput="calcPackPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Avg Replacement Cost (&#8377;)
+              <input type="number" class="mono-input" id="pkReplaceCost" value="360" min="0" step="10" oninput="calcPackPulse()" />
+            </label>
+            <label>Upgrade Extra Cost (&#8377;/order)
+              <input type="number" class="mono-input" id="pkUpgradeCost" value="6" min="0" step="0.5" oninput="calcPackPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Model whether upgrading from 3-ply to 5-ply corrugated boxes or honeycomb wrap pays for itself through lower transit breakage and reshipment losses.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. Packaging Burden &amp; 5-Ply Upgrade Guard</h3>
+          <div class="kpi-grid" style="overflow-wrap:anywhere;">
+            <div class="kpi-box"><span>Packaging Cost / Order</span><strong id="pkCostPerOrder">&#8377;37 &middot; 4.1% AOV</strong></div>
+            <div class="kpi-box"><span>Monthly Packaging Spend</span><strong id="pkMonthlySpend">&#8377;44,400</strong></div>
+            <div class="kpi-box"><span>Transit-Damage Loss</span><strong id="pkDamageLoss">&#8377;16,416/mo</strong></div>
+            <div class="kpi-box"><span>Total Packaging + Damage</span><strong id="pkTotalBurden">&#8377;51 &middot; &#8377;60,816/mo</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;overflow-wrap:anywhere;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Damaged Orders &amp; Drag / Order</span><strong id="pkDamageBreakdown" style="overflow-wrap:anywhere;">45.6 orders &middot; &#8377;13.7/order</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>QR Insert Monthly Budget</span><strong id="pkInsertShare" style="overflow-wrap:anywhere;">&#8377;4,800/mo (10.8% of pack)</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>5-Ply Upgrade Extra Outlay</span><strong id="pkUpgradeSpend" style="overflow-wrap:anywhere;">&#8377;7,200/mo</strong></div>
+          </div>
+
+          <div id="pkUpgradeGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="openPackPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="copyPackPulseBrief(this)">Copy Packaging Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportPackPulseCsv()">Export Specs (.csv)</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian D2C Packaging Benchmarks</span>
+        <h2 style="margin-top:4px;">3-Ply vs 5-Ply Corrugated Boxes &amp; Healthy Packaging-to-AOV Ceilings</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">D2C Category</th>
+                <th style="padding:10px 8px;">Recommended Spec</th>
+                <th style="padding:10px 8px;">Healthy Pack % of AOV</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Skincare &amp; Glass Serums</strong></td>
+                <td style="padding:10px 8px;">5-Ply E+B flute (150 GSM) + honeycomb sleeve</td>
+                <td style="padding:10px 8px;">3.0% &ndash; 4.5% of AOV</td>
+                <td style="padding:10px 8px;">Check 500g slab impact in <a href="shippulse.html">ShipPulse</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Apparel &amp; Kurtas</strong></td>
+                <td style="padding:10px 8px;">60-micron tamper-evident POD polybag + QR insert</td>
+                <td style="padding:10px 8px;">0.8% &ndash; 1.5% of AOV</td>
+                <td style="padding:10px 8px;">Model net SKU profit in <a href="marginmint.html">MarginMint</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Ceramics &amp; Homeware</strong></td>
+                <td style="padding:10px 8px;">5-Ply virgin kraft (180 GSM) + EPE foam corners</td>
+                <td style="padding:10px 8px;">4.5% &ndash; 7.0% of AOV</td>
+                <td style="padding:10px 8px;">Generate reorder QR in <a href="tapping.html">TapPing</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, PricePulse, ReturnPulse, StaffPulse, and PackPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
+          <li><a href="returnpulse.html">ReturnPulse &mdash; D2C Returns &amp; Store-Credit Recovery</a></li>
+          <li><a href="staffpulse.html">StaffPulse &mdash; Payroll, PF/ESIC &amp; Hiring Break-Even</a></li>
+          <li><a href="packpulse.html">PackPulse &mdash; Packaging Cost &amp; 5-Ply Box ROI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. Built for Indian &amp; global sellers.</span>
+      <span>Zero-backend &middot; 100% browser-first</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

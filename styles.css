@@ -99,6 +99,12 @@ body[data-brand="returnpulse"] {
   --brand-soft: #fef3c7;
   --brand-accent: #0d9488;
 }
+body[data-brand="packpulse"] {
+  --brand: #0369a1;
+  --brand-dark: #075985;
+  --brand-soft: #e0f2fe;
+  --brand-accent: #059669;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -391,6 +397,7 @@ a:hover { color: var(--brand-dark); }
 .subbrand-card.is-shippulse { border-top-color: #0284c7; }
 .subbrand-card.is-pricepulse { border-top-color: #be185d; }
 .subbrand-card.is-returnpulse { border-top-color: #b45309; }
+.subbrand-card.is-packpulse { border-top-color: #0369a1; }
 .subbrand-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .subbrand-title-wrap { display: flex; align-items: center; gap: 12px; }
 .subbrand-icon {
@@ -414,6 +421,7 @@ a:hover { color: var(--brand-dark); }
 .is-shippulse .subbrand-icon { background: #0284c7; }
 .is-pricepulse .subbrand-icon { background: #be185d; }
 .is-returnpulse .subbrand-icon { background: #b45309; }
+.is-packpulse .subbrand-icon { background: #0369a1; }
 .subbrand-head h3 { margin: 0; font-size: 1.25rem; }
 .subbrand-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .subbrand-features {
