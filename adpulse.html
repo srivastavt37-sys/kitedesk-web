@@ -39,6 +39,7 @@
     "First-order net ad profit and 90-day LTV profit after repeat orders",
     "Live Payback Status Badge: Profitable Day 1, Breaks Even via Repeat, or Negative Unit Economics",
     "3 Indian D2C presets: Apparel Meta Ads, Skincare CTWA + UPI, and High-Ticket Electronics",
+    "Creative Testing 48-Hour Kill-Switch CPA & Break-Even CTR Guard at ₹220-₹350 CPM",
     "Saved campaign localStorage persistence, CSV ad plan export, and Media Buyer Brief copy"
   ]
 }
@@ -166,9 +167,10 @@
             <button type="button" class="btn btn-sm btn-secondary" id="apResetScaleBtn" onclick="resetAdPulseScale()" style="display:none;">Reset Sim</button>
           </div>
           <p class="muted" id="apScaleDelta" style="margin:6px 0 0;font-family:'JetBrains Mono',monospace;font-size:0.82rem;display:none;"></p>
-          <div id="apPaybackVerdict" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
-          <div id="apCreativeFatigueGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
-          <div id="apSaleSurgeGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
+          <div id="apPaybackVerdict" class="ap-guard-box"></div>
+          <div id="apCreativeFatigueGuard" class="ap-guard-box"></div>
+          <div id="apSaleSurgeGuard" class="ap-guard-box"></div>
+          <div id="apKillSwitchGuard" class="ap-guard-box"></div>
         </div>
       </div>
 

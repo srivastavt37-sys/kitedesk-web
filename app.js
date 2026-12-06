@@ -5770,8 +5770,12 @@ function computeAdPulseMetrics() {
   const ltvNetProfit = (firstOrderContrib * repeatMult) - adSpend;
   const breakEvenMer = grossMarginPct > 0 ? 100 / grossMarginPct : 0;
   const breakEvenRoas = (grossMarginPct > 0 && rtoRatePct < 100) ? breakEvenMer / (1 - rtoRatePct / 100) : 0;
-  const maxSafeCpc = (cvr / 100) * (1 - rtoRatePct / 100) * aov * (grossMarginPct / 100);
+  const maxSafeCpa = (1 - rtoRatePct / 100) * aov * (grossMarginPct / 100);
+  const killSwitchBudget48h = maxSafeCpa * 2.5;
+  const maxSafeCpc = (cvr / 100) * maxSafeCpa;
   const fatigueSafeCpc = maxSafeCpc * 0.80;
+  const breakEvenCtrLow = maxSafeCpc > 0 ? (220 / (10 * maxSafeCpc)) : 0;
+  const breakEvenCtrHigh = maxSafeCpc > 0 ? (350 / (10 * maxSafeCpc)) : 0;
   const creativeRefreshBudget = adSpend * 0.10;
   const cpcHeadroomPct = maxSafeCpc > 0 ? ((maxSafeCpc - cpc) / maxSafeCpc) * 100 : 0;
   const perOrderContrib = estOrders > 0 ? firstOrderContrib / estOrders : 0;
@@ -5827,8 +5831,12 @@ function computeAdPulseMetrics() {
     ltvNetProfit,
     breakEvenMer,
     breakEvenRoas,
+    maxSafeCpa,
+    killSwitchBudget48h,
     maxSafeCpc,
     fatigueSafeCpc,
+    breakEvenCtrLow,
+    breakEvenCtrHigh,
     creativeRefreshBudget,
     cpcHeadroomPct,
     perOrderContrib,
@@ -5962,6 +5970,37 @@ function calcAdPulse() {
       surgeEl.style.color = '#991b1b';
     }
   }
+
+  const killEl = document.getElementById('apKillSwitchGuard');
+  if (killEl) {
+    if (m.adSpend <= 0 || m.cvr <= 0 || m.maxSafeCpc <= 0 || m.maxSafeCpa <= 0) {
+      killEl.textContent = 'Creative Testing Kill-Switch & Break-Even CTR Guard: Enter ad budget, CVR, AOV, and gross margin to compute your 48-hour kill-switch budget and break-even CTR at ₹220–₹350 CPM.';
+      killEl.style.background = '#f8fafc';
+      killEl.style.borderColor = 'var(--border)';
+      killEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      const ctrBand = m.breakEvenCtrLow.toFixed(2) + '%–' + m.breakEvenCtrHigh.toFixed(2) + '%';
+      const maxCpcStr = '₹' + m.maxSafeCpc.toFixed(2);
+      const maxCpaStr = apFmtInr(m.maxSafeCpa);
+      const killStr = apFmtInr(m.killSwitchBudget48h);
+      if (m.cpc > 0 && m.cpc > m.maxSafeCpc) {
+        killEl.innerHTML = '<strong>Creative Testing Kill-Switch &amp; Break-Even CTR Guard (KILL / PAUSE):</strong> Current CPC (' + escapeHtml('₹' + m.cpc.toFixed(2)) + ') exceeds Max Safe CPC (<strong>' + escapeHtml(maxCpcStr) + '</strong> at ' + escapeHtml(m.cvr.toFixed(1) + '%') + ' CVR). Kill any test creative spending <strong>' + escapeHtml(killStr) + '</strong> over 48h (2.5&times; ' + escapeHtml(maxCpaStr) + ' Max Safe CPA) without hitting CPA target; require <strong>' + escapeHtml(ctrBand) + '</strong> CTR at ₹220–₹350 CPM.';
+        killEl.style.background = '#fef2f2';
+        killEl.style.borderColor = '#fecaca';
+        killEl.style.color = '#991b1b';
+      } else if (m.breakEvenCtrHigh > 2.5) {
+        killEl.innerHTML = '<strong>Creative Testing Kill-Switch &amp; Break-Even CTR Guard (TIGHT CTR BAR):</strong> Max Safe CPC is <strong>' + escapeHtml(maxCpcStr) + '</strong> (at ' + escapeHtml(m.cvr.toFixed(1) + '%') + ' CVR). Cap 48h creative tests at <strong>' + escapeHtml(killStr) + '</strong> (2.5&times; ' + escapeHtml(maxCpaStr) + ' Max Safe CPA); at ₹220–₹350 CPM you need <strong>' + escapeHtml(ctrBand) + '</strong> CTR to break even on Day 1.';
+        killEl.style.background = '#fffbeb';
+        killEl.style.borderColor = '#fde68a';
+        killEl.style.color = '#92400e';
+      } else {
+        killEl.innerHTML = '<strong>Creative Testing Kill-Switch &amp; Break-Even CTR Guard (GO — 48h Cap ' + escapeHtml(killStr) + '):</strong> Max Safe CPC is <strong>' + escapeHtml(maxCpcStr) + '</strong> at ' + escapeHtml(m.cvr.toFixed(1) + '%') + ' CVR. Kill any test ad spending <strong>' + escapeHtml(killStr) + '</strong> in 48h (2.5&times; ' + escapeHtml(maxCpaStr) + ' Max Safe CPA) above target CPA; Break-Even CTR is <strong>' + escapeHtml(ctrBand) + '</strong> at ₹220–₹350 Indian D2C CPM.';
+        killEl.style.background = '#f0fdf4';
+        killEl.style.borderColor = '#bbf7d0';
+        killEl.style.color = '#166534';
+      }
+    }
+  }
 }
 
 function getSavedAdPulseCampaigns() {
@@ -6009,6 +6048,10 @@ function saveAdPulseCampaign() {
     rtoRate: m.rtoRatePct,
     repeatMult: m.repeatMult,
     paybackStatus: m.paybackStatus,
+    maxSafeCpa: Math.round(m.maxSafeCpa),
+    killSwitchBudget48h: Math.round(m.killSwitchBudget48h),
+    breakEvenCtrLow: Number(m.breakEvenCtrLow.toFixed(2)),
+    breakEvenCtrHigh: Number(m.breakEvenCtrHigh.toFixed(2)),
     surgeBlendedMer: Number(m.surgeBlendedMer.toFixed(2)),
     safeDailySpendCeiling: Math.round(m.safeDailySpendCeiling),
     savedAt: Date.now()
@@ -6075,7 +6118,8 @@ function exportAdPulseCsv() {
     'AOV (INR)', 'Gross Margin (%)', 'RTO Rate (%)', '90-Day Repeat Multiplier',
     'Estimated Monthly Orders', 'Blended CPA (INR)', 'Blended ROAS / MER',
     'First-Order Net Ad Profit (INR)', '90-Day LTV Profit (INR)', 'Payback Status',
-    '+35% CPM Surge MER', 'Surge Order-1 Cash Net (INR)', 'Net-Cash ROAS Floor', 'Safe Daily Spend Ceiling (INR)'
+    '+35% CPM Surge MER', 'Surge Order-1 Cash Net (INR)', 'Net-Cash ROAS Floor', 'Safe Daily Spend Ceiling (INR)',
+    'Max Safe CPA (INR)', '48h Kill-Switch Budget 2.5x CPA (INR)', 'Break-Even CTR @ 220-350 CPM (%)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
@@ -6103,7 +6147,11 @@ function exportAdPulseCsv() {
     }
     const beMer = gm > 0 ? 100 / gm : 0;
     const beRoas = (gm > 0 && rto < 100) ? beMer / (1 - rto / 100) : 0;
-    const maxCpc = (cvr / 100) * (1 - rto / 100) * aov * (gm / 100);
+    const maxCpa = (1 - rto / 100) * aov * (gm / 100);
+    const kill48h = Math.round(maxCpa * 2.5);
+    const maxCpc = (cvr / 100) * maxCpa;
+    const ctrLow = maxCpc > 0 ? (220 / (10 * maxCpc)).toFixed(2) : '0.00';
+    const ctrHigh = maxCpc > 0 ? (350 / (10 * maxCpc)).toFixed(2) : '0.00';
     const sCpc = cpc * 1.35;
     const sOrders = sCpc > 0 ? Math.round(Math.floor(spend / sCpc) * (cvr / 100)) : 0;
     const sDelRev = sOrders * (1 - rto / 100) * aov;
@@ -6115,7 +6163,8 @@ function exportAdPulseCsv() {
     rows.push([
       item.campaignName || 'Campaign', spend, cpc, cvr, aov, gm, rto, rep,
       orders, cpa, mer + 'x', firstNet, ltvNet, status,
-      sMer + 'x', sFirstNet, beRoas.toFixed(2) + 'x', safeDaily
+      sMer + 'x', sFirstNet, beRoas.toFixed(2) + 'x', safeDaily,
+      Math.round(maxCpa), kill48h, ctrLow + '%-' + ctrHigh + '%'
     ].map(escapeCsvCell).join(','));
   });
 
@@ -6142,7 +6191,8 @@ function buildAdPulseBriefText(m) {
     'First-Order Net Ad Profit: ' + apFmtInr(m.firstOrderNetProfit),
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
     'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)',
-    '+35% Sale-Event CPM Surge: Surge MER ' + m.surgeBlendedMer.toFixed(2) + 'x | Order-1 Cash Net ' + apFmtInr(m.surgeFirstOrderNet) + ' | Net-Cash ROAS Floor ' + m.breakEvenRoas.toFixed(2) + 'x | Safe Daily Spend Ceiling ' + apFmtInr(m.safeDailySpendCeiling) + '/day'
+    '+35% Sale-Event CPM Surge: Surge MER ' + m.surgeBlendedMer.toFixed(2) + 'x | Order-1 Cash Net ' + apFmtInr(m.surgeFirstOrderNet) + ' | Net-Cash ROAS Floor ' + m.breakEvenRoas.toFixed(2) + 'x | Safe Daily Spend Ceiling ' + apFmtInr(m.safeDailySpendCeiling) + '/day',
+    '48h Creative Kill-Switch Guard: Max Safe CPA ' + apFmtInr(m.maxSafeCpa) + ' | 48h Kill-Switch Budget (2.5x CPA) ' + apFmtInr(m.killSwitchBudget48h) + ' | Break-Even CTR @ ₹220-₹350 CPM: ' + m.breakEvenCtrLow.toFixed(2) + '%-' + m.breakEvenCtrHigh.toFixed(2) + '%'
   ].join('\n');
 }
 
