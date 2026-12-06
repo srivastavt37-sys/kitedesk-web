@@ -839,7 +839,7 @@ const MM_FIELD_IDS = [
   'mmCur', 'mmSell', 'mmCogs', 'mmQty', 'mmShip', 'mmPack',
   'mmDeadWt', 'mmLen', 'mmWid', 'mmHgt', 'mmSlabRate',
   'mmFee', 'mmMktFee', 'mmGst', 'mmRto', 'mmRevShip', 'mmCpa',
-  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward'
+  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward', 'mmPromoCouponPct', 'mmPromoPrepaidPct'
 ];
 
 function getSavedMarginScenarios() {
@@ -929,7 +929,8 @@ function exportMarginScenariosCsv() {
   const headers = [
     'SKU', 'SellingPrice', 'GSTPct', 'COGS', 'Pack', 'Shipping',
     'FeePct', 'RTOPct', 'NetProfit', 'BreakEvenROAS', 'MaxSafeCPA',
-    'QComCommPct', 'QComEffectiveTakePct', 'QComInwardFreight', 'QComNetPerUnit', 'QComMonthlyGap', 'MinSafeQComMRP'
+    'QComCommPct', 'QComEffectiveTakePct', 'QComInwardFreight', 'QComNetPerUnit', 'QComMonthlyGap', 'MinSafeQComMRP',
+    'PromoCouponPct', 'PromoPrepaidPct', 'StackedPromoPrice', 'PostPromoNetProfit', 'PostPromoNetMarginPct', 'MonthlyPromoLost'
   ];
   const lines = [headers.join(',')];
 
@@ -971,6 +972,15 @@ function exportMarginScenariosCsv() {
     const qcomMonthlyGap = Math.round((qcomNetUnit - ownUpiNet) * monthlyOrd);
     const qcomMrpDenom = (1 / (1 + gstPct / 100)) - (qcomEffTakePct / 100) - 0.15;
     const minSafeQcomMrp = qcomMrpDenom > 0 ? Math.ceil((cogs + pack + qcomInward) / qcomMrpDenom) : 0;
+    const promoCouponRaw = Number(f.mmPromoCouponPct);
+    const promoCouponPct = Number.isFinite(promoCouponRaw) ? Math.min(80, Math.max(0, promoCouponRaw)) : 15;
+    const promoPrepaidRaw = Number(f.mmPromoPrepaidPct);
+    const promoPrepaidPct = Number.isFinite(promoPrepaidRaw) ? Math.min(30, Math.max(0, promoPrepaidRaw)) : 5;
+    const stackedSell = sell * (1 - promoCouponPct / 100) * (1 - promoPrepaidPct / 100);
+    const promoGstAmt = stackedSell - (stackedSell / (1 + gstPct / 100));
+    const promoNetUnit = stackedSell - cogs - ship - pack - (stackedSell * (feePct / 100)) - (stackedSell * (mktFeePct / 100)) - promoGstAmt;
+    const promoNetMarginPct = stackedSell > 0 ? (promoNetUnit / stackedSell) * 100 : 0;
+    const monthlyPromoLost = Math.round((ownUpiNet - promoNetUnit) * monthlyOrd);
 
     const row = [
       item.label || 'Saved SKU',
@@ -989,7 +999,13 @@ function exportMarginScenariosCsv() {
       qcomInward.toFixed(2),
       qcomNetUnit.toFixed(2),
       qcomMonthlyGap.toFixed(0),
-      minSafeQcomMrp > 0 ? minSafeQcomMrp.toFixed(0) : 'N/A'
+      minSafeQcomMrp > 0 ? minSafeQcomMrp.toFixed(0) : 'N/A',
+      promoCouponPct.toFixed(1),
+      promoPrepaidPct.toFixed(1),
+      stackedSell.toFixed(2),
+      promoNetUnit.toFixed(2),
+      promoNetMarginPct.toFixed(1),
+      monthlyPromoLost.toFixed(0)
     ].map(escapeCsvCell);
 
     lines.push(row.join(','));
@@ -4195,6 +4211,71 @@ function calcMargin() {
     }
   }
 
+  // Promo-Stacking & Prepaid-Discount Margin Erosion Guard
+  const promoCouponRaw = Number(document.getElementById('mmPromoCouponPct')?.value);
+  const promoCouponPct = Number.isFinite(promoCouponRaw) ? Math.min(80, Math.max(0, promoCouponRaw)) : 15;
+  const promoPrepaidRaw = Number(document.getElementById('mmPromoPrepaidPct')?.value);
+  const promoPrepaidPct = Number.isFinite(promoPrepaidRaw) ? Math.min(30, Math.max(0, promoPrepaidRaw)) : 5;
+  const stackedSell = sell * (1 - promoCouponPct / 100) * (1 - promoPrepaidPct / 100);
+  const combinedDiscPct = sell > 0 ? ((sell - stackedSell) / sell) * 100 : 0;
+  const promoFee = stackedSell * (feePct / 100);
+  const promoMktFee = stackedSell * (mktFeePct / 100);
+  const promoGst = stackedSell - (stackedSell / (1 + gstPct / 100));
+  const promoNetUnit = stackedSell - cogs - ship - pack - promoFee - promoMktFee - promoGst;
+  const promoMarginPct = stackedSell > 0 ? (promoNetUnit / stackedSell) * 100 : 0;
+  const promoLossPerUnit = prepaidProfitAtZeroDisc - promoNetUnit;
+  const monthlyPromoLost = Math.round(promoLossPerUnit * monthlyOrders);
+
+  const promoEffEl = document.getElementById('mmPromoEffPrice');
+  if (promoEffEl) promoEffEl.textContent = `${cur}${stackedSell.toFixed(2)}`;
+
+  const promoCombEl = document.getElementById('mmPromoCombinedPct');
+  if (promoCombEl) promoCombEl.textContent = `${combinedDiscPct.toFixed(1)}%`;
+
+  const promoNetEl = document.getElementById('mmPromoNetUnit');
+  if (promoNetEl) {
+    const pSign = promoNetUnit < 0 ? '-' : '';
+    promoNetEl.textContent = `${pSign}${cur}${Math.abs(promoNetUnit).toFixed(2)}`;
+    promoNetEl.style.color = promoNetUnit >= 0 ? '#0f172a' : 'var(--danger)';
+  }
+
+  const promoMarginEl = document.getElementById('mmPromoNetMargin');
+  if (promoMarginEl) {
+    promoMarginEl.textContent = `${promoMarginPct.toFixed(1)}%`;
+    promoMarginEl.style.color = promoMarginPct >= 10 ? '#059669' : (promoMarginPct >= 0 ? '#b45309' : 'var(--danger)');
+  }
+
+  const promoLostEl = document.getElementById('mmPromoMonthlyLost');
+  if (promoLostEl) {
+    if (monthlyPromoLost >= 0) {
+      promoLostEl.textContent = `-${cur}${monthlyPromoLost.toLocaleString('en-IN')}/mo lost vs Clean MRP`;
+      promoLostEl.style.color = monthlyPromoLost > 0 ? '#b91c1c' : '#059669';
+    } else {
+      promoLostEl.textContent = `+${cur}${Math.abs(monthlyPromoLost).toLocaleString('en-IN')}/mo vs Clean MRP`;
+      promoLostEl.style.color = '#059669';
+    }
+  }
+
+  const promoVerdictEl = document.getElementById('mmPromoVerdict');
+  if (promoVerdictEl) {
+    const denom10 = (1 / (1 + gstPct / 100)) - (feePct / 100) - (mktFeePct / 100) - 0.10;
+    const minSafeStackedSell = denom10 > 0 ? (cogs + ship + pack) / denom10 : 0;
+    const upiFactor = 1 - (promoPrepaidPct / 100);
+    const maxSafeCoupon = (sell > 0 && upiFactor > 0 && denom10 > 0)
+      ? Math.max(0, Math.floor((1 - (minSafeStackedSell / (sell * upiFactor))) * 100))
+      : 0;
+    if (promoNetUnit <= 0) {
+      promoVerdictEl.textContent = `MARGIN WIPEOUT: Stacking ${promoCouponPct}% coupon + ${promoPrepaidPct}% UPI off drops net profit to -${cur}${Math.abs(promoNetUnit).toFixed(2)}/unit. Cap coupon at ${maxSafeCoupon}% when prepaid UPI off is active.`;
+      promoVerdictEl.style.color = 'var(--danger)';
+    } else if (promoMarginPct < 10) {
+      promoVerdictEl.textContent = `THIN POST-PROMO MARGIN: Erodes ${cur}${promoLossPerUnit.toFixed(2)}/unit (${promoMarginPct.toFixed(1)}% net left). Cap stackable coupon at ${maxSafeCoupon}% to hold a 10% net floor.`;
+      promoVerdictEl.style.color = '#b45309';
+    } else {
+      promoVerdictEl.textContent = `SURVIVABLE STACK: Leaves ${cur}${promoNetUnit.toFixed(2)}/unit (${promoMarginPct.toFixed(1)}% net) after ${combinedDiscPct.toFixed(1)}% combined discount (erodes ${cur}${promoLossPerUnit.toFixed(2)}/unit vs Clean MRP; max safe coupon ${maxSafeCoupon}%).`;
+      promoVerdictEl.style.color = '#065f46';
+    }
+  }
+
 }
 calcMargin();
 
@@ -4356,6 +4437,10 @@ function buildMarginMintBriefText() {
   const qcomNetText = document.getElementById('mmQcomNetUnit')?.textContent?.trim() || '';
   const qcomSafeMrpText = document.getElementById('mmQcomSafeMrp')?.textContent?.trim() || '';
   const qcomGapText = document.getElementById('mmQcomMonthlyGap')?.textContent?.trim() || '';
+  const promoEffText = document.getElementById('mmPromoEffPrice')?.textContent?.trim() || '';
+  const promoNetText = document.getElementById('mmPromoNetUnit')?.textContent?.trim() || '';
+  const promoMarginText = document.getElementById('mmPromoNetMargin')?.textContent?.trim() || '';
+  const promoLostText = document.getElementById('mmPromoMonthlyLost')?.textContent?.trim() || '';
 
   return [
     `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
@@ -4368,6 +4453,7 @@ function buildMarginMintBriefText() {
     ...(guardText ? [`• ${guardText}`] : []),
     ...(chSaveText ? [`• Own-Site CM2 (${ownCm2Text}) vs Marketplace 22%+GST (${mktNetText}): ${chSaveText}`] : []),
     ...(qcomTakeText ? [`• Q-Com (${qcomTakeText} eff. take): ${qcomNetText}/unit (${qcomGapText}) | Min Safe Q-Com MRP: ${qcomSafeMrpText}`] : []),
+    ...(promoEffText ? [`• Stacked Promo (${promoEffText} eff. price): ${promoNetText}/unit (${promoMarginText} net, ${promoLostText})`] : []),
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
 }
