@@ -6275,6 +6275,9 @@ function computeShipPulseMetrics() {
   const orders = Math.max(0, Math.round(gVal('shpOrders', 600)));
   const tokenDeposit = Math.max(0, gVal('shpTokenDeposit', 99));
   const tokenRtoDrop = Math.max(0, Math.min(90, gVal('shpTokenRtoDrop', 45)));
+  const weightDisputePct = Math.max(0, Math.min(100, gVal('shpWeightDisputePct', 6)));
+  const disputeSurcharge = Math.max(0, gVal('shpDisputeSurcharge', 42));
+  const ndrRecoveryPct = Math.max(0, Math.min(90, gVal('shpNdrRecoveryPct', 32)));
 
   const volWeight = (length * width * height) / divisor;
   const chargeableWeight = Math.max(deadWeight, volWeight);
@@ -6320,16 +6323,27 @@ function computeShipPulseMetrics() {
   const monthlyPartialCodRecovery = tokenDeposit > 0 ? Math.round(partialCodReverseSaved + partialCodTokenOffset) : 0;
   const annualPartialCodRecovery = monthlyPartialCodRecovery * 12;
 
+  const disputeOrders = orders * (weightDisputePct / 100);
+  const monthlyDisputeLeakage = Math.round(disputeOrders * disputeSurcharge);
+  const grossRtoOrders = orders * (rtoRate / 100);
+  const ndrOrdersSaved = grossRtoOrders * (ndrRecoveryPct / 100);
+  const ndrReverseFreightSaved = ndrOrdersSaved * forwardCost;
+  const netDeliveredOrders = Math.max(0, orders - (grossRtoOrders - ndrOrdersSaved));
+  const netMonthlyFreight = Math.max(0, monthlySpend + monthlyDisputeLeakage - ndrReverseFreightSaved);
+  const netTrueFreightPerDelivered = netDeliveredOrders > 0 ? netMonthlyFreight / netDeliveredOrders : 0;
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
     codShare, codFee, rtoRate, orders, tokenDeposit, tokenRtoDrop,
+    weightDisputePct, disputeSurcharge, ndrRecoveryPct,
     volWeight, chargeableWeight, chargeableGrams, slabCount, slabGrams, forwardCost,
     blendedCodFee, rtoReverseDrag, blendedLogistics, monthlySpend,
     heightTrimAnnualSavings, slabStatus, isVolOvercharge,
     gramsToNextSlab, gramsOverPrevSlab, monthlySlabStepDelta,
     codOrders, codRtoDragPerCodOrder, codRtoPerCodOrder,
     breakEvenPrepaidDiscount, gatedCodOrders, monthlyCodGuardSavings,
-    partialCodNewRtoRate, partialCodRtoAvoided, monthlyPartialCodRecovery, annualPartialCodRecovery
+    partialCodNewRtoRate, partialCodRtoAvoided, monthlyPartialCodRecovery, annualPartialCodRecovery,
+    disputeOrders, monthlyDisputeLeakage, ndrOrdersSaved, ndrReverseFreightSaved, netTrueFreightPerDelivered
   };
 }
 
@@ -6429,6 +6443,36 @@ function calcShipPulse() {
     }
   }
 
+  const wdGuardEl = document.getElementById('spWeightDisputeGuard');
+  if (wdGuardEl) {
+    if (m.orders <= 0) {
+      wdGuardEl.textContent = 'Weight-Dispute & NDR Recovery Guard: Enter monthly order volume to model courier weight-discrepancy leakage and WhatsApp NDR recovery.';
+      wdGuardEl.style.background = '#f8fafc';
+      wdGuardEl.style.borderColor = 'var(--border)';
+      wdGuardEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      wdGuardEl.textContent =
+        'Weight-Dispute & NDR Recovery Guard: Monthly Dispute Leakage ' + shpFmtInr(m.monthlyDisputeLeakage) +
+        ' (' + Math.round(m.disputeOrders).toLocaleString('en-IN') + ' parcels @ ' + shpFmtInr(m.disputeSurcharge) +
+        ') | WhatsApp NDR Saved: ' + Math.round(m.ndrOrdersSaved).toLocaleString('en-IN') + ' orders/mo (' +
+        shpFmtInr(m.ndrReverseFreightSaved) + ' reverse freight saved) | Net True Freight / Delivered Order: ' +
+        shpFmtInr(m.netTrueFreightPerDelivered) + '.';
+      if (m.weightDisputePct >= 8) {
+        wdGuardEl.style.background = '#fef2f2';
+        wdGuardEl.style.borderColor = '#fecaca';
+        wdGuardEl.style.color = '#991b1b';
+      } else if (m.weightDisputePct >= 4) {
+        wdGuardEl.style.background = '#fffbeb';
+        wdGuardEl.style.borderColor = '#fde68a';
+        wdGuardEl.style.color = '#92400e';
+      } else {
+        wdGuardEl.style.background = '#ecfdf5';
+        wdGuardEl.style.borderColor = '#a7f3d0';
+        wdGuardEl.style.color = '#065f46';
+      }
+    }
+  }
+
   const noteEl = document.getElementById('shpActionNote');
   if (noteEl) {
     if (m.heightTrimAnnualSavings > 0) {
@@ -6477,7 +6521,7 @@ function saveShipPulseBox() {
   const entry = {
     name: m.name, length: m.length, width: m.width, height: m.height,
     deadWeight: m.deadWeight, divisor: m.divisor, baseRate: m.baseRate, addonRate: m.addonRate,
-    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop,
+    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop, weightDisputePct: m.weightDisputePct, disputeSurcharge: m.disputeSurcharge, ndrRecoveryPct: m.ndrRecoveryPct,
     slabGrams: m.slabGrams, blendedLogistics: Math.round(m.blendedLogistics),
     savedAt: Date.now()
   };
@@ -6508,6 +6552,9 @@ function loadShipPulseBox(idx) {
   setVal('shpOrders', item.orders);
   setVal('shpTokenDeposit', item.tokenDeposit !== undefined ? item.tokenDeposit : 99);
   setVal('shpTokenRtoDrop', item.tokenRtoDrop !== undefined ? item.tokenRtoDrop : 45);
+  setVal('shpWeightDisputePct', item.weightDisputePct !== undefined ? item.weightDisputePct : 6);
+  setVal('shpDisputeSurcharge', item.disputeSurcharge !== undefined ? item.disputeSurcharge : 42);
+  setVal('shpNdrRecoveryPct', item.ndrRecoveryPct !== undefined ? item.ndrRecoveryPct : 32);
   shpSimBaseline = null;
   const simB = document.getElementById('shpSimBanner'); if (simB) { simB.style.display = 'none'; simB.textContent = ''; }
   const simR = document.getElementById('shpSimResetBtn'); if (simR) simR.style.display = 'none';
@@ -6540,7 +6587,8 @@ function exportShipPulseCsv() {
     'SKU / Box Name', 'L (cm)', 'W (cm)', 'H (cm)', 'Dead Weight (kg)', 'Volumetric Weight (kg)',
     'Billing Slab (g)', 'Forward Rate (INR)', 'Blended COD + RTO / Order (INR)',
     'Monthly Spend (INR)', '1-cm Height Trim Annual Savings (INR)', 'Slab Status',
-    'Partial-COD Token (INR)', 'Token RTO Drop (%)', 'Partial-COD Monthly Recovery (INR)', 'Partial-COD Annual Recovery (INR)'
+    'Partial-COD Token (INR)', 'Token RTO Drop (%)', 'Partial-COD Monthly Recovery (INR)', 'Partial-COD Annual Recovery (INR)',
+    'Weight-Dispute Rate (%)', 'Dispute Surcharge (INR)', 'Monthly Dispute Leakage (INR)', 'WhatsApp NDR Recovery (%)', 'NDR Orders Saved / Mo', 'Net True Freight / Delivered Order (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(item => {
@@ -6578,11 +6626,20 @@ function exportShipPulseCsv() {
     const fRto = cOrd * (rr / 100);
     const pRto = cOrd * ((rr * (1 - trd / 100)) / 100);
     const pRec = td > 0 ? Math.round(Math.max(0, fRto - pRto) * fwd + pRto * Math.min(td, fwd * 2)) : 0;
+    const wdp = Math.max(0, Math.min(100, parseFloat(item.weightDisputePct !== undefined ? item.weightDisputePct : 6) || 0));
+    const dsc = Math.max(0, parseFloat(item.disputeSurcharge !== undefined ? item.disputeSurcharge : 42) || 0);
+    const nrp = Math.max(0, Math.min(90, parseFloat(item.ndrRecoveryPct !== undefined ? item.ndrRecoveryPct : 32) || 0));
+    const dLeak = Math.round(ord * (wdp / 100) * dsc);
+    const gRto = ord * (rr / 100);
+    const nSaved = gRto * (nrp / 100);
+    const nDel = Math.max(0, ord - (gRto - nSaved));
+    const nTrue = nDel > 0 ? Math.round(Math.max(0, msp + dLeak - nSaved * fwd) / nDel) : 0;
 
     rows.push([
       item.name || 'Box Spec', l, w, h, dw.toFixed(3), vw.toFixed(3),
       sg, Math.round(fwd), Math.round(bl), Math.round(msp), Math.round(sav), st,
-      Math.round(td), trd, pRec, pRec * 12
+      Math.round(td), trd, pRec, pRec * 12,
+      wdp, Math.round(dsc), dLeak, nrp, Math.round(nSaved), nTrue
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -6607,7 +6664,8 @@ function buildShipPulseBriefText(m) {
     'Next-Slab Headroom: ' + m.gramsToNextSlab + 'g before ' + (m.slabGrams + 500) + 'g slab (1-slab step = ' + shpFmtInr(m.monthlySlabStepDelta) + '/mo)',
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings),
     'Prepaid-Only Pin-Code Guard: COD Fee + RTO Gap ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + ') | Gating Top 25% High-RTO COD Pin Codes Saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/mo',
-    'Partial-COD UPI Token Guard (' + shpFmtInr(m.tokenDeposit) + ' Token): RTO drops ' + m.rtoRate.toFixed(1) + '% -> ' + m.partialCodNewRtoRate.toFixed(1) + '% | Net Cash Saved: ' + shpFmtInr(m.monthlyPartialCodRecovery) + '/mo (' + shpFmtInr(m.annualPartialCodRecovery) + '/yr)'
+    'Partial-COD UPI Token Guard (' + shpFmtInr(m.tokenDeposit) + ' Token): RTO drops ' + m.rtoRate.toFixed(1) + '% -> ' + m.partialCodNewRtoRate.toFixed(1) + '% | Net Cash Saved: ' + shpFmtInr(m.monthlyPartialCodRecovery) + '/mo (' + shpFmtInr(m.annualPartialCodRecovery) + '/yr)',
+    'Weight-Dispute & NDR Recovery Guard: Monthly Dispute Leakage ' + shpFmtInr(m.monthlyDisputeLeakage) + ' (' + m.weightDisputePct.toFixed(1) + '% @ ' + shpFmtInr(m.disputeSurcharge) + ') | WhatsApp NDR Saved: ' + Math.round(m.ndrOrdersSaved) + ' orders/mo | Net True Freight / Delivered Order: ' + shpFmtInr(m.netTrueFreightPerDelivered)
   ].join('\n');
 }
 
