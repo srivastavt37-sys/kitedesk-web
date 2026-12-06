@@ -39,6 +39,7 @@
     "Order-1 vs Repeat Profit Split and WhatsApp Retention ROI",
     "+5% Repeat Rate Uplift Simulator showing extra monthly and annual net profit",
     "3 Indian D2C category presets (Skincare Refill, Specialty Coffee, Apparel/Footwear)",
+    "WhatsApp Referral Loop & Blended CAC-Offset Guard (₹150-₹250 dual-sided UPI/credit reward math)",
     "localStorage saved cohort scenarios, CSV export, and 1-Tap WhatsApp Retention Brief"
   ]
 }
@@ -136,9 +137,15 @@
               <input type="number" class="mono-input" id="rpRepeatAov" value="1349" min="0" step="50" oninput="calcRetainPulse()" />
             </label>
           </div>
-          <div class="form-row" style="margin-top:8px;">
-            <label>WhatsApp Broadcasts / Customer / Month (Meta India &#8377;0.9204/msg incl. 18% GST)
+          <div class="form-row form-row-3" style="margin-top:8px;">
+            <label>WA Broadcasts / Buyer / Mo (&#8377;0.9204/msg)
               <input type="number" class="mono-input" id="rpWaMsgsPerMonth" value="4" min="0" max="30" step="1" oninput="calcRetainPulse()" />
+            </label>
+            <label>Organic Referral Share (% Active Repeat)
+              <input type="number" class="mono-input" id="rpReferralSharePct" value="12" min="0" max="100" step="1" oninput="calcRetainPulse()" />
+            </label>
+            <label>Dual-Sided Reward (&#8377; UPI / Credit)
+              <input type="number" class="mono-input" id="rpReferralReward" value="200" min="0" max="2000" step="25" oninput="calcRetainPulse()" />
             </label>
           </div>
           <p class="muted" style="margin:0;">12-Month Net Contribution LTV subtracts Acquisition CAC and per-buyer WhatsApp/retention spend from total gross contribution across Order 1 and repeat orders.</p>
@@ -165,6 +172,8 @@
           </div>
 
           <div id="rpFreqChurnGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:10px;"></div>
+
+          <div id="rpReferralOffsetGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:8px;"></div>
 
           <div id="rpSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
 

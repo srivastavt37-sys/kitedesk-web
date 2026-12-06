@@ -7302,7 +7302,9 @@ const RP_PRESETS = {
     repeatRate: 28,
     repeatOrders: 2.2,
     repeatAov: 1349,
-    waMsgsPerMonth: 4
+    waMsgsPerMonth: 4,
+    referralSharePct: 12,
+    referralReward: 200
   },
   specialty_coffee: {
     label: 'Specialty Coffee (30d)',
@@ -7314,7 +7316,9 @@ const RP_PRESETS = {
     repeatRate: 36,
     repeatOrders: 3.1,
     repeatAov: 749,
-    waMsgsPerMonth: 3
+    waMsgsPerMonth: 3,
+    referralSharePct: 16,
+    referralReward: 150
   },
   apparel_footwear: {
     label: 'Apparel / Footwear (90d)',
@@ -7326,7 +7330,9 @@ const RP_PRESETS = {
     repeatRate: 19,
     repeatOrders: 1.5,
     repeatAov: 1999,
-    waMsgsPerMonth: 2
+    waMsgsPerMonth: 2,
+    referralSharePct: 8,
+    referralReward: 250
   }
 };
 
@@ -7344,6 +7350,8 @@ function applyRetainPulsePreset(key, btn) {
   setVal('rpRepeatOrders', p.repeatOrders);
   setVal('rpRepeatAov', p.repeatAov);
   setVal('rpWaMsgsPerMonth', p.waMsgsPerMonth);
+  setVal('rpReferralSharePct', p.referralSharePct !== undefined ? p.referralSharePct : 12);
+  setVal('rpReferralReward', p.referralReward !== undefined ? p.referralReward : 200);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcRetainPulse();
@@ -7368,6 +7376,10 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const retentionSpend = Math.max(0, parseFloat(document.getElementById('rpRetentionSpend')?.value) || 0);
   const rawWaMsgs = parseFloat(document.getElementById('rpWaMsgsPerMonth')?.value);
   const waMsgsPerMonth = Math.max(0, Math.min(30, Number.isFinite(rawWaMsgs) ? rawWaMsgs : 4));
+  const rawRefShare = parseFloat(document.getElementById('rpReferralSharePct')?.value);
+  const referralSharePct = Math.max(0, Math.min(100, Number.isFinite(rawRefShare) ? rawRefShare : 12));
+  const rawRefReward = parseFloat(document.getElementById('rpReferralReward')?.value);
+  const referralReward = Math.max(0, Math.min(5000, Number.isFinite(rawRefReward) ? rawRefReward : 200));
 
   const mFrac = marginPct / 100;
   const rFrac = repeatRate / 100;
@@ -7444,10 +7456,28 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const netIncrementalRepeatAnnual = netIncrementalRepeatMonthly * 12;
   const waCadenceStatus = waMsgsPerMonth === 0 ? 'PAUSED' : (waMsgsPerMonth <= 4 ? 'OPTIMAL' : (waMsgsPerMonth <= 7 ? 'FATIGUE WATCH' : 'HIGH CHURN'));
 
+  const referredNewBuyers = activeRepeatBase * (referralSharePct / 100);
+  const totalAcquiredBuyers = newBuyers + referredNewBuyers;
+  const paidAcqSpend = cac * newBuyers;
+  const referralRewardCost = referredNewBuyers * referralReward;
+  const blendedCac = totalAcquiredBuyers > 0 ? (paidAcqSpend + referralRewardCost) / totalAcquiredBuyers : cac;
+  const blendedCacDropInr = Math.max(0, cac - blendedCac);
+  const blendedCacDropPct = cac > 0 ? (blendedCacDropInr / cac) * 100 : 0;
+  const referredOrder1NetProfit = referredNewBuyers * (order1GrossContribPerBuyer - referralReward);
+  const netMonthlyProfitAfterReferrals = netCohortProfit + referredOrder1NetProfit;
+  const referralGuardStatus = referralSharePct === 0
+    ? 'PAUSED'
+    : (referralReward > order1GrossContribPerBuyer || blendedCacDropInr <= 0
+      ? 'REWARD > O1 MARGIN'
+      : (blendedCacDropPct < 5 ? 'LOW LEVERAGE' : 'CAC OFFSET ACTIVE'));
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
     waMsgsPerMonth, activeRepeatBase, waMonthlyCost, optOutFatiguePct, fatigueLossMonthly,
     netIncrementalRepeatMonthly, netIncrementalRepeatAnnual, waCadenceStatus,
+    referralSharePct, referralReward, referredNewBuyers, totalAcquiredBuyers,
+    referralRewardCost, blendedCac, blendedCacDropInr, blendedCacDropPct,
+    referredOrder1NetProfit, netMonthlyProfitAfterReferrals, referralGuardStatus,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
     order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
     paybackMonths, paybackLabel, maxSafeMonthlyRetentionBudget, maxSafePerRetainedBuyer, overRetentionCap,
@@ -7508,6 +7538,28 @@ function calcRetainPulse() {
     }
   }
 
+  const refGuardEl = document.getElementById('rpReferralOffsetGuard');
+  if (refGuardEl) {
+    if (m.referralSharePct === 0) {
+      refGuardEl.style.background = '#f1f5f9';
+      refGuardEl.style.borderColor = '#cbd5e1';
+      refGuardEl.style.color = '#334155';
+      refGuardEl.innerHTML = '<strong>WhatsApp Referral Loop &amp; Blended CAC-Offset Guard (PAUSED):</strong> 0% referral share. Set 8%&ndash;16% of active repeat buyers with a &#8377;150&ndash;&#8377;250 dual-sided UPI/store-credit reward to lower blended CAC.';
+    } else {
+      const isRisk = m.referralReward > (m.order1Aov * (m.marginPct / 100)) || m.blendedCacDropInr <= 0;
+      const isLow = !isRisk && m.blendedCacDropPct < 5;
+      refGuardEl.style.background = isRisk ? '#fef2f2' : (isLow ? '#fffbeb' : '#ecfdf5');
+      refGuardEl.style.borderColor = isRisk ? '#fecaca' : (isLow ? '#fde68a' : '#a7f3d0');
+      refGuardEl.style.color = isRisk ? '#991b1b' : (isLow ? '#92400e' : '#065f46');
+      refGuardEl.innerHTML =
+        '<strong>WhatsApp Referral Loop &amp; Blended CAC-Offset Guard (' + escapeHtml(m.referralGuardStatus) + '):</strong> ' +
+        '<strong>' + escapeHtml(m.referredNewBuyers.toFixed(1)) + ' referred buyers/mo</strong> (' + escapeHtml(m.referralSharePct.toFixed(0)) + '% of ' + escapeHtml(Math.round(m.activeRepeatBase).toLocaleString('en-IN')) + ' active repeat) at ' +
+        '<strong>' + escapeHtml(rpFmtInr(m.referralReward)) + '</strong> reward (' + escapeHtml(rpFmtInr(m.referralRewardCost)) + '/mo total) &bull; ' +
+        'Blended CAC: <strong>' + escapeHtml(rpFmtInr(m.blendedCac)) + '</strong> (-' + escapeHtml(rpFmtInr(m.blendedCacDropInr)) + ' / -' + escapeHtml(m.blendedCacDropPct.toFixed(1)) + '%) &rarr; ' +
+        'Net Monthly Profit After Referrals: <strong>' + escapeHtml(rpFmtInr(m.netMonthlyProfitAfterReferrals)) + '/mo</strong>.';
+    }
+  }
+
   const noteEl = document.getElementById('rpActionNote');
   if (noteEl) {
     noteEl.textContent = 'Each cohort of ' + m.newBuyers + ' buyers generates ' + rpFmtInr(m.netCohortProfit) + ' 12-month net profit (' + rpFmtInr(m.netLtv12m) + ' net LTV/buyer). Lifting repeat rate by +5% adds ' + rpFmtInr(m.upliftMonthlyProfit) + '/mo.';
@@ -7549,7 +7601,7 @@ function saveRetainPulseCohort() {
   const entry = {
     label: m.label, newBuyers: m.newBuyers, order1Aov: m.order1Aov, marginPct: m.marginPct,
     repeatRate: m.repeatRate, repeatOrders: m.repeatOrders, repeatAov: m.repeatAov,
-    cac: m.cac, retentionSpend: m.retentionSpend, waMsgsPerMonth: m.waMsgsPerMonth, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
+    cac: m.cac, retentionSpend: m.retentionSpend, waMsgsPerMonth: m.waMsgsPerMonth, referralSharePct: m.referralSharePct, referralReward: m.referralReward, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
   list.unshift(entry);
@@ -7574,6 +7626,8 @@ function loadRetainPulseCohort(idx) {
   setVal('rpCac', item.cac);
   setVal('rpRetentionSpend', item.retentionSpend);
   setVal('rpWaMsgsPerMonth', item.waMsgsPerMonth !== undefined ? item.waMsgsPerMonth : 4);
+  setVal('rpReferralSharePct', item.referralSharePct !== undefined ? item.referralSharePct : 12);
+  setVal('rpReferralReward', item.referralReward !== undefined ? item.referralReward : 200);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   calcRetainPulse();
 }
@@ -7604,6 +7658,8 @@ function exportRetainPulseCsv() {
     'Repeat Rate (%)', 'Repeat Orders / Retained', 'Repeat AOV (INR)', 'CAC (INR)',
     'Monthly Retention Spend (INR)', 'WA Msgs/Mo', 'WA Cost (INR/mo)', 'Opt-Out Fatigue (%)',
     'Net Repeat Margin After WA & Churn (INR/mo)', 'Net Repeat Margin (INR/yr)',
+    'Referral Share (%)', 'Referral Reward (INR)', 'Referred Buyers/Mo', 'Blended CAC (INR)',
+    'CAC Drop (%)', 'Net Monthly Profit After Referrals (INR)',
     '12M Net LTV (INR)', 'LTV:CAC Ratio', 'Retention ROI',
     'Net Cohort Profit (INR)', '+5% Uplift Profit/Mo (INR)'
   ];
@@ -7625,13 +7681,22 @@ function exportRetainPulseCsv() {
     const waCost = (nb * rr * 12) * wm * 0.9204;
     const fatPct = wm === 0 ? 0 : (wm <= 2 ? 1.5 : (wm <= 4 ? 3.0 : Math.min(45, 3.0 + (wm - 4) * 3.5)));
     const netRepMo = repProf - waCost - (repProf * (fatPct / 100));
+    const refShare = Math.max(0, Math.min(100, Number.isFinite(parseFloat(item.referralSharePct)) ? parseFloat(item.referralSharePct) : 12));
+    const refRew = Math.max(0, Math.min(5000, Number.isFinite(parseFloat(item.referralReward)) ? parseFloat(item.referralReward) : 200));
+    const refBuyers = (nb * rr * 12) * (refShare / 100);
+    const totBuyers = nb + refBuyers;
+    const bCac = totBuyers > 0 ? ((cac * nb) + (refBuyers * refRew)) / totBuyers : cac;
+    const cacDropPct = cac > 0 ? (Math.max(0, cac - bCac) / cac) * 100 : 0;
     const rRoi = rs > 0 ? repProf / rs : 0;
     const netProf = (o1 * mp - cac) * nb + repProf - rs;
+    const netProfAfterRef = netProf + (refBuyers * ((o1 * mp) - refRew));
     const upProf = Math.max(0, (Math.min(1, rr + 0.05) - rr) * ro * ra * mp * nb);
     rows.push([
       item.label || 'Cohort', Math.round(nb), Math.round(o1), Math.round(mp * 100),
       Math.round(rr * 100), ro, Math.round(ra), Math.round(cac), Math.round(rs),
       wm, Math.round(waCost), fatPct.toFixed(1) + '%', Math.round(netRepMo), Math.round(netRepMo * 12),
+      refShare.toFixed(0), Math.round(refRew), refBuyers.toFixed(1), Math.round(bCac),
+      cacDropPct.toFixed(1) + '%', Math.round(netProfAfterRef),
       Math.round(nLtv), ratio.toFixed(1) + 'x', rRoi.toFixed(1) + 'x', Math.round(netProf), Math.round(upProf)
     ].map(escapeCsvCell).join(','));
   });
@@ -7658,7 +7723,8 @@ function buildRetainPulseBriefText(m) {
     '+5% Repeat Rate Uplift: +' + rpFmtInr(m.upliftMonthlyProfit) + '/mo (+' + rpFmtInr(m.upliftAnnualProfit) + '/yr extra net profit)',
     'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)',
     '90-Day Cohort Cash Flow: ' + rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash',
-    'WA Cadence & Churn Guard (' + m.waCadenceStatus + '): ' + m.waMsgsPerMonth + ' msgs/mo @ ₹0.9204/msg = ' + rpFmtInr(m.waMonthlyCost) + '/mo | Fatigue ' + m.optOutFatiguePct.toFixed(1) + '% -> Net Repeat Margin: ' + rpFmtInr(m.netIncrementalRepeatMonthly) + '/mo (' + rpFmtInr(m.netIncrementalRepeatAnnual) + '/yr)'
+    'WA Cadence & Churn Guard (' + m.waCadenceStatus + '): ' + m.waMsgsPerMonth + ' msgs/mo @ ₹0.9204/msg = ' + rpFmtInr(m.waMonthlyCost) + '/mo | Fatigue ' + m.optOutFatiguePct.toFixed(1) + '% -> Net Repeat Margin: ' + rpFmtInr(m.netIncrementalRepeatMonthly) + '/mo (' + rpFmtInr(m.netIncrementalRepeatAnnual) + '/yr)',
+    'Referral Loop & Blended CAC-Offset (' + m.referralGuardStatus + '): ' + m.referredNewBuyers.toFixed(1) + ' referred buyers/mo @ ' + rpFmtInr(m.referralReward) + ' reward -> Blended CAC ' + rpFmtInr(m.blendedCac) + ' (-' + rpFmtInr(m.blendedCacDropInr) + ' / -' + m.blendedCacDropPct.toFixed(1) + '%) | Net Monthly Profit After Referrals: ' + rpFmtInr(m.netMonthlyProfitAfterReferrals) + '/mo'
   ].join('\n');
 }
 
