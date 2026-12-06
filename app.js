@@ -4663,7 +4663,8 @@ const CP_SAVED_KEY = 'kitedesk_cashpulse_snapshots_v1';
 const CP_FIELD_IDS = [
   'cpOpeningBank', 'cpMonthlyRev', 'cpCodShare', 'cpCodLag',
   'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve',
-  'cpMktShare', 'cpMktReservePct', 'cpMktLagDays'
+  'cpMktShare', 'cpMktReservePct', 'cpMktLagDays',
+  'cpTredsMonthlyInv', 'cpTredsRatePct', 'cpTredsTenorDays', 'cpSupplierEarlyPct'
 ];
 
 function cpNum(id) {
@@ -4765,11 +4766,35 @@ function computeCashPulseMetrics() {
     mktRunwayImpactDays = Math.max(0, baseRunway - mktAdjRunway);
   }
 
+  const tredsMonthlyInv = cpNum('cpTredsMonthlyInv');
+  const tredsRatePct = Math.min(36, cpNum('cpTredsRatePct'));
+  const tredsTenorDays = Math.max(1, Math.min(180, cpNum('cpTredsTenorDays') || 30));
+  const supplierEarlyPct = Math.min(15, cpNum('cpSupplierEarlyPct'));
+  const tredsOdMonthlyCost = tredsMonthlyInv * 0.16 * (tredsTenorDays / 365);
+  const tredsFeeMonthlyCost = tredsMonthlyInv * (tredsRatePct / 100) * (tredsTenorDays / 365);
+  const tredsMonthlySpreadSaved = tredsOdMonthlyCost - tredsFeeMonthlyCost;
+  const tredsAnnualSpreadSaved = tredsMonthlySpreadSaved * 12;
+  const earlyPayDaysSaved = tredsTenorDays > 10 ? (tredsTenorDays - 10) : tredsTenorDays;
+  const impliedEarlyPayApr = supplierEarlyPct > 0 ? (supplierEarlyPct / (100 - supplierEarlyPct)) * (365 / earlyPayDaysSaved) * 100 : 0;
+  const earlyPayGrossMonthly = tredsMonthlyInv * (supplierEarlyPct / 100);
+  let tredsVerdict = 'DISCOUNT VIA TREDS';
+  if (tredsMonthlyInv <= 0) {
+    tredsVerdict = 'NO B2B INVOICES';
+  } else if (supplierEarlyPct > 0 && impliedEarlyPayApr > Math.max(tredsRatePct, 16)) {
+    const pctLbl = supplierEarlyPct % 1 === 0 ? supplierEarlyPct.toFixed(0) : supplierEarlyPct.toFixed(1);
+    tredsVerdict = 'TAKE ' + pctLbl + '% EARLY-PAY';
+  } else if (tredsRatePct >= 16) {
+    tredsVerdict = 'HOLD / USE OWN CASH';
+  }
+
   return {
     openingBank, monthlyRev, codShare, codLag,
     adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
     mktShare, mktReservePct, mktLagDays, mktLagLocked, mktReserveLocked, mktTotalLocked,
     mktOdAnnualCost, mktOdMonthlyCost, mktRunwayImpactDays,
+    tredsMonthlyInv, tredsRatePct, tredsTenorDays, supplierEarlyPct,
+    tredsOdMonthlyCost, tredsFeeMonthlyCost, tredsMonthlySpreadSaved, tredsAnnualSpreadSaved,
+    earlyPayDaysSaved, impliedEarlyPayApr, earlyPayGrossMonthly, tredsVerdict,
     dailyRev, dailyCodSales, monthlyOutflow, dailyOutflow, dailyNet,
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
     prepaidUnlock, codOdMonthlyInterest, codOdAnnualInterest, upiShiftOdMonthlySavings,
@@ -4826,6 +4851,22 @@ function calcCashPulse() {
     } else {
       mktGuardEl.textContent = '₹0 locked (0% Marketplace Share / Reserve)';
       mktGuardEl.style.color = 'var(--success, #059669)';
+    }
+  }
+
+  const tredsEl = document.getElementById('cpTredsDiscountGuard');
+  if (tredsEl) {
+    if (m.tredsMonthlyInv <= 0) {
+      tredsEl.textContent = '₹0/mo (Enter B2B/Wholesale Invoices)';
+      tredsEl.style.color = 'var(--muted, #64748b)';
+    } else {
+      const spreadSign = m.tredsMonthlySpreadSaved >= 0 ? 'Saves ' : 'Costs ';
+      tredsEl.textContent = m.tredsVerdict + ' · ' + spreadSign + cpFmtInr(Math.abs(m.tredsMonthlySpreadSaved)) + '/mo ('
+        + cpFmtInr(Math.abs(m.tredsAnnualSpreadSaved)) + '/yr vs 16% OD) · Early-Pay APR: '
+        + m.impliedEarlyPayApr.toFixed(1) + '% p.a.';
+      tredsEl.style.color = (m.tredsVerdict.indexOf('TAKE') === 0 || m.tredsMonthlySpreadSaved > 0)
+        ? 'var(--success, #059669)'
+        : 'var(--warning, #d97706)';
     }
   }
 
@@ -4958,7 +4999,8 @@ function resetCashPulseSim() {
     const defaults = {
       cpOpeningBank: 450000, cpMonthlyRev: 1800000, cpCodShare: 62, cpCodLag: 6,
       cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000, cpTaxReserve: 0,
-      cpMktShare: 35, cpMktReservePct: 15, cpMktLagDays: 14
+      cpMktShare: 35, cpMktReservePct: 15, cpMktLagDays: 14,
+      cpTredsMonthlyInv: 600000, cpTredsRatePct: 8.5, cpTredsTenorDays: 30, cpSupplierEarlyPct: 2.0
     };
     Object.keys(defaults).forEach(function(id) {
       const el = document.getElementById(id);
@@ -5056,7 +5098,7 @@ function clearSavedCashPulseSnapshots() {
 
 function exportCashPulseCsv() {
   const m = computeCashPulseMetrics();
-  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR', 'Mkt_Locked_Cash_INR', 'Mkt_OD_Monthly_Cost_INR'];
+  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR', 'Mkt_Locked_Cash_INR', 'Mkt_OD_Monthly_Cost_INR', 'TReDS_Spread_Saved_Monthly_INR', 'EarlyPay_APR_Pct', 'TReDS_Verdict'];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
   const dailyPrepaid = m.dailyRev * (1 - m.codShare / 100);
@@ -5075,7 +5117,10 @@ function exportCashPulseCsv() {
       closing.toFixed(2),
       m.codTrapped.toFixed(2),
       m.mktTotalLocked.toFixed(2),
-      m.mktOdMonthlyCost.toFixed(2)
+      m.mktOdMonthlyCost.toFixed(2),
+      m.tredsMonthlySpreadSaved.toFixed(2),
+      m.impliedEarlyPayApr.toFixed(1),
+      m.tredsVerdict
     ].map(escapeCsvCell).join(','));
     bal = closing;
   }
@@ -5112,7 +5157,8 @@ function buildCashPulseBriefText(m) {
     'Cash-Zero & 30d Buffer: ' + m.cashZeroAlertText,
     'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock),
     'COD Bridge Cost (16% p.a. OD): ' + cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) | +15% UPI Shift Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo',
-    'Marketplace Hold Guard (' + m.mktShare + '% share, ' + m.mktReservePct + '% reserve @ T+' + m.mktLagDays + 'd): ' + cpFmtInr(m.mktTotalLocked) + ' locked (' + cpFmtInr(m.mktOdAnnualCost) + '/yr @ 16% OD, -' + m.mktRunwayImpactDays + 'd runway buffer)'
+    'Marketplace Hold Guard (' + m.mktShare + '% share, ' + m.mktReservePct + '% reserve @ T+' + m.mktLagDays + 'd): ' + cpFmtInr(m.mktTotalLocked) + ' locked (' + cpFmtInr(m.mktOdAnnualCost) + '/yr @ 16% OD, -' + m.mktRunwayImpactDays + 'd runway buffer)',
+    'TReDS & 2%/10 Early-Pay Guard (' + cpFmtInr(m.tredsMonthlyInv) + '/mo @ ' + m.tredsRatePct + '% vs 16% OD): ' + m.tredsVerdict + ' | Spread Saved: ' + cpFmtInr(m.tredsMonthlySpreadSaved) + '/mo (' + cpFmtInr(m.tredsAnnualSpreadSaved) + '/yr) | Early-Pay APR: ' + m.impliedEarlyPayApr.toFixed(1) + '% p.a.'
   ].join('\n');
 }
 

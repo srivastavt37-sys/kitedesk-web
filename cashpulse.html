@@ -154,6 +154,24 @@
               <input type="number" class="mono-input" id="cpMktLagDays" value="14" min="0" max="45" step="1" oninput="calcCashPulse()" />
             </label>
           </div>
+
+          <h3 style="margin-top:8px;">3. TReDS Discounting &amp; 2%/10 Early-Pay</h3>
+          <div class="form-row">
+            <label>Monthly B2B Invoices Discounted (&#8377;)
+              <input type="number" class="mono-input" id="cpTredsMonthlyInv" value="600000" min="0" step="10000" oninput="calcCashPulse()" />
+            </label>
+            <label>TReDS / NBFC Rate (% p.a.)
+              <input type="number" class="mono-input" id="cpTredsRatePct" value="8.5" min="0" max="36" step="0.1" oninput="calcCashPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Invoice Tenor Accelerated (Days)
+              <input type="number" class="mono-input" id="cpTredsTenorDays" value="30" min="1" max="180" step="1" oninput="calcCashPulse()" />
+            </label>
+            <label>Supplier Early-Pay Discount (% Net-30)
+              <input type="number" class="mono-input" id="cpSupplierEarlyPct" value="2.0" min="0" max="15" step="0.1" oninput="calcCashPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Models T+1 UPI settlements vs. T+N courier COD payouts, daily Meta/Google ad debits, COGS restocking, fixed salaries, and GSTR-3B outflow.</p>
         </div>
 
@@ -185,6 +203,7 @@
             <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Prepaid-Switch Cash Unlock (15% COD &rarr; UPI)</span><strong id="cpPrepaidUnlock" style="color:var(--brand);">&#8377;0</strong></div>
             <div style="width:100%;"><span>COD Working-Capital Bridge Cost (16% p.a. OD)</span><strong id="cpCreditBridgeGuard">&#8377;0/mo</strong></div>
             <div style="width:100%;"><span>Marketplace Payout Reserve &amp; Lag Guard</span><strong id="cpMarketplaceHoldGuard">&#8377;0 locked</strong></div>
+            <div style="width:100%;"><span>TReDS vs Bank OD &amp; 2%/10 Early-Pay Guard</span><strong id="cpTredsDiscountGuard">&#8377;0/mo</strong></div>
             <div style="width:100%;"><span>Day 30 Projected Balance</span><strong id="cpBalance30">&#8377;0</strong></div>
             <div style="width:100%;"><span>Day 60 Projected Balance</span><strong id="cpBalance60">&#8377;0</strong></div>
             <div style="width:100%;"><span>Total Monthly Cash Outflow</span><strong id="cpMonthlyOutflow">&#8377;0</strong></div>
@@ -292,9 +311,9 @@
 
   <script>
     const CASHPULSE_PRESETS = {
-      d2c_apparel: { openingBank: 450000, monthlyRev: 1800000, codShare: 62, codLag: 6, adSpend: 360000, cogsPack: 680000, fixedOverheads: 240000, gstOutflow: 145000, taxReserve: 0, mktShare: 35, mktReservePct: 15, mktLagDays: 14 },
-      kirana:      { openingBank: 180000, monthlyRev: 750000,  codShare: 35, codLag: 2, adSpend: 25000,  cogsPack: 560000, fixedOverheads: 65000,  gstOutflow: 28000,  taxReserve: 0, mktShare: 15, mktReservePct: 10, mktLagDays: 7 },
-      agency:      { openingBank: 320000, monthlyRev: 480000,  codShare: 20, codLag: 15, adSpend: 30000, cogsPack: 45000,  fixedOverheads: 140000, gstOutflow: 62000,  taxReserve: 0, mktShare: 0,  mktReservePct: 0,  mktLagDays: 14 }
+      d2c_apparel: { openingBank: 450000, monthlyRev: 1800000, codShare: 62, codLag: 6, adSpend: 360000, cogsPack: 680000, fixedOverheads: 240000, gstOutflow: 145000, taxReserve: 0, mktShare: 35, mktReservePct: 15, mktLagDays: 14, tredsMonthlyInv: 600000, tredsRatePct: 8.5, tredsTenorDays: 30, supplierEarlyPct: 2.0 },
+      kirana:      { openingBank: 180000, monthlyRev: 750000,  codShare: 35, codLag: 2, adSpend: 25000,  cogsPack: 560000, fixedOverheads: 65000,  gstOutflow: 28000,  taxReserve: 0, mktShare: 15, mktReservePct: 10, mktLagDays: 7,  tredsMonthlyInv: 200000, tredsRatePct: 9.2, tredsTenorDays: 30, supplierEarlyPct: 2.0 },
+      agency:      { openingBank: 320000, monthlyRev: 480000,  codShare: 20, codLag: 15, adSpend: 30000, cogsPack: 45000,  fixedOverheads: 140000, gstOutflow: 62000,  taxReserve: 0, mktShare: 0,  mktReservePct: 0,  mktLagDays: 14, tredsMonthlyInv: 350000, tredsRatePct: 8.8, tredsTenorDays: 45, supplierEarlyPct: 0 }
     };
 
     function applyCashPulsePreset(key, btnEl) {
@@ -316,6 +335,14 @@
       if (mktResEl) mktResEl.value = p.mktReservePct !== undefined ? p.mktReservePct : 15;
       var mktLagEl = document.getElementById('cpMktLagDays');
       if (mktLagEl) mktLagEl.value = p.mktLagDays !== undefined ? p.mktLagDays : 14;
+      var trInvEl = document.getElementById('cpTredsMonthlyInv');
+      if (trInvEl) trInvEl.value = p.tredsMonthlyInv !== undefined ? p.tredsMonthlyInv : 600000;
+      var trRateEl = document.getElementById('cpTredsRatePct');
+      if (trRateEl) trRateEl.value = p.tredsRatePct !== undefined ? p.tredsRatePct : 8.5;
+      var trTenorEl = document.getElementById('cpTredsTenorDays');
+      if (trTenorEl) trTenorEl.value = p.tredsTenorDays !== undefined ? p.tredsTenorDays : 30;
+      var trEarlyEl = document.getElementById('cpSupplierEarlyPct');
+      if (trEarlyEl) trEarlyEl.value = p.supplierEarlyPct !== undefined ? p.supplierEarlyPct : 2.0;
 
       document.querySelectorAll('.cp-preset-btn').forEach(function(b) {
         b.classList.remove('active');
