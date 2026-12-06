@@ -139,6 +139,10 @@
               <input type="number" class="mono-input" id="txMktShare" value="35" min="0" max="100" step="5" oninput="calcTaxPulse()" />
             </label>
           </div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.84rem;font-weight:600;color:var(--ink);cursor:pointer;">
+            <input type="checkbox" id="txUse44ad" onchange="calcTaxPulse()" />
+            <span>Model Advance Tax using Sec 44AD 6% Digital Deemed Profit (eligible up to &#8377;3 Cr/yr)</span>
+          </label>
           <p class="muted" style="margin:0;">Claimable ITC reflects only GSTR-2B matched vendor &amp; Meta/Google ad invoices after your blocked/mismatched haircut. Ring-fence the total monthly tax cash before deploying into inventory or ads.</p>
         </div>
 
@@ -170,6 +174,8 @@
           </div>
 
           <div id="tx44adVerdict" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
+
+          <div id="tpAdvanceTaxGuard" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
 
           <div id="tpLatePenaltyGuard" style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;font-size:0.84rem;line-height:1.45;color:var(--ink);"></div>
 
@@ -276,9 +282,9 @@
 
   <script>
     const TAXPULSE_PRESETS = {
-      apparel_inverted: { label: 'Nov 2026 — D2C Apparel (5%/18% Inverted ITC)', sales: 1800000, outRate: 5,  purchases: 950000,  inRate: 18, blockedPct: 8, creditBal: 45000, profitMargin: 14, incomeTaxRate: 25 },
-      skincare_ads:     { label: 'Nov 2026 — Skincare Brand (18% + Meta Ads ITC)', sales: 2500000, outRate: 18, purchases: 1200000, inRate: 18, blockedPct: 8, creditBal: 30000, profitMargin: 18, incomeTaxRate: 25 },
-      b2b_agency:       { label: 'Nov 2026 — B2B Agency / SaaS (18% GST)',        sales: 1200000, outRate: 18, purchases: 280000,  inRate: 18, blockedPct: 5, creditBal: 0,     profitMargin: 32, incomeTaxRate: 25 }
+      apparel_inverted: { label: 'Nov 2026 — D2C Apparel (5%/18% Inverted ITC)', sales: 1800000, outRate: 5,  purchases: 950000,  inRate: 18, blockedPct: 8, creditBal: 45000, profitMargin: 14, incomeTaxRate: 25, mktShare: 35, use44ad: false },
+      skincare_ads:     { label: 'Nov 2026 — Skincare Brand (18% + Meta Ads ITC)', sales: 2500000, outRate: 18, purchases: 1200000, inRate: 18, blockedPct: 8, creditBal: 30000, profitMargin: 18, incomeTaxRate: 25, mktShare: 25, use44ad: false },
+      b2b_agency:       { label: 'Nov 2026 — B2B Agency / SaaS (18% GST)',        sales: 1200000, outRate: 18, purchases: 280000,  inRate: 18, blockedPct: 5, creditBal: 0,     profitMargin: 32, incomeTaxRate: 25, mktShare: 0,  use44ad: false }
     };
 
     function applyTaxPulsePreset(key, btnEl) {
@@ -293,6 +299,8 @@
       document.getElementById('txCreditBal').value = p.creditBal;
       document.getElementById('txProfitMargin').value = p.profitMargin;
       document.getElementById('txIncomeTaxRate').value = p.incomeTaxRate;
+      if (document.getElementById('txMktShare')) document.getElementById('txMktShare').value = p.mktShare;
+      if (document.getElementById('txUse44ad')) document.getElementById('txUse44ad').checked = !!p.use44ad;
 
       document.querySelectorAll('.tx-preset-btn').forEach(function(b) {
         b.classList.remove('active');

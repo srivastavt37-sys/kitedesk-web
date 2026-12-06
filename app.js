@@ -6871,7 +6871,23 @@ function computeTaxPulseMetrics() {
 
   const netGstCash = Math.max(0, grossOutputGst - totalAvailableCredit);
   const closingCredit = Math.max(0, totalAvailableCredit - grossOutputGst);
-  const advanceTaxReserve = Math.max(0, sales * (profitMargin / 100) * (incomeTaxRate / 100));
+  const use44adEl = document.getElementById('txUse44ad');
+  const use44adRequested = !!(use44adEl && use44adEl.checked);
+  const annualSalesCalc = sales * 12;
+  const eligible44ad = annualSalesCalc > 0 && annualSalesCalc <= 30000000;
+  const use44adActive = use44adRequested && eligible44ad;
+  const effectiveMargin = use44adActive ? 6 : profitMargin;
+  const regularAdvanceTaxReserve = Math.max(0, sales * (profitMargin / 100) * (incomeTaxRate / 100));
+  const advanceTaxReserve = Math.max(0, sales * (effectiveMargin / 100) * (incomeTaxRate / 100));
+  const annualAdvanceTax = advanceTaxReserve * 12;
+  const quarterlyAdvanceTax = annualAdvanceTax / 4;
+  const dec15Cumulative = annualAdvanceTax * 0.75;
+  const dec15Tranche = annualAdvanceTax * 0.30;
+  const mar15Cumulative = annualAdvanceTax;
+  const mar15Tranche = annualAdvanceTax * 0.25;
+  const sec234cInterestSaved = annualAdvanceTax >= 10000 ? annualAdvanceTax * 0.0505 : 0;
+  const sec234bInterestSaved = annualAdvanceTax >= 10000 ? annualAdvanceTax * 0.04 : 0;
+  const annual234bcSaved = sec234cInterestSaved + sec234bInterestSaved;
   const totalTaxCash = netGstCash + advanceTaxReserve;
   const itcShieldRatio = grossOutputGst > 0 ? Math.min(100, (totalAvailableCredit / grossOutputGst) * 100) : 0;
 
@@ -6907,6 +6923,9 @@ function computeTaxPulseMetrics() {
 
   return {
     label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate, mktShare,
+    use44adRequested, eligible44ad, use44adActive, effectiveMargin, regularAdvanceTaxReserve,
+    annualAdvanceTax, quarterlyAdvanceTax, dec15Cumulative, dec15Tranche, mar15Cumulative, mar15Tranche,
+    sec234cInterestSaved, sec234bInterestSaved, annual234bcSaved,
     grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
     netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
     dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
@@ -6932,11 +6951,12 @@ function calcTaxPulse() {
   setText('txClosingCredit', txFmtInr(m.closingCredit));
   setText('txBlockedItcAmt', txFmtInr(m.blockedItcAmt));
 
-  const annualAdv = m.advanceTaxReserve * 12;
+  const annualAdv = m.annualAdvanceTax;
+  const regAnnualAdv = m.regularAdvanceTaxReserve * 12;
   setText('txAdvJun15', txFmtInr(annualAdv * 0.15));
   setText('txAdvSep15', txFmtInr(annualAdv * 0.45));
-  setText('txAdvDec15', txFmtInr(annualAdv * 0.75));
-  setText('txAdvMar15', txFmtInr(annualAdv));
+  setText('txAdvDec15', txFmtInr(m.dec15Cumulative));
+  setText('txAdvMar15', txFmtInr(m.mar15Cumulative));
 
   const verdictEl = document.getElementById('tx44adVerdict');
   if (verdictEl) {
@@ -6947,20 +6967,35 @@ function calcTaxPulse() {
       verdictEl.style.borderColor = 'var(--border)';
       verdictEl.style.background = '#f8fafc';
     } else if (annualSales > 30000000) {
-      verdictEl.textContent = 'Sec 44AD Ineligible (> ₹3 Cr/yr): Annualized sales of ' + txFmtInr(annualSales) + ' exceed the ₹3 Cr Sec 44AD digital limit — Regular Books + Sec 44AB tax audit apply (' + txFmtInr(annualAdv) + '/yr tax at ' + m.profitMargin + '% margin).';
+      verdictEl.textContent = 'Sec 44AD Ineligible (> ₹3 Cr/yr): Annualized sales of ' + txFmtInr(annualSales) + ' exceed the ₹3 Cr Sec 44AD digital limit — Regular Books + Sec 44AB tax audit apply (' + txFmtInr(regAnnualAdv) + '/yr tax at ' + m.profitMargin + '% margin).';
       verdictEl.style.borderColor = '#fed7aa';
       verdictEl.style.background = '#fff7ed';
     } else if (m.profitMargin > 6) {
-      const saved44ad = Math.max(0, annualAdv - tax44ad);
-      verdictEl.textContent = 'Sec 44AD (6% Digital) Wins — Eligible (≤ ₹3 Cr): Presumptive tax is ' + txFmtInr(tax44ad) + '/yr vs ' + txFmtInr(annualAdv) + '/yr under Regular Books (' + m.profitMargin + '% margin), saving ' + txFmtInr(saved44ad) + '/yr with no Sec 44AB audit.';
+      const saved44ad = Math.max(0, regAnnualAdv - tax44ad);
+      verdictEl.textContent = 'Sec 44AD (6% Digital) Wins — Eligible (≤ ₹3 Cr): Presumptive tax is ' + txFmtInr(tax44ad) + '/yr vs ' + txFmtInr(regAnnualAdv) + '/yr under Regular Books (' + m.profitMargin + '% margin), saving ' + txFmtInr(saved44ad) + '/yr with no Sec 44AB audit.';
       verdictEl.style.borderColor = '#a7f3d0';
       verdictEl.style.background = '#ecfdf5';
     } else {
-      const savedReg = Math.max(0, tax44ad - annualAdv);
-      verdictEl.textContent = 'Regular Books Lower (Eligible ≤ ₹3 Cr): At ' + m.profitMargin + '% net margin, Regular Books tax (' + txFmtInr(annualAdv) + '/yr) is ' + txFmtInr(savedReg) + '/yr lower than Sec 44AD 6% (' + txFmtInr(tax44ad) + '/yr); declaring under 6% requires books & Sec 44AB audit.';
+      const savedReg = Math.max(0, tax44ad - regAnnualAdv);
+      verdictEl.textContent = 'Regular Books Lower (Eligible ≤ ₹3 Cr): At ' + m.profitMargin + '% net margin, Regular Books tax (' + txFmtInr(regAnnualAdv) + '/yr) is ' + txFmtInr(savedReg) + '/yr lower than Sec 44AD 6% (' + txFmtInr(tax44ad) + '/yr); declaring under 6% requires books & Sec 44AB audit.';
       verdictEl.style.borderColor = '#bfdbfe';
       verdictEl.style.background = '#eff6ff';
     }
+  }
+
+  const advGuardEl = document.getElementById('tpAdvanceTaxGuard');
+  if (advGuardEl) {
+    const modeLabel = m.use44adActive
+      ? 'Sec 44AD 6% Digital Deemed Profit'
+      : (m.use44adRequested && !m.eligible44ad
+        ? 'Regular Books (' + m.profitMargin + '% margin — >₹3 Cr 44AD cap)'
+        : 'Regular Books (' + m.profitMargin + '% margin)');
+    const interestNote = m.annualAdvanceTax >= 10000
+      ? 'Annual Sec 234B/234C interest saved: ' + txFmtInr(m.annual234bcSaved) + '/yr (' + txFmtInr(m.sec234cInterestSaved) + ' Sec 234C 5.05% + ' + txFmtInr(m.sec234bInterestSaved) + ' Sec 234B 4% Apr-Jul).'
+      : 'Below ₹10,000 Sec 208 threshold — ₹0 Sec 234B/234C advance-tax interest.';
+    advGuardEl.textContent = 'Advance Tax (Sec 234B/234C) Reserve Guard [' + modeLabel + ']: Ring-fence ' + txFmtInr(m.advanceTaxReserve) + '/mo (' + txFmtInr(m.quarterlyAdvanceTax) + '/qtr). Dec 15 (75% cum.): ' + txFmtInr(m.dec15Cumulative) + ' (Q3 tranche ' + txFmtInr(m.dec15Tranche) + ') | Mar 15 (100%): ' + txFmtInr(m.mar15Cumulative) + ' (Q4 tranche ' + txFmtInr(m.mar15Tranche) + '). ' + interestNote;
+    advGuardEl.style.borderColor = m.annualAdvanceTax >= 10000 ? '#a7f3d0' : 'var(--border)';
+    advGuardEl.style.background = m.annualAdvanceTax >= 10000 ? '#ecfdf5' : '#f8fafc';
   }
 
   const badgeEl = document.getElementById('txComplianceBadge');
@@ -7060,7 +7095,7 @@ function saveTaxPulseEstimate() {
   const entry = {
     label: m.label, sales: m.sales, outRate: m.outRate, purchases: m.purchases,
     inRate: m.inRate, blockedPct: m.blockedPct, creditBal: m.creditBal,
-    profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate, mktShare: m.mktShare,
+    profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate, mktShare: m.mktShare, use44ad: m.use44adRequested,
     totalTaxCash: Math.round(m.totalTaxCash), savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
@@ -7086,6 +7121,8 @@ function loadTaxPulseEstimate(idx) {
   setVal('txProfitMargin', item.profitMargin);
   setVal('txIncomeTaxRate', item.incomeTaxRate);
   if (item.mktShare !== undefined) setVal('txMktShare', item.mktShare);
+  const use44adEl = document.getElementById('txUse44ad');
+  if (use44adEl) use44adEl.checked = !!item.use44ad;
   document.querySelectorAll('.tx-preset-btn').forEach(b => b.classList.remove('active'));
   calcTaxPulse();
 }
@@ -7115,7 +7152,9 @@ function exportTaxPulseCsv() {
     'Business / Month Label', 'Taxable Sales (INR)', 'Output GST (%)', 'Eligible Purchases + Ads (INR)',
     'Input GST (%)', 'Blocked GSTR-2B ITC (%)', 'Opening Credit Ledger (INR)',
     'Gross Output GST (INR)', 'Claimable ITC (INR)', 'Net GSTR-3B Cash Payable (INR)',
-    'Monthly Advance Tax Reserve (INR)', 'Total Monthly Tax Cash Set-Aside (INR)',
+    'Sec 44AD 6% Active', 'Monthly Advance Tax Reserve (INR)', 'Quarterly Advance Tax Set-Aside (INR)',
+    'Dec 15 Cumulative (75%) (INR)', 'Mar 15 Cumulative (100%) (INR)', 'Sec 234B/234C Interest Saved (INR)',
+    'Total Monthly Tax Cash Set-Aside (INR)',
     'Extra Cash Outflow from Blocked ITC (INR)', 'Monthly Trapped ITC + Blocked Leak (INR)',
     'ITC Shield Ratio (%)', 'Compliance Status'
   ];
@@ -7134,7 +7173,14 @@ function exportTaxPulseCsv() {
     const cItc = p * (irate / 100) * (1 - bpct / 100);
     const avail = cItc + cb;
     const netGst = Math.max(0, gOut - avail);
-    const advTax = Math.max(0, s * (pm / 100) * (itr / 100));
+    const item44ad = !!(item.use44ad !== undefined ? item.use44ad : item.use44adRequested) && (s * 12 > 0 && s * 12 <= 30000000);
+    const effPm = item44ad ? 6 : pm;
+    const advTax = Math.max(0, s * (effPm / 100) * (itr / 100));
+    const annAdvTax = advTax * 12;
+    const qtrAdvTax = annAdvTax / 4;
+    const dec15Cum = annAdvTax * 0.75;
+    const mar15Cum = annAdvTax;
+    const saved234bc = annAdvTax >= 10000 ? annAdvTax * 0.0905 : 0;
     const totCash = netGst + advTax;
     const rawIn = p * (irate / 100);
     const blkAmt = rawIn - cItc;
@@ -7146,7 +7192,8 @@ function exportTaxPulseCsv() {
 
     rows.push([
       item.label || 'Month Estimate', Math.round(s), orate, Math.round(p), irate, bpct, Math.round(cb),
-      Math.round(gOut), Math.round(cItc), Math.round(netGst), Math.round(advTax), Math.round(totCash),
+      Math.round(gOut), Math.round(cItc), Math.round(netGst), (item44ad ? 'Yes (6%)' : 'No'),
+      Math.round(advTax), Math.round(qtrAdvTax), Math.round(dec15Cum), Math.round(mar15Cum), Math.round(saved234bc), Math.round(totCash),
       Math.round(extraCash), Math.round(trappedGst),
       shield.toFixed(1), status
     ].map(escapeCsvCell).join(','));
@@ -7175,6 +7222,7 @@ function buildTaxPulseBriefText(m) {
     'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
   ,
     'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || ''),
+    (document.getElementById('tpAdvanceTaxGuard')?.textContent || ''),
     (document.getElementById('tpLatePenaltyGuard')?.textContent || ''),
     (document.getElementById('tpThresholdGuard')?.textContent || ''),
     (document.getElementById('tpItcTrapGuard')?.textContent || '')
