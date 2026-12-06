@@ -137,7 +137,18 @@
               <input type="number" class="mono-input" id="pkUpgradeCost" value="6" min="0" step="0.5" oninput="calcPackPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Model whether upgrading from 3-ply to 5-ply corrugated boxes or honeycomb wrap pays for itself through lower transit breakage and reshipment losses.</p>
+          <div class="form-row">
+            <label>QR Insert Reorder (%)
+              <input type="number" class="mono-input" id="pkQrReorderPct" value="4.5" min="0" max="100" step="0.1" oninput="calcPackPulse()" />
+            </label>
+            <label>Repeat Order Margin (&#8377;)
+              <input type="number" class="mono-input" id="pkRepeatMargin" value="240" min="0" step="10" oninput="calcPackPulse()" />
+            </label>
+            <label>500g Slab-Jump Penalty (&#8377;/order)
+              <input type="number" class="mono-input" id="pkSlabPenalty" value="0" min="0" step="5" oninput="calcPackPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Model 5-ply box upgrade break-even, QR insert repeat-order margin, and any 500g courier slab-jump freight penalty.</p>
         </div>
 
         <div class="card form-card">
@@ -156,6 +167,7 @@
           </div>
 
           <div id="pkUpgradeGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="pkInsertRoiGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openPackPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
