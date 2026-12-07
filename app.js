@@ -5600,6 +5600,7 @@ function computeStockPulseMetrics() {
   const dailySales = spSafeNum('spDailySales', 0);
   const leadDays = spSafeNum('spLeadDays', 0);
   const safetyDays = spSafeNum('spSafetyDays', 0);
+  const delayBufferDays = spSafeNum('spDelayBufferDays', 5);
   const currentStock = spSafeNum('spCurrentStock', 0);
   const unitCost = spSafeNum('spUnitCost', 0);
 
@@ -5732,8 +5733,31 @@ function computeStockPulseMetrics() {
     airRushSummary = `+45% surge leaves ${surfaceGapDays.toFixed(1)}d gap (${bridgeUnits.toLocaleString('en-IN')}u), but air-rush extra (${spFmtInr(airRushExtraCost)}) exceeds lost margin (${spFmtInr(lostGrossMargin)}) — hold surface PO.`;
   }
 
+  const worstCaseLeadDays = leadDays + delayBufferDays;
+  const extraBufferUnits = dailySales > 0 ? Math.ceil(dailySales * delayBufferDays) : 0;
+  const bufferCashLocked = Math.round(extraBufferUnits * unitCost);
+  const unhedgedStockoutLoss = Math.round(extraBufferUnits * unitMargin);
+  const bufferCarryingCost30d = Math.round(bufferCashLocked * (0.18 / 365) * 30);
+  const netMarginProtected = unhedgedStockoutLoss - bufferCarryingCost30d;
+  const uncoveredSlipDays = Math.max(0, delayBufferDays - safetyDays);
+  let leadTimeRiskVerdict = 'IDLE SKU';
+  if (dailySales > 0 && delayBufferDays === 0) {
+    leadTimeRiskVerdict = 'NO VARIANCE SET';
+  } else if (dailySales > 0) {
+    leadTimeRiskVerdict = uncoveredSlipDays > 0 ? 'EXPOSED' : 'COVERED';
+  }
+
   return {
     skuName,
+    delayBufferDays,
+    worstCaseLeadDays,
+    extraBufferUnits,
+    bufferCashLocked,
+    unhedgedStockoutLoss,
+    bufferCarryingCost30d,
+    netMarginProtected,
+    uncoveredSlipDays,
+    leadTimeRiskVerdict,
     dailySales,
     leadDays,
     safetyDays,
@@ -5898,6 +5922,23 @@ function calcStockPulse() {
     }
   }
 
+  const leadRiskEl = document.getElementById('spLeadTimeRiskGuard');
+  if (leadRiskEl) {
+    if (m.dailySales <= 0 || m.delayBufferDays <= 0) {
+      leadRiskEl.style.borderColor = '#cbd5e1';
+      leadRiskEl.style.background = '#f8fafc';
+      leadRiskEl.innerHTML = `<strong>Supplier Lead-Time Variance &amp; Safety-Stock Cash Buffer Guard (${escapeHtml(m.leadTimeRiskVerdict)}):</strong> Enter daily sales and supplier delay buffer days to model worst-case lead-time slip and protected margin.`;
+    } else if (m.uncoveredSlipDays > 0) {
+      leadRiskEl.style.borderColor = '#f59e0b';
+      leadRiskEl.style.background = '#fffbeb';
+      leadRiskEl.innerHTML = `<strong>Supplier Lead-Time Variance &amp; Safety-Stock Cash Buffer Guard (EXPOSED &bull; +${escapeHtml(String(m.uncoveredSlipDays))}d Uncovered):</strong> Worst-case <strong>${escapeHtml(String(m.worstCaseLeadDays))}d</strong> lead (${escapeHtml(String(m.leadDays))}d + ${escapeHtml(String(m.delayBufferDays))}d slip) requires <strong>${escapeHtml(m.extraBufferUnits.toLocaleString('en-IN'))} extra buffer units</strong> (<strong>${escapeHtml(spFmtInr(m.bufferCashLocked))}</strong> cash locked, ${escapeHtml(spFmtInr(m.bufferCarryingCost30d))}/30d @ 18% p.a.), protecting <strong>${escapeHtml(spFmtInr(m.netMarginProtected))}</strong> net margin vs an unhedged stockout (${escapeHtml(spFmtInr(m.unhedgedStockoutLoss))} gross margin at risk).`;
+    } else {
+      leadRiskEl.style.borderColor = '#059669';
+      leadRiskEl.style.background = '#ecfdf5';
+      leadRiskEl.innerHTML = `<strong>Supplier Lead-Time Variance &amp; Safety-Stock Cash Buffer Guard (COVERED):</strong> Worst-case <strong>${escapeHtml(String(m.worstCaseLeadDays))}d</strong> lead (${escapeHtml(String(m.leadDays))}d + ${escapeHtml(String(m.delayBufferDays))}d slip) is absorbed by your ${escapeHtml(String(m.safetyDays))}d safety stock. Holding <strong>${escapeHtml(m.extraBufferUnits.toLocaleString('en-IN'))} buffer units</strong> (<strong>${escapeHtml(spFmtInr(m.bufferCashLocked))}</strong> cash locked) protects <strong>${escapeHtml(spFmtInr(m.netMarginProtected))}</strong> net margin vs an unhedged stockout.`;
+    }
+  }
+
   if (noteEl) {
     if (m.stockStatus === 'Order Today') {
       noteEl.textContent = 'Alert: On-hand stock (' + m.currentStock.toLocaleString('en-IN') + ') is at or below your ' + m.reorderPoint.toLocaleString('en-IN') + '-unit reorder point. Issue a PO for ' + m.reorderQty.toLocaleString('en-IN') + ' units (' + spFmtInr(m.poCash) + ') today.';
@@ -6057,6 +6098,7 @@ function saveStockPulseWatchlist() {
     dailySales: m.dailySales,
     leadDays: m.leadDays,
     safetyDays: m.safetyDays,
+    delayBufferDays: m.delayBufferDays,
     currentStock: m.currentStock,
     unitCost: m.unitCost,
     moqUnits: m.moqUnits,
@@ -6085,6 +6127,7 @@ function loadStockPulseWatchlistItem(idx) {
   document.getElementById('spDailySales').value = item.dailySales ?? 0;
   document.getElementById('spLeadDays').value = item.leadDays ?? 0;
   document.getElementById('spSafetyDays').value = item.safetyDays ?? 0;
+  if (document.getElementById('spDelayBufferDays')) document.getElementById('spDelayBufferDays').value = item.delayBufferDays ?? 5;
   document.getElementById('spCurrentStock').value = item.currentStock ?? 0;
   document.getElementById('spUnitCost').value = item.unitCost ?? 0;
   if (document.getElementById('spMoqUnits')) document.getElementById('spMoqUnits').value = item.moqUnits ?? 0;
@@ -6109,7 +6152,7 @@ function exportStockPulseCsv() {
   const m = computeStockPulseMetrics();
   let list = getSavedStockPulseWatchlist();
   const rows = [
-    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)', 'Surge +45% Days Left', 'Air-Rush Bridge Units', 'Lost Margin vs Air Extra (INR)', 'Air-Rush Verdict'].map(escapeCsvCell).join(',')
+    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)', 'Surge +45% Days Left', 'Air-Rush Bridge Units', 'Lost Margin vs Air Extra (INR)', 'Air-Rush Verdict', 'Delay Buffer (Days)', 'Extra Buffer Units', 'Buffer Cash Locked (INR)', 'Net Margin Protected (INR)'].map(escapeCsvCell).join(',')
   ];
 
   const items = list.length ? list : [m];
@@ -6141,9 +6184,14 @@ function exportStockPulseCsv() {
     const airCost = Math.round(bUnits * airExtra);
     const netSav = lostM - airCost;
     const airVerdict = (dSales > 0 && bUnits > 0 && netSav > 0) ? 'AIR-RUSH BRIDGE' : 'SURFACE OK';
+    const dBufDays = Number(item.delayBufferDays ?? 5) || 0;
+    const exBufUnits = dSales > 0 ? Math.ceil(dSales * dBufDays) : 0;
+    const bufCash = Math.round(exBufUnits * uCost);
+    const netProt = Math.round(exBufUnits * uMargin) - Math.round(bufCash * (0.18 / 365) * 30);
     rows.push([
       item.skuName || 'SKU', dSales, lDays, sDays, cStock, uCost, rop, dLeft, st, rQty, poCash, capTied,
-      surgeSales > 0 ? surgeDLeft.toFixed(1) : (cStock > 0 ? '999+' : '0.0'), bUnits, netSav, airVerdict
+      surgeSales > 0 ? surgeDLeft.toFixed(1) : (cStock > 0 ? '999+' : '0.0'), bUnits, netSav, airVerdict,
+      dBufDays, exBufUnits, bufCash, netProt
     ].map(escapeCsvCell).join(','));
   });
 
@@ -6172,6 +6220,7 @@ function buildStockPulsePoBriefText(m) {
     'Dead-Stock / 90d Clearance Check: ' + m.deadStockSummary,
     'Staggered 60/40 PO Split: ' + m.splitSummary,
     'Festive +45% Surge & Air-Rush Guard: ' + m.airRushVerdict + ' — ' + m.airRushSummary,
+    'Lead-Time Variance Guard (+' + m.delayBufferDays + 'd slip -> ' + m.worstCaseLeadDays + 'd worst-case): ' + m.extraBufferUnits.toLocaleString('en-IN') + ' extra buffer units (' + spFmtInr(m.bufferCashLocked) + ' cash locked) protects ' + spFmtInr(m.netMarginProtected) + ' net margin vs unhedged stockout (' + m.leadTimeRiskVerdict + ')',
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }

@@ -117,6 +117,11 @@
               <input type="number" class="mono-input" id="spSafetyDays" value="7" min="0" max="60" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label style="grid-column: 1 / -1;">Supplier Delay Buffer / Lead-Time Variance (Days)
+              <input type="number" class="mono-input" id="spDelayBufferDays" value="5" min="0" max="60" step="1" oninput="calcStockPulse()" />
+            </label>
+          </div>
 
           <h3 style="margin-top:8px;">2. On-Hand Stock &amp; Unit Cost</h3>
           <div class="form-row">
@@ -169,6 +174,7 @@
           <div id="spDeadStockGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
           <div id="spSplitPoGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;display:flex;flex-wrap:wrap;gap:4px 10px;overflow-wrap:anywhere;"></div>
           <div id="spStockoutAirGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
+          <div id="spLeadTimeRiskGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyStockPulsePoBrief(this)">Copy Supplier PO Brief</button>
@@ -269,8 +275,8 @@
   <script>
     const STOCKPULSE_PRESETS = {
       skincare_serum:  { skuName: 'Hero Skincare Serum (30ml)', dailySales: 18, leadDays: 14, safetyDays: 7,  currentStock: 320, unitCost: 240, moqUnits: 600, moqDiscountPct: 8,  unitMargin: 320, airFreightExtra: 55 },
-      festive_apparel: { skuName: 'Festive Kurta Set',          dailySales: 12, leadDays: 21, safetyDays: 10, currentStock: 420, unitCost: 520, moqUnits: 400, moqDiscountPct: 10, unitMargin: 640, airFreightExtra: 110 },
-      kirana_fast:     { skuName: 'Cold-Pressed Mustard Oil 1L',dailySales: 45, leadDays: 3,  safetyDays: 3,  currentStock: 210, unitCost: 145, moqUnits: 500, moqDiscountPct: 5,  unitMargin: 42,  airFreightExtra: 48 }
+      festive_apparel: { skuName: 'Festive Kurta Set',          dailySales: 12, leadDays: 21, safetyDays: 10, delayBufferDays: 7, currentStock: 420, unitCost: 520, moqUnits: 400, moqDiscountPct: 10, unitMargin: 640, airFreightExtra: 110 },
+      kirana_fast:     { skuName: 'Cold-Pressed Mustard Oil 1L',dailySales: 45, leadDays: 3,  safetyDays: 3, delayBufferDays: 2,  delayBufferDays: 2,  currentStock: 210, unitCost: 145, moqUnits: 500, moqDiscountPct: 5,  unitMargin: 42,  airFreightExtra: 48 }
     };
 
     function applyStockPulsePreset(key, btnEl) {
@@ -282,6 +288,7 @@
       document.getElementById('spDailySales').value = p.dailySales;
       document.getElementById('spLeadDays').value = p.leadDays;
       document.getElementById('spSafetyDays').value = p.safetyDays;
+      if (document.getElementById('spDelayBufferDays')) document.getElementById('spDelayBufferDays').value = p.delayBufferDays ?? 5;
       document.getElementById('spCurrentStock').value = p.currentStock;
       document.getElementById('spUnitCost').value = p.unitCost;
       if (document.getElementById('spMoqUnits')) document.getElementById('spMoqUnits').value = p.moqUnits;
