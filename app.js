@@ -10143,7 +10143,9 @@ const CR_PRESETS = {
     earlyPayPct: 2.5,
     badDebtPct: 1.2,
     msmeSharePct: 65,
-    supplierPayDays: 52
+    supplierPayDays: 52,
+    factorRate: 8.5,
+    overduePct: 25
   },
   modern_trade_45: {
     label: 'Modern Trade / Retail Net-45 (₹2.8L)',
@@ -10154,7 +10156,9 @@ const CR_PRESETS = {
     earlyPayPct: 2.0,
     badDebtPct: 0.8,
     msmeSharePct: 55,
-    supplierPayDays: 40
+    supplierPayDays: 40,
+    factorRate: 8.25,
+    overduePct: 18
   },
   corp_gifting_50adv: {
     label: 'Corporate Gifting 50% Adv (₹1.8L)',
@@ -10165,7 +10169,9 @@ const CR_PRESETS = {
     earlyPayPct: 1.5,
     badDebtPct: 0.3,
     msmeSharePct: 70,
-    supplierPayDays: 35
+    supplierPayDays: 35,
+    factorRate: 9.0,
+    overduePct: 5
   }
 };
 
@@ -10187,7 +10193,9 @@ function applyCreditPulsePreset(key, btnEl) {
     crEarlyPayPct: p.earlyPayPct,
     crBadDebtPct: p.badDebtPct,
     crMsmeSharePct: p.msmeSharePct,
-    crSupplierPayDays: p.supplierPayDays
+    crSupplierPayDays: p.supplierPayDays,
+    crFactorRate: p.factorRate ?? 8.5,
+    crOverduePct: p.overduePct ?? 25
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -10208,6 +10216,8 @@ function computeCreditPulseMetrics() {
   const badDebtPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('crBadDebtPct')?.value) || 0));
   const msmeSharePct = Math.max(0, Math.min(100, parseFloat(document.getElementById('crMsmeSharePct')?.value) || 0));
   const supplierPayDays = Math.max(0, parseFloat(document.getElementById('crSupplierPayDays')?.value) || 0);
+  const factorRate = Math.max(0, Math.min(36, parseFloat(document.getElementById('crFactorRate')?.value) || 0));
+  const overduePct = Math.max(0, Math.min(100, parseFloat(document.getElementById('crOverduePct')?.value) || 0));
 
   const workingCapLocked = (creditSales * 12 * creditDays) / 365;
   const monthlyOdCost = workingCapLocked * (odRate / 100) / 12;
@@ -10232,7 +10242,23 @@ function computeCreditPulseMetrics() {
   const msmeDisallowedBase = msmeOverdueDays > 0 ? msmeMonthlySpend * (msmeOverdueDays / 30) : 0;
   const msmeTaxRisk = msmeDisallowedBase * 0.2517;
 
+  const monthlyFactorCost = workingCapLocked * (factorRate / 100) / 12;
+  const tredsMonthlySaved = monthlyOdCost - monthlyFactorCost;
+  const tredsAnnualSaved = tredsMonthlySaved * 12;
+  const overdueReceivables = workingCapLocked * (overduePct / 100);
+  const sec16MonthlyRate = 0.195 / 12;
+  const sec16MonthlyInterest = overdueReceivables * sec16MonthlyRate;
+  const sec16AnnualCompound = overdueReceivables * (Math.pow(1 + sec16MonthlyRate, 12) - 1);
+
   return {
+    factorRate,
+    overduePct,
+    monthlyFactorCost,
+    tredsMonthlySaved,
+    tredsAnnualSaved,
+    overdueReceivables,
+    sec16MonthlyInterest,
+    sec16AnnualCompound,
     label,
     creditSales,
     creditDays,
@@ -10304,6 +10330,21 @@ function calcCreditPulse() {
     guardEl.style.color = (epBeats && m.msmeOverdueDays === 0) ? '#065f46' : '#92400e';
     guardEl.innerHTML = `<div style="width:100%;margin-bottom:6px;"><strong>Early-Pay Discount Break-Even Guard:</strong> ${escapeHtml(epVerdict)}</div><div style="width:100%;"><strong>MSME Sec 43B(h) 45-Day Guard:</strong> ${escapeHtml(sec43Status)}</div>`;
   }
+
+  const tredsEl = document.getElementById('crTredsArbitrageGuard');
+  if (tredsEl) {
+    const tredsBeatsOd = m.tredsMonthlySaved >= 0;
+    const tredsText = tredsBeatsOd
+      ? `TReDS / Factoring @ ${m.factorRate.toFixed(2)}% p.a. (${crFmtInr(m.monthlyFactorCost)}/mo) beats ${m.odRate.toFixed(2)}% Bank OD by ${crFmtInr(m.tredsMonthlySaved)}/mo (${crFmtInr(m.tredsAnnualSaved)}/yr saved).`
+      : `Bank OD @ ${m.odRate.toFixed(2)}% p.a. beats ${m.factorRate.toFixed(2)}% TReDS / Factoring by ${crFmtInr(Math.abs(m.tredsMonthlySaved))}/mo (${crFmtInr(Math.abs(m.tredsAnnualSaved))}/yr cheaper).`;
+    const sec16Text = m.overdueReceivables > 0
+      ? `${m.overduePct.toFixed(0)}% overdue >45d (${crFmtInr(m.overdueReceivables)}) carries 19.5% p.a. (3x RBI 6.5% bank rate) Sec 16 compound-interest exposure: ${crFmtInr(m.sec16MonthlyInterest)}/mo (${crFmtInr(m.sec16AnnualCompound)}/yr compounded monthly).`
+      : `0% overdue >45d: Zero MSME Sec 16 19.5% p.a. compound-interest penalty exposure.`;
+    tredsEl.style.background = tredsBeatsOd ? '#eff6ff' : '#fffbeb';
+    tredsEl.style.borderColor = tredsBeatsOd ? '#bfdbfe' : '#fde68a';
+    tredsEl.style.color = tredsBeatsOd ? '#1e3a8a' : '#92400e';
+    tredsEl.innerHTML = `<div style="width:100%;margin-bottom:6px;"><strong>TReDS / Factoring vs Bank OD Arbitrage:</strong> ${escapeHtml(tredsText)}</div><div style="width:100%;"><strong>MSME Sec 16 Compound-Interest Guard (19.5% p.a.):</strong> ${escapeHtml(sec16Text)}</div>`;
+  }
 }
 
 function getSavedCreditPulseDeals() {
@@ -10353,6 +10394,8 @@ function saveCreditPulseDeal() {
     badDebtPct: m.badDebtPct,
     msmeSharePct: m.msmeSharePct,
     supplierPayDays: m.supplierPayDays,
+    factorRate: m.factorRate,
+    overduePct: m.overduePct,
     netCreditPct: m.netCreditPct
   };
   const next = [entry, ...list.filter((x) => x.label !== entry.label)].slice(0, 6);
@@ -10373,7 +10416,9 @@ function loadCreditPulseDeal(idx) {
     crEarlyPayPct: d.earlyPayPct ?? 2.5,
     crBadDebtPct: d.badDebtPct ?? 1.2,
     crMsmeSharePct: d.msmeSharePct ?? 65,
-    crSupplierPayDays: d.supplierPayDays ?? 52
+    crSupplierPayDays: d.supplierPayDays ?? 52,
+    crFactorRate: d.factorRate ?? 8.5,
+    crOverduePct: d.overduePct ?? 25
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -10401,8 +10446,9 @@ function exportCreditPulseCsv() {
   const headers = [
     'Deal Label', 'Monthly Credit Sales (INR)', 'Credit Terms (Days)', 'Gross Margin (%)',
     'OD/CC Rate (% p.a.)', 'Early-Pay Discount (%)', 'Bad Debt (%)', 'MSME Share (%)',
-    'Supplier Pay Days', 'Working Capital Locked (INR)', 'Monthly OD Cost (INR)',
-    'Net Credit Profit (INR)', 'Net Credit Margin (%)', 'Early-Pay Break-Even (%)'
+    'Supplier Pay Days', 'TReDS / Factoring Rate (% p.a.)', 'Overdue Buyer Share > 45d (%)',
+    'Working Capital Locked (INR)', 'Monthly OD Cost (INR)', 'TReDS Monthly Savings (INR)',
+    'Sec 16 Monthly Claimable Interest (INR)', 'Net Credit Profit (INR)', 'Net Credit Margin (%)', 'Early-Pay Break-Even (%)'
   ];
   const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
   const lines = [headers.map(csvEscape).join(',')];
@@ -10420,9 +10466,15 @@ function exportCreditPulseCsv() {
     const netP = gp - odCost - bdCost;
     const netPct = cs > 0 ? (netP / cs) * 100 : 0;
     const bePct = (Math.max(0, cd - 5) / 365) * od + bd;
+    const fr = Number(r.factorRate ?? 8.5) || 0;
+    const ov = Number(r.overduePct ?? 25) || 0;
+    const factorCost = wc * (fr / 100) / 12;
+    const tredsSaved = odCost - factorCost;
+    const sec16Mo = (wc * (ov / 100)) * (0.195 / 12);
     lines.push([
       r.label || 'B2B Credit Deal', cs, cd, gm, od, ep, bd, r.msmeSharePct ?? 65, r.supplierPayDays ?? 52,
-      Math.round(wc), Math.round(odCost), Math.round(netP), netPct.toFixed(2), bePct.toFixed(2)
+      fr.toFixed(2), ov.toFixed(0), Math.round(wc), Math.round(odCost), Math.round(tredsSaved),
+      Math.round(sec16Mo), Math.round(netP), netPct.toFixed(2), bePct.toFixed(2)
     ].map(csvEscape).join(','));
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -10444,6 +10496,7 @@ function buildCreditPulseBriefText(m) {
     'Net Credit-Adjusted Profit: ' + crFmtInr(m.netCreditProfit) + '/mo (' + m.netCreditPct.toFixed(1) + '%)',
     'Early-Pay Break-Even: ' + m.breakEvenEarlyPayPct.toFixed(2) + '% max discount | Net @ ' + m.earlyPayPct.toFixed(1) + '%: ' + crFmtInr(m.earlyPayNetGainMonthly) + '/mo',
     'MSME Sec 43B(h): ' + Math.round(m.supplierPayDays) + 'd supplier pay (' + (m.msmeOverdueDays > 0 ? Math.round(m.msmeOverdueDays) + 'd OVERDUE — ~' + crFmtInr(m.msmeTaxRisk) + ' tax risk' : 'COMPLIANT <= 45d') + ')',
+    'TReDS Arbitrage (' + m.factorRate.toFixed(2) + '% vs ' + m.odRate.toFixed(2) + '% OD): ' + (m.tredsMonthlySaved >= 0 ? 'Saves ' + crFmtInr(m.tredsMonthlySaved) + '/mo' : 'OD cheaper by ' + crFmtInr(Math.abs(m.tredsMonthlySaved)) + '/mo') + ' | Sec 16 (19.5%): ' + crFmtInr(m.sec16MonthlyInterest) + '/mo on ' + m.overduePct.toFixed(0) + '% overdue',
     'Run live: https://srivastavt37-sys.github.io/kitedesk-web/creditpulse.html'
   ].join('\n');
 }

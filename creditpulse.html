@@ -138,6 +138,14 @@
               <input type="number" class="mono-input" id="crSupplierPayDays" value="52" min="0" max="180" step="1" oninput="calcCreditPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>TReDS / Factoring Rate (% p.a.)
+              <input type="number" class="mono-input" id="crFactorRate" value="8.5" min="0" max="36" step="0.25" oninput="calcCreditPulse()" />
+            </label>
+            <label>Overdue Buyer Share &gt; 45d (%)
+              <input type="number" class="mono-input" id="crOverduePct" value="25" min="0" max="100" step="1" oninput="calcCreditPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Check whether a 2%&ndash;3% early-pay cash discount beats financing Net-45/60 on OD, and flag Income Tax Sec 43B(h) 45-day MSME disallowance risk.</p>
         </div>
 
@@ -157,6 +165,8 @@
           </div>
 
           <div id="crEarlyPayGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+
+          <div id="crTredsArbitrageGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openCreditPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
