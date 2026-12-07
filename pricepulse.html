@@ -39,6 +39,7 @@
     "Suggested Psychological Charm MRP Anchor (Rs 499, Rs 599, Rs 999, Rs 1,899)",
     "Free-Shipping Threshold Guardrail and +10% Discount Erosion Check",
     "3 Indian D2C category presets (Serum Duo Bundle, Coffee Starter Pack, Kurta Festive Combo)",
+    "Marketplace vs Own-Site MRP Parity & Closing-Fee Floor Guard",
     "localStorage saved pricing scenarios, CSV export, and 1-Tap WhatsApp Pricing Brief"
   ]
 }
@@ -127,7 +128,7 @@
             </label>
           </div>
 
-          <h3 style="margin-top:8px;">2. Bundle Offer &amp; Target Margin Guardrail</h3>
+          <h3 style="margin-top:8px;">2. Bundle Offer, Add-On &amp; Marketplace Parity</h3>
           <div class="form-row form-row-3">
             <label>Bundle Units
               <input type="number" class="mono-input" id="ppBundleUnits" value="2" min="2" max="12" step="1" oninput="calcPricePulse()" />
@@ -150,7 +151,14 @@
               <input type="number" class="mono-input" id="ppMonthlyOrders" value="400" min="1" step="25" oninput="calcPricePulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">All prices are GST-inclusive MRP. Bundling and mini-SKU add-ons amortize fixed shipping across one parcel.</p>
+          <div class="form-row" style="margin-top:10px;">
+            <label>Marketplace Referral Fee (%)
+              <input type="number" class="mono-input" id="ppMktReferralPct" value="15" min="0" max="45" step="0.5" oninput="calcPricePulse()" />
+            </label>
+            <label>Marketplace Closing + Weight Fee (&#8377;)
+              <input type="number" class="mono-input" id="ppMktClosingFee" value="75" min="0" max="500" step="5" oninput="calcPricePulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card form-card">
@@ -172,6 +180,7 @@
 
           <div id="ppGuardBanner" style="padding:10px 12px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;color:#831843;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
           <div id="ppShippingBoostGuard" style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
+          <div id="ppParityGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="applyCharmMrpToDiscount()">Snap Discount to Charm MRP</button>
