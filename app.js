@@ -8939,7 +8939,10 @@ const STP_PRESETS = {
     monthlyOrders: 950,
     newHireCtc: 35000,
     retainerFee: 32000,
-    gstItc: 'yes'
+    gstItc: 'yes',
+    incentivePerOrder: 12,
+    overtimePct: 15,
+    tempStaffCost: 18000
   },
   creative_agency: {
     label: 'Performance & Creative Agency (6 Staff)',
@@ -8952,7 +8955,10 @@ const STP_PRESETS = {
     monthlyOrders: 12,
     newHireCtc: 55000,
     retainerFee: 50000,
-    gstItc: 'yes'
+    gstItc: 'yes',
+    incentivePerOrder: 0,
+    overtimePct: 12,
+    tempStaffCost: 25000
   },
   retail_kirana: {
     label: 'Retail / Kirana Store (5 Staff)',
@@ -8965,7 +8971,10 @@ const STP_PRESETS = {
     monthlyOrders: 1650,
     newHireCtc: 18000,
     retainerFee: 17000,
-    gstItc: 'no'
+    gstItc: 'no',
+    incentivePerOrder: 6,
+    overtimePct: 10,
+    tempStaffCost: 14500
   }
 };
 
@@ -8990,6 +8999,9 @@ function applyStaffPulsePreset(key, btn) {
   setVal('stpNewHireCtc', p.newHireCtc);
   setVal('stpRetainerFee', p.retainerFee);
   setVal('stpGstItc', p.gstItc);
+  setVal('stpIncentivePerOrder', p.incentivePerOrder);
+  setVal('stpOvertimePct', p.overtimePct);
+  setVal('stpTempStaffCost', p.tempStaffCost);
   document.querySelectorAll('.stp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcStaffPulse();
@@ -9011,6 +9023,9 @@ function computeStaffPulseMetrics() {
   const newHireCtc = Math.max(0, Number(g('stpNewHireCtc', 35000)) || 0);
   const retainerFee = Math.max(0, Number(g('stpRetainerFee', 32000)) || 0);
   const gstItc = (g('stpGstItc', 'yes') || 'yes') === 'yes';
+  const incentivePerOrder = Math.max(0, Number(g('stpIncentivePerOrder', 12)) || 0);
+  const overtimePct = Math.max(0, Math.min(100, Number(g('stpOvertimePct', 15)) || 0));
+  const tempStaffCost = Math.max(0, Number(g('stpTempStaffCost', 18000)) || 0);
 
   const basePayroll = headcount * avgSalary;
   let epfMonthly = 0;
@@ -9043,11 +9058,22 @@ function computeStaffPulseMetrics() {
   const ftVsRetainerDelta = newHireCtc - retainerNetCost;
   const annualGratuityReserve = newHireCtc * 0.0481 * 12;
 
+  // Festive Overtime / Per-Order Incentive vs Temp-Staff Hire Guard
+  const perOrderIncentiveCost = monthlyOrders * incentivePerOrder;
+  const overtimeCost = basePayroll * (overtimePct / 100);
+  const monthlyIncentiveCost = perOrderIncentiveCost + overtimeCost;
+  const tempBreakEvenOrders = incentivePerOrder > 0 ? Math.ceil(tempStaffCost / incentivePerOrder) : 0;
+  const otVsTempDelta = tempStaffCost - monthlyIncentiveCost;
+  const otVsTempVerdict = otVsTempDelta >= 0 ? 'PAY PER-ORDER BONUS' : 'HIRE TEMP STAFF';
+
   return {
     label, headcount, avgSalary, epfMode, esicSharePct,
     monthlyRev, grossMarginPct, monthlyOrders, newHireCtc,
     retainerFee, gstItc, retainerGst, retainerGross, retainerTds,
     retainerCashToConsultant, retainerNetCost, ftVsRetainerDelta, annualGratuityReserve,
+    incentivePerOrder, overtimePct, tempStaffCost,
+    perOrderIncentiveCost, overtimeCost, monthlyIncentiveCost,
+    tempBreakEvenOrders, otVsTempDelta, otVsTempVerdict,
     basePayroll, epfMonthly, esicMonthly, bonusGratuityMonthly,
     statutoryBurden, totalLoadedPayroll,
     payrollPctOfRev, payrollPerOrder, revPerEmployee,
@@ -9109,6 +9135,26 @@ function calcStaffPulse() {
       escapeHtml(stpFmtInr(m.retainerNetCost)) + '/mo</strong> (' + itcNote + '; pay vendor ' + escapeHtml(stpFmtInr(m.retainerCashToConsultant)) + ' + deposit ' +
       escapeHtml(stpFmtInr(m.retainerTds)) + ' 10% TDS). ' + deltaText + '.';
   }
+
+  const otEl = document.getElementById('spOvertimeBonusGuard');
+  if (otEl) {
+    const payBonus = m.otVsTempDelta >= 0;
+    otEl.style.background = payBonus ? '#ecfdf5' : '#fffbeb';
+    otEl.style.borderColor = payBonus ? '#a7f3d0' : '#fde68a';
+    otEl.style.color = payBonus ? '#065f46' : '#92400e';
+    const beTxt = m.incentivePerOrder > 0
+      ? escapeHtml(String(m.tempBreakEvenOrders.toLocaleString('en-IN'))) + ' orders/mo'
+      : 'N/A (0/order incentive)';
+    const saveTxt = payBonus
+      ? 'Paying per-order bonus + overtime saves <strong>' + escapeHtml(stpFmtInr(m.otVsTempDelta)) + '/mo</strong> vs hiring a temp packer'
+      : 'Hiring a temp packer saves <strong>' + escapeHtml(stpFmtInr(Math.abs(m.otVsTempDelta))) + '/mo</strong> vs current overtime + per-order bonus';
+    otEl.innerHTML =
+      '<strong>Festive Overtime / Per-Order Incentive vs Temp-Staff Guard (' + escapeHtml(m.otVsTempVerdict) + '):</strong>&nbsp;' +
+      'Monthly Incentive + OT Cost is <strong>' + escapeHtml(stpFmtInr(m.monthlyIncentiveCost)) + '/mo</strong> (' +
+      escapeHtml(stpFmtInr(m.perOrderIncentiveCost)) + ' per-order @ ' + escapeHtml(stpFmtInr(m.incentivePerOrder)) + '/order + ' +
+      escapeHtml(stpFmtInr(m.overtimeCost)) + ' OT @ ' + escapeHtml(String(m.overtimePct)) + '%) vs Temp/Gig Packer <strong>' +
+      escapeHtml(stpFmtInr(m.tempStaffCost)) + '/mo</strong>. Temp-Staff Break-Even: <strong>' + beTxt + '</strong>. ' + saveTxt + '.';
+  }
 }
 
 function getSavedStaffPulseScenarios() {
@@ -9154,6 +9200,9 @@ function saveStaffPulseScenario() {
     newHireCtc: m.newHireCtc,
     retainerFee: m.retainerFee,
     gstItc: m.gstItc ? 'yes' : 'no',
+    incentivePerOrder: m.incentivePerOrder,
+    overtimePct: m.overtimePct,
+    tempStaffCost: m.tempStaffCost,
     payrollPctOfRev: m.payrollPctOfRev
   });
   try {
@@ -9178,6 +9227,9 @@ function loadStaffPulseScenario(idx) {
   setVal('stpNewHireCtc', it.newHireCtc);
   setVal('stpRetainerFee', it.retainerFee != null ? it.retainerFee : it.newHireCtc);
   setVal('stpGstItc', it.gstItc === 'no' ? 'no' : 'yes');
+  setVal('stpIncentivePerOrder', it.incentivePerOrder != null ? it.incentivePerOrder : 12);
+  setVal('stpOvertimePct', it.overtimePct != null ? it.overtimePct : 15);
+  setVal('stpTempStaffCost', it.tempStaffCost != null ? it.tempStaffCost : 18000);
   calcStaffPulse();
 }
 
@@ -9197,6 +9249,8 @@ function exportStaffPulseCsv() {
     'Monthly Revenue (INR)', 'Gross Margin (%)', 'Monthly Orders', 'New Hire CTC (INR)',
     'Retainer Fee (INR)', 'GST ITC Eligible', 'Retainer Net Cost (INR)',
     'Full-Time vs Retainer Delta (INR/mo)', 'Annual Gratuity Reserve (INR/yr)',
+    'Incentive per Order (INR)', 'Overtime (%)', 'Temp Staff Cost (INR/mo)',
+    'Monthly Incentive + OT Cost (INR)', 'Temp-Staff Break-Even Orders/mo', 'OT vs Temp Verdict',
     'Base Payroll (INR)', 'Statutory Burden (INR)', 'Total Loaded Payroll (INR)',
     'Payroll % of Revenue', 'Extra Revenue Needed for Hire (INR)'
   ];
@@ -9212,18 +9266,27 @@ function exportStaffPulseCsv() {
     const loaded = base + stat;
     const rev = Math.max(1, Number(it.monthlyRev) || 1);
     const gm = Math.max(1, Number(it.grossMarginPct) || 55);
+    const orders = Math.max(1, Math.round(Number(it.monthlyOrders) || 1));
     const hire = Math.max(0, Number(it.newHireCtc) || 0);
     const retFee = Math.max(0, Number(it.retainerFee != null ? it.retainerFee : hire) || 0);
     const hasItc = it.gstItc === undefined ? true : (it.gstItc === true || it.gstItc === 'yes');
     const retNet = hasItc ? retFee : retFee * 1.18;
     const delta = hire - retNet;
     const gratYr = hire * 0.0481 * 12;
+    const incPerOrd = Math.max(0, Number(it.incentivePerOrder != null ? it.incentivePerOrder : 12) || 0);
+    const otPct = Math.max(0, Math.min(100, Number(it.overtimePct != null ? it.overtimePct : 15) || 0));
+    const tmpCost = Math.max(0, Number(it.tempStaffCost != null ? it.tempStaffCost : 18000) || 0);
+    const incOtCost = (orders * incPerOrd) + (base * (otPct / 100));
+    const tmpBeOrders = incPerOrd > 0 ? Math.ceil(tmpCost / incPerOrd) : 0;
+    const otVerdict = tmpCost >= incOtCost ? 'PAY PER-ORDER BONUS' : 'HIRE TEMP STAFF';
     const lift = hire / (gm / 100);
     rows.push([
       it.label, hc, Math.round(sal), it.epfMode, Number(it.esicSharePct) || 0,
-      Math.round(rev), gm, Math.round(Number(it.monthlyOrders) || 1), Math.round(hire),
+      Math.round(rev), gm, orders, Math.round(hire),
       Math.round(retFee), hasItc ? 'Yes' : 'No', Math.round(retNet),
       Math.round(delta), Math.round(gratYr),
+      Math.round(incPerOrd), otPct, Math.round(tmpCost),
+      Math.round(incOtCost), tmpBeOrders, otVerdict,
       Math.round(base), Math.round(stat), Math.round(loaded),
       ((loaded / rev) * 100).toFixed(1) + '%', Math.round(lift)
     ].map(escapeCsvCell).join(','));
@@ -9244,6 +9307,7 @@ function buildStaffPulseBriefText(m) {
   const retDeltaTxt = m.ftVsRetainerDelta >= 0
     ? 'Retainer saves ' + stpFmtInr(m.ftVsRetainerDelta) + '/mo'
     : 'Retainer costs +' + stpFmtInr(Math.abs(m.ftVsRetainerDelta)) + '/mo more';
+  const beOrdersTxt = m.incentivePerOrder > 0 ? m.tempBreakEvenOrders + ' orders/mo' : 'N/A';
   return [
     'SMB & D2C Payroll Brief — ' + m.label + ' (StaffPulse by KiteDesk)',
     'Headcount: ' + m.headcount + ' staff @ ' + stpFmtInr(m.avgSalary) + ' avg gross',
@@ -9252,7 +9316,8 @@ function buildStaffPulseBriefText(m) {
     'Total Loaded Monthly Payroll: ' + stpFmtInr(m.totalLoadedPayroll) + ' (' + m.payrollPctOfRev.toFixed(1) + '% of revenue · ' + stpFmtInr(m.payrollPerOrder) + '/order)',
     'Revenue per Employee: ' + stpFmtInr(m.revPerEmployee) + '/mo',
     'New-Hire Break-Even (' + stpFmtInr(m.newHireCtc) + '/mo CTC @ ' + m.grossMarginPct + '% GM): +' + stpFmtInr(m.extraRevNeeded) + '/mo (+' + m.extraOrdersNeeded + ' orders/mo)',
-    'FT vs Retainer (Sec 194J 10% TDS / 18% GST): FT ' + stpFmtInr(m.newHireCtc) + '/mo (+~' + stpFmtInr(m.annualGratuityReserve) + '/yr Gratuity) vs Retainer ' + stpFmtInr(m.retainerNetCost) + '/mo (' + (m.gstItc ? 'GST ITC recovered' : 'no GST ITC') + ') -> ' + retDeltaTxt
+    'FT vs Retainer (Sec 194J 10% TDS / 18% GST): FT ' + stpFmtInr(m.newHireCtc) + '/mo (+~' + stpFmtInr(m.annualGratuityReserve) + '/yr Gratuity) vs Retainer ' + stpFmtInr(m.retainerNetCost) + '/mo (' + (m.gstItc ? 'GST ITC recovered' : 'no GST ITC') + ') -> ' + retDeltaTxt,
+    'Overtime / Per-Order Bonus vs Temp Packer: ' + stpFmtInr(m.monthlyIncentiveCost) + '/mo (' + stpFmtInr(m.perOrderIncentiveCost) + ' @ ' + stpFmtInr(m.incentivePerOrder) + '/order + ' + stpFmtInr(m.overtimeCost) + ' OT @ ' + m.overtimePct + '%) vs Temp ' + stpFmtInr(m.tempStaffCost) + '/mo (Break-even ' + beOrdersTxt + ') -> ' + m.otVsTempVerdict
   ].join('\n');
 }
 

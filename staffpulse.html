@@ -39,6 +39,7 @@
     "Total Loaded Monthly Payroll and Payroll % of Revenue / Payroll per Order (INR)",
     "New-Hire Break-Even Monthly Revenue Lift Guard and Orders Needed",
     "3 Indian SMB presets (D2C Ops & Warehouse, Performance & Creative Agency, Retail / Kirana Store)",
+    "Festive Overtime & Per-Order Incentive vs Temp-Staff Hire Guard",
     "localStorage saved team scenarios, CSV export, and 1-Tap WhatsApp Payroll Brief"
   ]
 }
@@ -151,7 +152,19 @@
               <input type="number" class="mono-input" id="stpMonthlyOrders" value="950" min="1" step="10" oninput="calcStaffPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Employer statutory load combines EPF (13% up to &#8377;15,000 wage cap or full gross), ESIC (3.25% on staff earning &le;&#8377;21,000), and 8.33% statutory bonus/gratuity accrual.</p>
+          <h3 style="margin-top:8px;">3. Festive Overtime / Per-Order Incentive vs Temp-Staff</h3>
+          <div class="form-row">
+            <label>Per-Order Incentive (&#8377;/order)
+              <input type="number" class="mono-input" id="stpIncentivePerOrder" value="12" min="0" step="1" oninput="calcStaffPulse()" />
+            </label>
+            <label>Monthly Overtime (% of Base)
+              <input type="number" class="mono-input" id="stpOvertimePct" value="15" min="0" max="100" step="1" oninput="calcStaffPulse()" />
+            </label>
+            <label>Temp / Gig Packer Cost (&#8377;/mo)
+              <input type="number" class="mono-input" id="stpTempStaffCost" value="18000" min="0" step="500" oninput="calcStaffPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;font-size:0.8rem;">Statutory load: EPF (13% capped &#8377;15k or full), ESIC (3.25% on &le;&#8377;21k), and 8.33% bonus/gratuity.</p>
         </div>
 
         <div class="card form-card">
@@ -171,6 +184,7 @@
 
           <div id="spHireBreakEvenGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
           <div id="spContractorCompareGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="spOvertimeBonusGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openStaffPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
