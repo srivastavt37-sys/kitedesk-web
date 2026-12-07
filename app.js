@@ -782,6 +782,7 @@ calcTapPingCtwaMargin();
     updateFormatter();
     renderSavedCopyCraftBar();
     updateCopyCraftCtrGuard();
+    updateCopyCraftPdpGuard();
   }
   if (document.getElementById("gbpDescInput")) {
     updateGbpProfile();
@@ -3253,6 +3254,222 @@ function updateCopyCraftCtrGuard() {
 }
 window.updateCopyCraftCtrGuard = updateCopyCraftCtrGuard;
 
+function parseCopyCraftFaqPairs(rawText) {
+  const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const pairs = [];
+  for (const line of lines) {
+    const parts = line.split('|');
+    if (parts.length < 2) continue;
+    const q = parts[0].replace(/^Q:\s*/i, '').trim();
+    const a = parts.slice(1).join('|').replace(/^A:\s*/i, '').trim();
+    if (q && a) pairs.push({ q, a });
+  }
+  return pairs;
+}
+
+function buildCopyCraftFaqSchemaObj() {
+  const faqRaw = document.getElementById('ccPdpFaqInput')?.value || '';
+  const pairs = parseCopyCraftFaqPairs(faqRaw);
+  if (!pairs.length) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: pairs.map(p => ({
+      '@type': 'Question',
+      name: p.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: p.a
+      }
+    }))
+  };
+}
+window.buildCopyCraftFaqSchemaObj = buildCopyCraftFaqSchemaObj;
+
+function updateCopyCraftPdpGuard() {
+  const bulletsEl = document.getElementById('ccPdpBullets');
+  if (!bulletsEl) return;
+  const priceVal = Math.max(0, Number(document.getElementById('ccPdpPrice')?.value) || 0);
+  const packVal = (document.getElementById('ccPdpPackSize')?.value || '').trim();
+  const dispatchVal = (document.getElementById('ccPdpDispatch')?.value || '').trim();
+  const bulletsRaw = bulletsEl.value || '';
+  const faqRaw = document.getElementById('ccPdpFaqInput')?.value || '';
+  const combined = `${bulletsRaw} ${faqRaw} ${packVal} ${dispatchVal}`.trim();
+
+  const hasRupee = /(?:₹\s?\d|\brs\.?\s?\d)/i.test(combined) || priceVal > 0;
+  const hasUnitOrDays = /\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|g|gm|gms|kg|mg|days?|hrs?|hours?|mins?|sessions?|packs?|pcs|units?|%|drops?)\b/i.test(combined);
+  const concreteProofOk = hasRupee && hasUnitOrDays;
+
+  const bannedHype = [
+    'delve', 'tapestry', 'testament', 'beacon', 'unlock', 'unleash', 'elevate',
+    'game-changer', 'seamless', 'holistic', 'synergy', 'paradigm', 'moreover', 'furthermore'
+  ];
+  const hypeHit = bannedHype.find(w => new RegExp('\\b' + w.replace(/-/g, '[-\\s]?') + '\\b', 'i').test(combined));
+  const zeroHypeOk = !hypeHit;
+
+  const hasPayClarity = /\b(upi|cod|prepaid|cash on delivery|gst)\b/i.test(combined);
+  const hasDispatchClarity = /\b(dispatch|ship|deliver|hrs?|hours?|days?|same[-\s]?day|pan[-\s]?india|warehouse|tracking)\b/i.test(combined);
+  const payDispatchOk = hasPayClarity && hasDispatchClarity;
+
+  const faqPairs = parseCopyCraftFaqPairs(faqRaw);
+  const faqReadyOk = faqPairs.length >= 2;
+
+  let score = 0;
+  if (concreteProofOk) score += 30;
+  else if (hasRupee || hasUnitOrDays) score += 15;
+  if (zeroHypeOk) score += 25;
+  if (payDispatchOk) score += 25;
+  else if (hasPayClarity || hasDispatchClarity) score += 12;
+  if (faqReadyOk) score += 20;
+  else if (faqPairs.length === 1) score += 10;
+
+  const scoreEl = document.getElementById('ccPdpScore');
+  if (scoreEl) {
+    const tier = score >= 85 ? 'Conversion Ready' : (score >= 60 ? 'Needs Proof' : 'Weak PDP');
+    scoreEl.textContent = `${score} / 100 · ${tier}`;
+    scoreEl.style.color = score >= 85 ? '#059669' : (score >= 60 ? '#0f4c5c' : '#c2410c');
+  }
+
+  const proofEl = document.getElementById('ccPdpProofStatus');
+  if (proofEl) {
+    proofEl.textContent = concreteProofOk ? '₹ + Unit/Day Proof ✓' : 'Add ₹ + g/ml/day proof';
+    proofEl.style.color = concreteProofOk ? '#059669' : '#c2410c';
+  }
+  const hypeEl = document.getElementById('ccPdpHypeStatus');
+  if (hypeEl) {
+    hypeEl.textContent = zeroHypeOk ? 'Clean Plain English ✓' : `Flagged: ${hypeHit}`;
+    hypeEl.style.color = zeroHypeOk ? '#059669' : '#c2410c';
+  }
+  const payEl = document.getElementById('ccPdpPayStatus');
+  if (payEl) {
+    payEl.textContent = payDispatchOk ? 'COD/UPI + Dispatch ✓' : 'Add COD/UPI & dispatch ETA';
+    payEl.style.color = payDispatchOk ? '#059669' : '#c2410c';
+  }
+  const faqEl = document.getElementById('ccPdpFaqCountStatus');
+  if (faqEl) {
+    faqEl.textContent = faqPairs.length ? `${faqPairs.length} FAQ${faqPairs.length === 1 ? '' : 's'} Ready ✓` : '0 FAQs (Add Q: | A:)';
+    faqEl.style.color = faqReadyOk ? '#059669' : (faqPairs.length === 1 ? '#0f4c5c' : '#c2410c');
+  }
+
+  const previewEl = document.getElementById('ccPdpFaqJsonLdPreview');
+  if (previewEl) {
+    const schemaObj = buildCopyCraftFaqSchemaObj();
+    previewEl.textContent = schemaObj
+      ? `<script type="application/ld+json">\n${JSON.stringify(schemaObj, null, 2).replace(/</g, '\\u003c')}\n</script>`
+      : 'Add at least 1 "Q: ... | A: ..." line above to generate FAQPage JSON-LD.';
+  }
+}
+window.updateCopyCraftPdpGuard = updateCopyCraftPdpGuard;
+
+function copyCopyCraftFaqJsonLd(btn) {
+  const schemaObj = buildCopyCraftFaqSchemaObj();
+  if (!schemaObj) return;
+  const snippet = `<script type="application/ld+json">\n${JSON.stringify(schemaObj, null, 2).replace(/</g, '\\u003c')}\n</script>`;
+  copyWithFallback(snippet, btn);
+  if (btn) {
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    btn.textContent = 'Copied FAQPage JSON-LD ✓';
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => { btn.textContent = btn.dataset.origLabel; }, 1600);
+  }
+}
+window.copyCopyCraftFaqJsonLd = copyCopyCraftFaqJsonLd;
+
+function applyCopyCraftPreset(presetKey, btn) {
+  const presets = {
+    skincare: {
+      serpTitle: '10% Niacinamide Face Serum for Oily Skin | ₹549 + Free UPI',
+      serpUrl: 'https://kitedesk.in/shop/niacinamide-face-serum',
+      ogTitle: '10% Niacinamide Face Serum — Flat ₹150 OFF + Free UPI Ship',
+      ogDesc: 'Oil-control 10% Niacinamide serum at ₹549. Zero COD fee on UPI, 48-hr dispatch.',
+      fmtInput: 'Clear pores & fade marks with 10% Niacinamide + 1% Zinc serum at ₹549. Flat 15% OFF on UPI prepaid orders with 48-hr pan-India dispatch.',
+      serpKeyword: 'niacinamide face serum',
+      schemaType: 'Product',
+      gbpCity: 'Jaipur',
+      gbpService: 'niacinamide face serum',
+      gbpDesc: 'Formulated in Jaipur for humid Indian weather. 10% Niacinamide + 1% Zinc serum (30 ml) at ₹549 incl. GST with ₹0 COD fee on UPI and 48-hr pan-India dispatch.',
+      ctrImpressions: 14000,
+      ctrAov: 549,
+      ctrConvPct: 2.8,
+      pdpPrice: 549,
+      pdpPackSize: '30 ml',
+      pdpDispatch: '48 hrs pan-India',
+      pdpBullets: '10% Niacinamide + 1% Zinc PCA in a 30 ml UV-amber dropper bottle (45-day morning/night supply at ₹12.20/day).\nReduces T-zone shine within 14 days with 0% added fragrance or essential oils.\n₹549 incl. 18% GST — Pay via UPI for ₹0 COD fee & free shipping, or ₹60 COD fee on cash orders.\nDispatches within 48 hrs from our Jaipur warehouse with Delhivery/BlueDart tracking on WhatsApp.',
+      pdpFaq: 'Q: How long does one 30 ml bottle last? | A: At 3-4 drops twice daily, one 30 ml bottle lasts 45 days (about ₹12.20 per day).\nQ: Is Cash on Delivery available or is UPI cheaper? | A: Both are available. UPI prepaid orders ship free with ₹0 COD fee; COD orders carry a ₹60 courier handling fee.\nQ: How fast do orders dispatch across India? | A: Orders placed before 4 PM IST dispatch within 48 hrs pan-India with live WhatsApp tracking.'
+    },
+    kurta: {
+      serpTitle: 'Pure Cotton Chikankari Kurta Set | ₹1,499 + ₹100 OFF UPI',
+      serpUrl: 'https://kitedesk.in/shop/lucknow-chikankari-kurta-set',
+      ogTitle: 'Lucknow Chikankari Kurta Set — ₹1,499 (Save ₹100 on UPI)',
+      ogDesc: '180 GSM breathable cotton kurta + palazzo from Lucknow. Same-day 24-hr dispatch, easy 7-day exchange.',
+      fmtInput: 'Hand-embroidered 180 GSM pure cotton Lucknow Chikankari kurta set at ₹1,499 incl. 5% GST. Flat ₹100 OFF on UPI prepaid with 24-hr dispatch.',
+      serpKeyword: 'chikankari kurta set',
+      schemaType: 'Product',
+      gbpCity: 'Lucknow',
+      gbpService: 'chikankari kurta set',
+      gbpDesc: 'Hand-embroidered Lucknow Chikankari kurta sets in 180 GSM mulmul cotton since 2016. Ready sizes XS to 3XL at ₹1,499 with GST billing and 24-hr pan-India dispatch.',
+      ctrImpressions: 18500,
+      ctrAov: 1499,
+      ctrConvPct: 2.4,
+      pdpPrice: 1499,
+      pdpPackSize: 'Kurta + Palazzo (180 GSM, 380 g)',
+      pdpDispatch: '24 hrs from Lucknow',
+      pdpBullets: '180 GSM combed cotton (380 g full set) with pre-shrunk finish — zero colour bleed after 20+ washes.\nHand-worked Bakhiya & Phanda stitches by Lucknow artisans; 44-inch kurta length with side pockets.\n₹1,499 incl. 5% GST — Save ₹100 on UPI prepaid (₹1,399 net) or pay ₹75 COD verification fee.\nDispatches in 24 hrs from Lucknow with 7-day size exchange via WhatsApp.',
+      pdpFaq: 'Q: Does the cotton kurta shrink after the first wash? | A: No, the 180 GSM fabric is pre-washed and pre-shrunk; hand-wash in cold water for best stitch life.\nQ: What is the difference between UPI and COD pricing? | A: UPI prepaid orders get flat ₹100 OFF (₹1,399 final) with free shipping; COD orders are ₹1,499 plus ₹75 COD fee.\nQ: How many days does delivery take outside Uttar Pradesh? | A: Metro cities receive parcels in 2-4 days and Tier-2/3 pincodes in 4-6 days after 24-hr dispatch.'
+    },
+    clinic: {
+      serpTitle: 'Dental Implant & Root Canal Clinic Indiranagar | ₹499 Consult',
+      serpUrl: 'https://kitedesk.in/bengaluru/indiranagar-dental-clinic',
+      ogTitle: 'Indiranagar Dental Clinic — ₹499 Consult + Same-Day Slot',
+      ogDesc: 'Digital X-ray + painless single-sitting RCT in Indiranagar, Bengaluru. Open 9 AM–8 PM, UPI accepted.',
+      fmtInput: 'Same-day digital X-ray & single-sitting root canal in Indiranagar, Bengaluru. ₹499 consultation incl. scan, GST receipt & UPI billing.',
+      serpKeyword: 'dental clinic indiranagar',
+      schemaType: 'LocalBusiness',
+      gbpCity: 'Bengaluru',
+      gbpService: 'single-sitting root canal',
+      gbpDesc: 'MDS-led dental clinic on 100 Feet Road, Indiranagar, Bengaluru. Digital RVG X-ray, single-sitting root canal, and zirconia crowns with transparent ₹499 consultation and UPI/card receipts.',
+      ctrImpressions: 9200,
+      ctrAov: 2400,
+      ctrConvPct: 4.5,
+      pdpPrice: 499,
+      pdpPackSize: '30-min Consult + Digital X-Ray',
+      pdpDispatch: 'Same-day slot (9 AM - 8 PM)',
+      pdpBullets: '₹499 fixed consultation includes 2 digital RVG X-rays and written treatment estimate before any procedure.\nSingle-sitting rotary root canal completed in 45 mins with imported local anaesthesia.\nZero hidden lab markups — UPI, RuPay, and itemized GST medical receipts issued at reception.\nWalk-in and WhatsApp slot confirmation within 15 mins; open Monday–Sunday 9 AM to 8 PM in Indiranagar.',
+      pdpFaq: 'Q: Does the ₹499 consultation include an X-ray? | A: Yes, it covers the clinical exam, up to 2 digital RVG X-rays, and a written rupee estimate.\nQ: Can I pay via UPI or split crown payments? | A: Yes, we accept UPI, cards, and split 50% advance / 50% on crown seating with itemized GST receipts.\nQ: How quickly can I get an emergency toothache slot? | A: Same-day slots are held daily between 9 AM and 8 PM with 15-min WhatsApp confirmation.'
+    }
+  };
+  const p = presets[presetKey];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('serpTitleInput', p.serpTitle);
+  setVal('serpUrlInput', p.serpUrl);
+  setVal('ogTitleInput', p.ogTitle);
+  setVal('ogDescInput', p.ogDesc);
+  setVal('fmtInput', p.fmtInput);
+  setVal('serpKeyword', p.serpKeyword);
+  setVal('schemaTypeSelect', p.schemaType);
+  setVal('gbpCityInput', p.gbpCity);
+  setVal('gbpServiceInput', p.gbpService);
+  setVal('gbpDescInput', p.gbpDesc);
+  setVal('ccCtrImpressions', p.ctrImpressions);
+  setVal('ccCtrAov', p.ctrAov);
+  setVal('ccCtrConvPct', p.ctrConvPct);
+  setVal('ccPdpPrice', p.pdpPrice);
+  setVal('ccPdpPackSize', p.pdpPackSize);
+  setVal('ccPdpDispatch', p.pdpDispatch);
+  setVal('ccPdpBullets', p.pdpBullets);
+  setVal('ccPdpFaqInput', p.pdpFaq);
+
+  document.querySelectorAll('.sub-hero-actions .preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === presetKey || b === btn);
+  });
+  updateFormatter();
+  updateGbpProfile();
+  updateCopyCraftCtrGuard();
+  updateCopyCraftPdpGuard();
+}
+window.applyCopyCraftPreset = applyCopyCraftPreset;
+
 function updateFormatter() {
   const el = document.getElementById('fmtInput');
   if (!el) return;
@@ -3792,7 +4009,12 @@ function saveCopyCraftDraft() {
     gbpDesc: gbpEl ? gbpEl.value : '',
     ctrImpressions: Number(document.getElementById('ccCtrImpressions')?.value) || 14000,
     ctrAov: Number(document.getElementById('ccCtrAov')?.value) || 549,
-    ctrConvPct: Number(document.getElementById('ccCtrConvPct')?.value) || 2.8
+    ctrConvPct: Number(document.getElementById('ccCtrConvPct')?.value) || 2.8,
+    pdpPrice: Number(document.getElementById('ccPdpPrice')?.value) || 549,
+    pdpPackSize: (document.getElementById('ccPdpPackSize')?.value || '').trim(),
+    pdpDispatch: (document.getElementById('ccPdpDispatch')?.value || '').trim(),
+    pdpBullets: document.getElementById('ccPdpBullets')?.value || '',
+    pdpFaq: document.getElementById('ccPdpFaqInput')?.value || ''
   };
   const list = getSavedCopyCraftDrafts().filter(item => (item.label || '').toLowerCase() !== entry.label.toLowerCase());
   list.unshift(entry);
@@ -3821,9 +4043,15 @@ function loadSavedCopyCraftDraft(idx) {
   if (document.getElementById('ccCtrImpressions') && d.ctrImpressions) document.getElementById('ccCtrImpressions').value = d.ctrImpressions;
   if (document.getElementById('ccCtrAov') && d.ctrAov) document.getElementById('ccCtrAov').value = d.ctrAov;
   if (document.getElementById('ccCtrConvPct') && d.ctrConvPct) document.getElementById('ccCtrConvPct').value = d.ctrConvPct;
+  if (document.getElementById('ccPdpPrice') && d.pdpPrice) document.getElementById('ccPdpPrice').value = d.pdpPrice;
+  if (document.getElementById('ccPdpPackSize') && d.pdpPackSize !== undefined) document.getElementById('ccPdpPackSize').value = d.pdpPackSize;
+  if (document.getElementById('ccPdpDispatch') && d.pdpDispatch !== undefined) document.getElementById('ccPdpDispatch').value = d.pdpDispatch;
+  if (document.getElementById('ccPdpBullets') && d.pdpBullets !== undefined) document.getElementById('ccPdpBullets').value = d.pdpBullets;
+  if (document.getElementById('ccPdpFaqInput') && d.pdpFaq !== undefined) document.getElementById('ccPdpFaqInput').value = d.pdpFaq;
   updateFormatter();
   updateGbpProfile();
   updateCopyCraftCtrGuard();
+  updateCopyCraftPdpGuard();
 }
 
 function deleteSavedCopyCraftDraft(idx, ev) {
@@ -3903,6 +4131,7 @@ function exportCopyCraftDraftsCsv() {
 updateGbpProfile();
 updateFormatter();
 renderSavedCopyCraftBar();
+updateCopyCraftPdpGuard();
 
 /* 4. MARGINMINT — D2C UNIT ECONOMICS, VOLUMETRIC WEIGHT, COD RTO & ROAS CALCULATOR */
 function calcVolumetricWeight(autoApply) {
@@ -4664,6 +4893,8 @@ function buildCopyCraftBriefText() {
   const ctrScore = (document.getElementById('ccCtrScore')?.textContent || '').trim();
   const ctrLift = (document.getElementById('ccCtrLift')?.textContent || '').trim();
   const ctrRev = (document.getElementById('ccCtrRevenueDelta')?.textContent || '').trim();
+  const pdpScore = (document.getElementById('ccPdpScore')?.textContent || '').trim();
+  const pdpFaqStatus = (document.getElementById('ccPdpFaqCountStatus')?.textContent || '').trim();
 
   return [
     '*CopyCraft SEO Brief (KiteDesk Studio)*',
@@ -4672,6 +4903,7 @@ function buildCopyCraftBriefText() {
     mobileHookStatus ? `Mobile 50-Char Hook: ${mobileHookStatus}` : '',
     slopGuardStatus ? `Anti-Slop & Local SEO: ${slopGuardStatus}` : '',
     ctrScore ? `SERP CTR Guard: ${ctrScore} (${ctrLift} | ${ctrRev})` : '',
+    pdpScore ? `PDP Proof & FAQ Guard: ${pdpScore} (${pdpFaqStatus || '0 FAQs'})` : '',
     kwText ? `Target Keyword: ${kwText}` : '',
     `Title (${titleText.length}ch / ${titlePx}px): ${titleText}`,
     `Meta Desc (${descText.length}ch / ${descPx}px): ${descText}`,
@@ -4735,6 +4967,10 @@ function copyFullSeoHeadPack(btn) {
   const ogTitleText = (document.getElementById('ogTitleInput')?.value || '').trim() || titleText;
   const ogDescText = (document.getElementById('ogDescInput')?.value || '').replace(/\s+/g, ' ').trim() || descText;
   const safeJson = JSON.stringify(schemaObj, null, 2).replace(/</g, '\\u003c');
+  const faqObj = typeof buildCopyCraftFaqSchemaObj === 'function' ? buildCopyCraftFaqSchemaObj() : null;
+  const faqScript = faqObj && faqObj.mainEntity && faqObj.mainEntity.length
+    ? `<script type="application/ld+json">\n${JSON.stringify(faqObj, null, 2).replace(/</g, '\\u003c')}\n<\/script>`
+    : '';
   const headPack = [
     `<title>${escapeHtml(titleText)}</title>`,
     `<meta name="description" content="${escapeHtml(descText)}" />`,
@@ -4742,8 +4978,9 @@ function copyFullSeoHeadPack(btn) {
     `<meta property="og:title" content="${escapeHtml(ogTitleText)}" />`,
     `<meta property="og:description" content="${escapeHtml(ogDescText)}" />`,
     `<meta property="og:url" content="${escapeHtml(urlText)}" />`,
-    `<script type="application/ld+json">\n${safeJson}\n<\/script>`
-  ].join('\n');
+    `<script type="application/ld+json">\n${safeJson}\n<\/script>`,
+    faqScript
+  ].filter(Boolean).join('\n');
 
   copyWithFallback(headPack, btn);
   if (btn) {

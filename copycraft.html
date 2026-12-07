@@ -132,7 +132,6 @@
             <div class="meter"><span>Words &amp; Read Time</span><strong id="cntWords">0 words &middot; ~0 sec read</strong></div>
             <div class="meter"><span>Instagram Bio (150)</span><strong id="cntIg">OK</strong></div>
             <div class="meter"><span>Google Meta (160)</span><strong id="cntSeo">OK</strong></div>
-            <div class="meter" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;"><span>Plain-English Check</span><strong id="ccSlopCheck" style="color:#059669;">Tone: Plain English &#10003;</strong></div>
           </div>
           <div class="serp-preview-toolbar" id="serpDeviceToggle" role="group" aria-label="SERP Preview Device">
             <span class="serp-toolbar-label">Google SERP Preview</span>
@@ -142,8 +141,8 @@
             </div>
           </div>
           <div class="serp-card" id="serpPreviewCard">
-            <div class="serp-url" id="serpPrevUrl">https://kitedesk.in/shop/festive-jootis</div>
-            <div class="serp-title" id="serpPrevTitle">Handcrafted Leather Jootis — Custom Bridal &amp; Festive Pair</div>
+            <div class="serp-url" id="serpPrevUrl">https://kitedesk.in/shop/niacinamide-face-serum</div>
+            <div class="serp-title" id="serpPrevTitle">10% Niacinamide Face Serum for Oily Skin | ₹549 + Free UPI</div>
             <p class="serp-desc" id="serpPrevDesc"></p>
             <div class="serp-title-meter" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--muted);">
               <span>Title: <strong id="serpTitleChars" style="color:var(--ink);">0 / 60 chars</strong> &bull; <strong id="serpTitlePx" style="color:var(--ink);">~0 / 580 px</strong></span>
@@ -210,6 +209,57 @@
           <div class="meter" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>Monthly Organic Order Value Impact</span><strong id="ccCtrRevenueDelta" style="color:var(--brand);font-size:1rem;">+&#8377;0/mo</strong></div>
         </div>
         <p id="ccCtrFixHint" class="muted" style="margin:8px 0 0;font-size:0.82rem;"></p>
+      </section>
+
+
+      <section class="card form-card" id="ccPdpBenefitGuard" style="margin-top:20px;" aria-label="Product PDP Benefit-Proof and FAQ Schema Conversion Guard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Product PDP Benefit-Proof &amp; FAQ Schema Conversion Guard</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Audits product bullets for concrete &#8377;/gram/day proof, zero banned hype words, COD/UPI dispatch clarity, and generates ready-to-paste FAQPage JSON-LD.</p>
+          </div>
+          <span id="ccPdpScore" class="mini-badge" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">0 / 100</span>
+        </div>
+        <div class="form-row cc-row-auto">
+          <label>Product / Service Price (&#8377;)
+            <input type="number" class="mono-input" id="ccPdpPrice" value="549" min="1" step="1" oninput="updateCopyCraftPdpGuard()" />
+          </label>
+          <label>Pack Size / Weight / Session
+            <input type="text" class="mono-input" id="ccPdpPackSize" value="30 ml" oninput="updateCopyCraftPdpGuard()" />
+          </label>
+          <label>Dispatch / Turnaround Window
+            <input type="text" class="mono-input" id="ccPdpDispatch" value="48 hrs pan-India" oninput="updateCopyCraftPdpGuard()" />
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <label>PDP Proof Bullets (1 per line &mdash; include &#8377;, g/ml/days &amp; COD/UPI clarity)
+            <textarea id="ccPdpBullets" rows="4" oninput="updateCopyCraftPdpGuard()">10% Niacinamide + 1% Zinc PCA in a 30 ml UV-amber dropper bottle (45-day morning/night supply at ₹12.20/day).
+Reduces T-zone shine within 14 days with 0% added fragrance or essential oils.
+₹549 incl. 18% GST — Pay via UPI for ₹0 COD fee &amp; free shipping, or ₹60 COD fee on cash orders.
+Dispatches within 48 hrs from our Jaipur warehouse with Delhivery/BlueDart tracking on WhatsApp.</textarea>
+          </label>
+          <label>Product FAQ Pairs (Format: <code>Q: Question | A: Answer</code> per line)
+            <textarea id="ccPdpFaqInput" rows="4" oninput="updateCopyCraftPdpGuard()">Q: How long does one 30 ml bottle last? | A: At 3-4 drops twice daily, one 30 ml bottle lasts 45 days (about ₹12.20 per day).
+Q: Is Cash on Delivery available or is UPI cheaper? | A: Both are available. UPI prepaid orders ship free with ₹0 COD fee; COD orders carry a ₹60 courier handling fee.
+Q: How fast do orders dispatch across India? | A: Orders placed before 4 PM IST dispatch within 48 hrs pan-India with live WhatsApp tracking.</textarea>
+          </label>
+        </div>
+        <div class="char-meters" style="margin-top:10px;">
+          <div class="meter"><span>1. Concrete Proof (&#8377; / g / ml / days)</span><strong id="ccPdpProofStatus">Checking proof</strong></div>
+          <div class="meter"><span>2. Zero Banned Hype Words</span><strong id="ccPdpHypeStatus">Checking hype</strong></div>
+          <div class="meter"><span>3. COD / UPI &amp; Dispatch Clarity</span><strong id="ccPdpPayStatus">Checking COD/UPI</strong></div>
+          <div class="meter"><span>4. FAQPage Schema Pairs</span><strong id="ccPdpFaqCountStatus">0 FAQs</strong></div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="muted" style="font-size:0.78rem;font-weight:600;">Auto-Generated FAQPage JSON-LD (paired with Full SEO Head Pack)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="ccCopyFaqSchemaBtn" class="btn btn-sm btn-outline" onclick="copyCopyCraftFaqJsonLd(this)">Copy FAQPage JSON-LD</button>
+              <button type="button" id="ccCopyCombinedSchemaBtn" class="btn btn-sm btn-primary" onclick="copyFullSeoHeadPack(this)">Copy Product + FAQ Pack</button>
+            </div>
+          </div>
+          <pre id="ccPdpFaqJsonLdPreview" class="mono-input" style="margin:0;padding:10px 12px;font-size:0.74rem;line-height:1.45;max-height:165px;overflow:auto;background:var(--surface-alt, #f8fafc);border:1px solid var(--border);border-radius:10px;white-space:pre-wrap;word-break:break-word;"></pre>
+        </div>
       </section>
 
       <div class="tool-layout" style="margin-top:20px;">
