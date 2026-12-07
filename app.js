@@ -1370,6 +1370,7 @@ function saveInvoiceToHistory() {
     tdsRate: Number(document.getElementById('invTdsRate')?.value) || 0,
     roundOff: roundOffEnabled,
     advancePaid: Math.max(0, Number(document.getElementById('invAdvancePaid')?.value) || 0),
+    advancePct: Math.min(100, Math.max(0, Number(document.getElementById('invAdvancePct')?.value) || 0)),
     upi: (document.getElementById('invUpi')?.value || '').trim(),
     notes: document.getElementById('invNotes')?.value || '',
     items: invoiceItems.map(i => ({ desc: String(i.desc || ''), qty: Number(i.qty) || 0, rate: Number(i.rate) || 0 })),
@@ -1402,6 +1403,7 @@ function loadSavedInvoice(idx) {
   if (document.getElementById('invDiscount')) document.getElementById('invDiscount').value = p.discount || 0;
   if (document.getElementById('invShipping')) document.getElementById('invShipping').value = p.shipping || 0;
   if (document.getElementById('invAdvancePaid')) document.getElementById('invAdvancePaid').value = p.advancePaid || 0;
+  if (document.getElementById('invAdvancePct')) document.getElementById('invAdvancePct').value = String(p.advancePct ?? 0);
   if (document.getElementById('invTaxMode')) document.getElementById('invTaxMode').value = p.taxMode || 'cgst_sgst';
   if (document.getElementById('invTax')) document.getElementById('invTax').value = p.tax ?? 12;
   if (document.getElementById('invTdsRate')) document.getElementById('invTdsRate').value = String(p.tdsRate ?? 0);
@@ -1492,12 +1494,13 @@ function exportSavedInvoicesCsv() {
       tax: curTaxRate,
       discount: curDiscount,
       tdsRate: Number(document.getElementById('invTdsRate')?.value) || 0,
+      advancePct: Math.min(100, Math.max(0, Number(document.getElementById('invAdvancePct')?.value) || 0)),
       items: (typeof invoiceItems !== 'undefined' && Array.isArray(invoiceItems)) ? invoiceItems : [],
       total: curTaxable + curTaxAmt
     }];
   }
 
-  const headers = ['Date', 'DocType', 'InvoiceNo', 'Client', 'ClientGSTIN', 'TaxMode', 'TaxableBase', 'GSTTotal', 'GrandTotal', 'TDSRate', 'TDSWithheld', 'NetBankReceivable'];
+  const headers = ['Date', 'DocType', 'InvoiceNo', 'Client', 'ClientGSTIN', 'TaxMode', 'TaxableBase', 'GSTTotal', 'GrandTotal', 'TDSRate', 'TDSWithheld', 'NetBankReceivable', 'AdvancePct', 'AdvanceDueNow', 'BalanceOnDispatch'];
   const lines = [headers.join(',')];
 
   list.forEach(inv => {
@@ -1512,6 +1515,9 @@ function exportSavedInvoicesCsv() {
     const tdsRate = Math.max(0, Number(inv.tdsRate) || 0);
     const tdsWithheld = tdsRate > 0 ? taxableBase * (tdsRate / 100) : 0;
     const netBankReceivable = Math.max(0, grandTotal - tdsWithheld);
+    const advPct = Math.min(100, Math.max(0, Number(inv.advancePct) || 0));
+    const advDueNow = advPct > 0 ? Math.round((grandTotal * (advPct / 100)) * 100) / 100 : 0;
+    const balOnDispatch = advPct > 0 ? Math.max(0, Math.round((grandTotal - advDueNow - tdsWithheld) * 100) / 100) : netBankReceivable;
     const invDate = inv.date || document.getElementById('invDate')?.value || new Date().toISOString().slice(0, 10);
 
     const row = [
@@ -1526,7 +1532,10 @@ function exportSavedInvoicesCsv() {
       grandTotal.toFixed(2),
       tdsRate.toFixed(2),
       tdsWithheld.toFixed(2),
-      netBankReceivable.toFixed(2)
+      netBankReceivable.toFixed(2),
+      advPct.toFixed(0),
+      advDueNow.toFixed(2),
+      balOnDispatch.toFixed(2)
     ].map(escapeCsvCell);
 
     lines.push(row.join(','));
@@ -1876,6 +1885,17 @@ function renderInvoice() {
   if (prevDueDateEl) {
     prevDueDateEl.textContent = termsDays === 0 ? `Due: On Receipt (${dueDateStr})` : `Due: ${dueDateStr} (${termsLabel})`;
   }
+  const advancePct = Math.min(100, Math.max(0, Number(document.getElementById('invAdvancePct')?.value) || 0));
+  const settleLabelEl = document.getElementById('prevSettlementLabel');
+  if (settleLabelEl) {
+    if (advancePct === 100) {
+      settleLabelEl.textContent = '100% Prepaid';
+    } else if (advancePct > 0) {
+      settleLabelEl.textContent = `${advancePct}% Advance · Balance on Dispatch`;
+    } else {
+      settleLabelEl.textContent = termsLabel;
+    }
+  }
   document.getElementById('prevNotes').textContent = document.getElementById('invNotes')?.value || '';
 
   let sub = 0;
@@ -2008,6 +2028,53 @@ function renderInvoice() {
     }
   }
 
+  const advanceDueNow = advancePct > 0 ? Math.round((total * (advancePct / 100)) * 100) / 100 : 0;
+  const balDispatchBeforeTds = Math.max(0, Math.round((total - advanceDueNow) * 100) / 100);
+  const balDispatchAfterTds = Math.max(0, Math.round((balDispatchBeforeTds - tdsAmt) * 100) / 100);
+  window._currentBillfoldAdvancePct = advancePct;
+  window._currentBillfoldAdvanceDueNow = advanceDueNow;
+  window._currentBillfoldBalanceOnDispatch = balDispatchAfterTds;
+
+  const advSplitRow = document.getElementById('prevAdvSplitRow');
+  const balDispRow = document.getElementById('prevBalDispatchRow');
+  if (advSplitRow && balDispRow) {
+    if (advancePct > 0 && total > 0) {
+      advSplitRow.style.display = 'flex';
+      const lbl = document.getElementById('prevAdvSplitLabel');
+      if (lbl) lbl.textContent = advancePct === 100 ? 'Prepaid Due Now (100%)' : `Advance Due Now (${advancePct}%)`;
+      const amtEl = document.getElementById('prevAdvSplitAmt');
+      if (amtEl) amtEl.textContent = `${cur}${advanceDueNow.toFixed(2)}`;
+      if (advancePct < 100) {
+        balDispRow.style.display = 'flex';
+        const balDispEl = document.getElementById('prevBalDispatchAmt');
+        if (balDispEl) balDispEl.textContent = `${cur}${balDispatchAfterTds.toFixed(2)}`;
+      } else {
+        balDispRow.style.display = 'none';
+      }
+    } else {
+      advSplitRow.style.display = 'none';
+      balDispRow.style.display = 'none';
+    }
+  }
+
+  const advGuardEl = document.getElementById('bfAdvanceDepositGuard');
+  if (advGuardEl) {
+    if (advancePct > 0 && total > 0) {
+      const fmtAdv = advanceDueNow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtBalDisp = balDispatchAfterTds.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtTdsDed = tdsAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const tdsClause = tdsRate > 0 ? ` (after ${cur}${fmtTdsDed} TDS)` : '';
+      const gstAdvNote = 'GST-on-Advance Note: Services (SAC) trigger GST on advance receipt via Receipt Voucher (GSTR-1 Table 11A); Goods (HSN) are exempt on advances under Notif. 66/2017-CT (taxed at dispatch).';
+      advGuardEl.style.display = 'block';
+      advGuardEl.innerHTML = `<strong>Advance Deposit Split (${escapeHtml(advancePct)}%) &amp; Balance-on-Dispatch Guard:</strong> Advance Due Now = <strong>${safeCur}${escapeHtml(fmtAdv)}</strong>. Balance Due on Dispatch / Completion${escapeHtml(tdsClause)} = <strong>${safeCur}${escapeHtml(fmtBalDisp)}</strong>. ${escapeHtml(gstAdvNote)}`;
+      window._currentBillfoldAdvanceGuardText = `Advance Split (${advancePct}%): Due Now ${cur}${fmtAdv} | Balance on Dispatch${tdsClause}: ${cur}${fmtBalDisp}.`;
+    } else {
+      advGuardEl.style.display = 'none';
+      advGuardEl.textContent = '';
+      window._currentBillfoldAdvanceGuardText = '';
+    }
+  }
+
   const wordsEl = document.getElementById('prevAmountWords');
   if (wordsEl) {
     wordsEl.textContent = numberToIndianWords(total, cur);
@@ -2137,8 +2204,9 @@ function renderInvoice() {
   if (upiWrap) {
     if (upiId && cur === '₹') {
       upiWrap.style.display = 'block';
-      const upiAmount = balancePayable.toFixed(2);
-      const upiNote = advancePaid > 0 ? `Balance for ${invNumVal}` : `Invoice ${invNumVal}`;
+      const useAdvDepositQr = advancePaid === 0 && advancePct > 0 && advancePct < 100 && advanceDueNow > 0;
+      const upiAmount = (useAdvDepositQr ? advanceDueNow : balancePayable).toFixed(2);
+      const upiNote = advancePaid > 0 ? `Balance for ${invNumVal}` : (useAdvDepositQr ? `${advancePct}% Advance ${invNumVal}` : `Invoice ${invNumVal}`);
       const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(fromName)}&am=${upiAmount}&cu=INR&tr=${encodeURIComponent(invNumVal)}&tn=${encodeURIComponent(upiNote)}`;
       window._currentBillfoldUpiUri = upiUri;
       const qrEl = document.getElementById('prevUpiQr');
@@ -2211,10 +2279,16 @@ function copyBillfoldPaymentReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
+  const advPctActive = Number(window._currentBillfoldAdvancePct) || 0;
+  const advDueAmt = Number(window._currentBillfoldAdvanceDueNow) || 0;
+  const effectiveDueText = (advPaid === 0 && advPctActive > 0 && advPctActive < 100 && advDueAmt > 0)
+    ? `${curSym}${advDueAmt.toFixed(2)} (${advPctActive}% Advance of ${totalText})`
+    : dueText;
+  const advGuardLine = window._currentBillfoldAdvanceGuardText ? `\n${window._currentBillfoldAdvanceGuardText}` : '';
   const tdsLine = window._currentBillfoldTdsGuardText ? `\n${window._currentBillfoldTdsGuardText}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
   const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${dueText}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nAmount Due: ${effectiveDueText}${advGuardLine}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const finish = () => {
     if (!btn) return;
     const orig = btn.textContent;
@@ -2253,10 +2327,16 @@ function openBillfoldWhatsAppReminder(btn) {
     : '';
   const upiLine = upiId ? `\nUPI ID: ${upiId}` : '';
   const uriLine = window._currentBillfoldUpiUri ? `\nPay via UPI: ${window._currentBillfoldUpiUri}` : '';
+  const advPctActive = Number(window._currentBillfoldAdvancePct) || 0;
+  const advDueAmt = Number(window._currentBillfoldAdvanceDueNow) || 0;
+  const effectiveDueText = (advPaid === 0 && advPctActive > 0 && advPctActive < 100 && advDueAmt > 0)
+    ? `${curSym}${advDueAmt.toFixed(2)} (${advPctActive}% Advance of ${totalText})`
+    : dueText;
+  const advGuardLine = window._currentBillfoldAdvanceGuardText ? `\n${window._currentBillfoldAdvanceGuardText}` : '';
   const tdsLine = window._currentBillfoldTdsGuardText ? `\n${window._currentBillfoldTdsGuardText}` : '';
   const msmeLine = window._currentBillfoldMsmeGuardText ? `\n${window._currentBillfoldMsmeGuardText}` : '';
   const ewayLine = window._currentBillfoldEwayNote ? `\n${window._currentBillfoldEwayNote}` : '';
-  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${dueText}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
+  const msg = `Hi ${toName},\n\nGentle payment reminder for Invoice ${invNum}${dateNote} from ${fromName}.${dueLine}\nBalance Payable: ${effectiveDueText}${advGuardLine}${tdsLine}${upiLine}${uriLine}${msmeLine}${ewayLine}\n\nPlease share the UTR / screenshot once paid. Thank you!`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window._lastBillfoldWaUrl = waUrl;
   if (typeof window.open === 'function') {
@@ -2319,6 +2399,7 @@ function resetInvoice() {
   if (document.getElementById('invDiscount')) document.getElementById('invDiscount').value = '0';
   if (document.getElementById('invShipping')) document.getElementById('invShipping').value = '0';
   if (document.getElementById('invAdvancePaid')) document.getElementById('invAdvancePaid').value = '0';
+  if (document.getElementById('invAdvancePct')) document.getElementById('invAdvancePct').value = '0';
   if (document.getElementById('invNotes')) document.getElementById('invNotes').value = '';
   invoiceItems = [{ desc: 'Consulting / Product Order', qty: 1, rate: 1500 }];
   restoreSellerProfile();
