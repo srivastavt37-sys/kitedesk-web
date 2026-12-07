@@ -105,6 +105,12 @@ body[data-brand="packpulse"] {
   --brand-soft: #e0f2fe;
   --brand-accent: #059669;
 }
+body[data-brand="creditpulse"] {
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --brand-soft: #ccfbf1;
+  --brand-accent: #1d4ed8;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }

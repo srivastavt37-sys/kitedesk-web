@@ -832,6 +832,10 @@ calcTapPingCtwaMargin();
     calcPackPulse();
     renderSavedPackPulseBar();
   }
+  if (document.getElementById("crCreditSales")) {
+    calcCreditPulse();
+    renderSavedCreditPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -10123,5 +10127,334 @@ function copyPackPulseBrief(btn) {
 function openPackPulseWhatsAppBrief() {
   const m = computePackPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildPackPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* === CreditPulse: B2B Trade Credit, OD/CC Interest & MSME Sec 43B(h) Calculator === */
+const CR_SAVED_KEY = 'cr_saved_deals';
+const CR_PRESETS = {
+  distributor_net60: {
+    label: 'Distributor Net-60 (₹4.5L Order)',
+    creditSales: 450000,
+    creditDays: 60,
+    grossMargin: 34,
+    odRate: 11.5,
+    earlyPayPct: 2.5,
+    badDebtPct: 1.2,
+    msmeSharePct: 65,
+    supplierPayDays: 52
+  },
+  modern_trade_45: {
+    label: 'Modern Trade / Retail Net-45 (₹2.8L)',
+    creditSales: 280000,
+    creditDays: 45,
+    grossMargin: 38,
+    odRate: 11.0,
+    earlyPayPct: 2.0,
+    badDebtPct: 0.8,
+    msmeSharePct: 55,
+    supplierPayDays: 40
+  },
+  corp_gifting_50adv: {
+    label: 'Corporate Gifting 50% Adv (₹1.8L)',
+    creditSales: 180000,
+    creditDays: 22,
+    grossMargin: 42,
+    odRate: 10.5,
+    earlyPayPct: 1.5,
+    badDebtPct: 0.3,
+    msmeSharePct: 70,
+    supplierPayDays: 35
+  }
+};
+
+function crFmtInr(n) {
+  const v = Number.isFinite(n) ? Math.round(n) : 0;
+  const sign = v < 0 ? '-' : '';
+  return sign + '₹' + Math.abs(v).toLocaleString('en-IN');
+}
+
+function applyCreditPulsePreset(key, btnEl) {
+  const p = CR_PRESETS[key];
+  if (!p) return;
+  const map = {
+    crLabel: p.label,
+    crCreditSales: p.creditSales,
+    crCreditDays: p.creditDays,
+    crGrossMargin: p.grossMargin,
+    crOdRate: p.odRate,
+    crEarlyPayPct: p.earlyPayPct,
+    crBadDebtPct: p.badDebtPct,
+    crMsmeSharePct: p.msmeSharePct,
+    crSupplierPayDays: p.supplierPayDays
+  };
+  Object.keys(map).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = map[id];
+  });
+  document.querySelectorAll('.cr-preset-btn').forEach((b) => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  calcCreditPulse();
+}
+
+function computeCreditPulseMetrics() {
+  const label = (document.getElementById('crLabel')?.value || 'B2B Credit Deal').trim();
+  const creditSales = Math.max(0, parseFloat(document.getElementById('crCreditSales')?.value) || 0);
+  const creditDays = Math.max(0, parseFloat(document.getElementById('crCreditDays')?.value) || 0);
+  const grossMargin = Math.max(0, Math.min(100, parseFloat(document.getElementById('crGrossMargin')?.value) || 0));
+  const odRate = Math.max(0, parseFloat(document.getElementById('crOdRate')?.value) || 0);
+  const earlyPayPct = Math.max(0, parseFloat(document.getElementById('crEarlyPayPct')?.value) || 0);
+  const badDebtPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('crBadDebtPct')?.value) || 0));
+  const msmeSharePct = Math.max(0, Math.min(100, parseFloat(document.getElementById('crMsmeSharePct')?.value) || 0));
+  const supplierPayDays = Math.max(0, parseFloat(document.getElementById('crSupplierPayDays')?.value) || 0);
+
+  const workingCapLocked = (creditSales * 12 * creditDays) / 365;
+  const monthlyOdCost = workingCapLocked * (odRate / 100) / 12;
+  const odDragPctPts = creditSales > 0 ? (monthlyOdCost / creditSales) * 100 : 0;
+
+  const grossProfitMonthly = creditSales * (grossMargin / 100);
+  const badDebtMonthly = creditSales * (badDebtPct / 100);
+  const netCreditProfit = grossProfitMonthly - monthlyOdCost - badDebtMonthly;
+  const netCreditPct = creditSales > 0 ? (netCreditProfit / creditSales) * 100 : 0;
+
+  const savedDays = Math.max(0, creditDays - 5);
+  const odSavedPct = (savedDays / 365) * odRate;
+  const breakEvenEarlyPayPct = odSavedPct + badDebtPct;
+  const cashFreed = (creditSales * 12 * savedDays) / 365;
+  const earlyPayCostMonthly = creditSales * (earlyPayPct / 100);
+  const earlyPayOdAndRiskSaved = (cashFreed * (odRate / 100) / 12) + badDebtMonthly;
+  const earlyPayNetGainMonthly = earlyPayOdAndRiskSaved - earlyPayCostMonthly;
+
+  const monthlyCogs = creditSales * (1 - grossMargin / 100);
+  const msmeMonthlySpend = monthlyCogs * (msmeSharePct / 100);
+  const msmeOverdueDays = Math.max(0, supplierPayDays - 45);
+  const msmeDisallowedBase = msmeOverdueDays > 0 ? msmeMonthlySpend * (msmeOverdueDays / 30) : 0;
+  const msmeTaxRisk = msmeDisallowedBase * 0.2517;
+
+  return {
+    label,
+    creditSales,
+    creditDays,
+    grossMargin,
+    odRate,
+    earlyPayPct,
+    badDebtPct,
+    msmeSharePct,
+    supplierPayDays,
+    workingCapLocked,
+    monthlyOdCost,
+    odDragPctPts,
+    grossProfitMonthly,
+    badDebtMonthly,
+    netCreditProfit,
+    netCreditPct,
+    savedDays,
+    odSavedPct,
+    breakEvenEarlyPayPct,
+    cashFreed,
+    earlyPayCostMonthly,
+    earlyPayOdAndRiskSaved,
+    earlyPayNetGainMonthly,
+    msmeMonthlySpend,
+    msmeOverdueDays,
+    msmeDisallowedBase,
+    msmeTaxRisk
+  };
+}
+
+function calcCreditPulse() {
+  if (!document.getElementById('crCreditSales')) return;
+  const m = computeCreditPulseMetrics();
+
+  const wcEl = document.getElementById('crWorkingCap');
+  if (wcEl) wcEl.textContent = crFmtInr(m.workingCapLocked);
+
+  const odEl = document.getElementById('crOdCost');
+  if (odEl) odEl.textContent = `${crFmtInr(m.monthlyOdCost)}/mo · ${m.odDragPctPts.toFixed(2)}% pts`;
+
+  const npEl = document.getElementById('crNetProfit');
+  if (npEl) npEl.textContent = `${crFmtInr(m.netCreditProfit)}/mo · ${m.netCreditPct.toFixed(1)}%`;
+
+  const beEl = document.getElementById('crBreakEvenRate');
+  if (beEl) beEl.textContent = `${m.breakEvenEarlyPayPct.toFixed(2)}% max discount`;
+
+  const gbEl = document.getElementById('crGrossVsBadDebt');
+  if (gbEl) gbEl.textContent = `${crFmtInr(m.grossProfitMonthly)} gross · -${crFmtInr(m.badDebtMonthly)} bad debt`;
+
+  const cfEl = document.getElementById('crCashFreed');
+  if (cfEl) cfEl.textContent = `${crFmtInr(m.cashFreed)} freed (5d pay)`;
+
+  const msEl = document.getElementById('crMsmeSpend');
+  if (msEl) msEl.textContent = `${crFmtInr(m.msmeMonthlySpend)}/mo (${Math.round(m.supplierPayDays)}d pay)`;
+
+  const guardEl = document.getElementById('crEarlyPayGuard');
+  if (guardEl) {
+    const epBeats = m.earlyPayNetGainMonthly >= 0;
+    const epVerdict = epBeats
+      ? `GO (${m.earlyPayPct.toFixed(1)}% <= ${m.breakEvenEarlyPayPct.toFixed(2)}% break-even): Offering ${m.earlyPayPct.toFixed(1)}% early-pay saves ${crFmtInr(m.earlyPayNetGainMonthly)}/mo net vs OD + bad-debt drag and frees ${crFmtInr(m.cashFreed)} working capital.`
+      : `HOLD (${m.earlyPayPct.toFixed(1)}% > ${m.breakEvenEarlyPayPct.toFixed(2)}% break-even): A ${m.earlyPayPct.toFixed(1)}% cash discount costs ${crFmtInr(Math.abs(m.earlyPayNetGainMonthly))}/mo more than financing on ${m.odRate.toFixed(1)}% OD + bad-debt risk. Cap discount at ${m.breakEvenEarlyPayPct.toFixed(2)}%.`;
+
+    const sec43Status = m.msmeOverdueDays > 0
+      ? `MSME Sec 43B(h) RISK (+${Math.round(m.msmeOverdueDays)}d over 45d cap): ${crFmtInr(m.msmeDisallowedBase)} overdue MSME purchases risk ~${crFmtInr(m.msmeTaxRisk)} extra FY tax disallowance (25.17% slab) plus 3x RBI bank rate interest.`
+      : `MSME Sec 43B(h) COMPLIANT (${Math.round(m.supplierPayDays)}d <= 45d): Zero Sec 43B(h) tax disallowance on ${crFmtInr(m.msmeMonthlySpend)}/mo MSME supplier spend.`;
+
+    guardEl.style.background = (epBeats && m.msmeOverdueDays === 0) ? '#ecfdf5' : '#fffbeb';
+    guardEl.style.borderColor = (epBeats && m.msmeOverdueDays === 0) ? '#a7f3d0' : '#fde68a';
+    guardEl.style.color = (epBeats && m.msmeOverdueDays === 0) ? '#065f46' : '#92400e';
+    guardEl.innerHTML = `<div style="width:100%;margin-bottom:6px;"><strong>Early-Pay Discount Break-Even Guard:</strong> ${escapeHtml(epVerdict)}</div><div style="width:100%;"><strong>MSME Sec 43B(h) 45-Day Guard:</strong> ${escapeHtml(sec43Status)}</div>`;
+  }
+}
+
+function getSavedCreditPulseDeals() {
+  try {
+    const raw = localStorage.getItem(CR_SAVED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (e) {}
+  return [];
+}
+
+function setSavedCreditPulseDeals(list) {
+  try {
+    localStorage.setItem(CR_SAVED_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function renderSavedCreditPulseBar() {
+  const container = document.getElementById('crSavedList');
+  const clearBtn = document.getElementById('crClearSavedBtn');
+  if (!container) return;
+  const list = getSavedCreditPulseDeals();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved deals yet. Click "+ Save Deal" to compare terms.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const lbl = escapeHtml(item.label || 'Deal');
+    const netPct = Number(item.netCreditPct || 0).toFixed(1);
+    return `<span class="bf-saved-chip"><button type="button" class="bf-chip-load" onclick="loadCreditPulseDeal(${idx})">${lbl} · ${escapeHtml(netPct)}% net</button><button type="button" class="bf-chip-del" aria-label="Delete saved deal" onclick="deleteCreditPulseDeal(${idx})">&times;</button></span>`;
+  }).join('');
+}
+
+function saveCreditPulseDeal() {
+  const m = computeCreditPulseMetrics();
+  const list = getSavedCreditPulseDeals();
+  const entry = {
+    label: m.label,
+    creditSales: m.creditSales,
+    creditDays: m.creditDays,
+    grossMargin: m.grossMargin,
+    odRate: m.odRate,
+    earlyPayPct: m.earlyPayPct,
+    badDebtPct: m.badDebtPct,
+    msmeSharePct: m.msmeSharePct,
+    supplierPayDays: m.supplierPayDays,
+    netCreditPct: m.netCreditPct
+  };
+  const next = [entry, ...list.filter((x) => x.label !== entry.label)].slice(0, 6);
+  setSavedCreditPulseDeals(next);
+  renderSavedCreditPulseBar();
+}
+
+function loadCreditPulseDeal(idx) {
+  const list = getSavedCreditPulseDeals();
+  const d = list[idx];
+  if (!d) return;
+  const map = {
+    crLabel: d.label || 'B2B Credit Deal',
+    crCreditSales: d.creditSales ?? 450000,
+    crCreditDays: d.creditDays ?? 60,
+    crGrossMargin: d.grossMargin ?? 34,
+    crOdRate: d.odRate ?? 11.5,
+    crEarlyPayPct: d.earlyPayPct ?? 2.5,
+    crBadDebtPct: d.badDebtPct ?? 1.2,
+    crMsmeSharePct: d.msmeSharePct ?? 65,
+    crSupplierPayDays: d.supplierPayDays ?? 52
+  };
+  Object.keys(map).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = map[id];
+  });
+  calcCreditPulse();
+}
+
+function deleteCreditPulseDeal(idx) {
+  const list = getSavedCreditPulseDeals();
+  list.splice(idx, 1);
+  setSavedCreditPulseDeals(list);
+  renderSavedCreditPulseBar();
+}
+
+function clearCreditPulseSaved() {
+  setSavedCreditPulseDeals([]);
+  renderSavedCreditPulseBar();
+}
+
+function exportCreditPulseCsv() {
+  const m = computeCreditPulseMetrics();
+  const saved = getSavedCreditPulseDeals();
+  const rows = saved.length ? saved : [m];
+  const headers = [
+    'Deal Label', 'Monthly Credit Sales (INR)', 'Credit Terms (Days)', 'Gross Margin (%)',
+    'OD/CC Rate (% p.a.)', 'Early-Pay Discount (%)', 'Bad Debt (%)', 'MSME Share (%)',
+    'Supplier Pay Days', 'Working Capital Locked (INR)', 'Monthly OD Cost (INR)',
+    'Net Credit Profit (INR)', 'Net Credit Margin (%)', 'Early-Pay Break-Even (%)'
+  ];
+  const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [headers.map(csvEscape).join(',')];
+  rows.forEach((r) => {
+    const cs = Number(r.creditSales) || 0;
+    const cd = Number(r.creditDays) || 0;
+    const gm = Number(r.grossMargin) || 0;
+    const od = Number(r.odRate) || 0;
+    const ep = Number(r.earlyPayPct) || 0;
+    const bd = Number(r.badDebtPct) || 0;
+    const wc = (cs * 12 * cd) / 365;
+    const odCost = wc * (od / 100) / 12;
+    const gp = cs * (gm / 100);
+    const bdCost = cs * (bd / 100);
+    const netP = gp - odCost - bdCost;
+    const netPct = cs > 0 ? (netP / cs) * 100 : 0;
+    const bePct = (Math.max(0, cd - 5) / 365) * od + bd;
+    lines.push([
+      r.label || 'B2B Credit Deal', cs, cd, gm, od, ep, bd, r.msmeSharePct ?? 65, r.supplierPayDays ?? 52,
+      Math.round(wc), Math.round(odCost), Math.round(netP), netPct.toFixed(2), bePct.toFixed(2)
+    ].map(csvEscape).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-creditpulse-deals.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildCreditPulseBriefText(m) {
+  return [
+    'B2B Trade Credit & Sec 43B(h) Brief — ' + m.label + ' (CreditPulse by KiteDesk)',
+    'Credit Sales: ' + crFmtInr(m.creditSales) + '/mo @ Net-' + Math.round(m.creditDays) + 'd | Gross Margin: ' + m.grossMargin.toFixed(1) + '%',
+    'Working Cap Locked: ' + crFmtInr(m.workingCapLocked) + ' | OD Cost (' + m.odRate.toFixed(1) + '%): ' + crFmtInr(m.monthlyOdCost) + '/mo (' + m.odDragPctPts.toFixed(2) + '% pts)',
+    'Net Credit-Adjusted Profit: ' + crFmtInr(m.netCreditProfit) + '/mo (' + m.netCreditPct.toFixed(1) + '%)',
+    'Early-Pay Break-Even: ' + m.breakEvenEarlyPayPct.toFixed(2) + '% max discount | Net @ ' + m.earlyPayPct.toFixed(1) + '%: ' + crFmtInr(m.earlyPayNetGainMonthly) + '/mo',
+    'MSME Sec 43B(h): ' + Math.round(m.supplierPayDays) + 'd supplier pay (' + (m.msmeOverdueDays > 0 ? Math.round(m.msmeOverdueDays) + 'd OVERDUE — ~' + crFmtInr(m.msmeTaxRisk) + ' tax risk' : 'COMPLIANT <= 45d') + ')',
+    'Run live: https://srivastavt37-sys.github.io/kitedesk-web/creditpulse.html'
+  ].join('\n');
+}
+
+function copyCreditPulseBrief(btn) {
+  const m = computeCreditPulseMetrics();
+  copyWithFallback(buildCreditPulseBriefText(m), btn);
+}
+
+function openCreditPulseWhatsAppBrief() {
+  const m = computeCreditPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildCreditPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
 }

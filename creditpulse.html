@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>CreditPulse by KiteDesk &mdash; Indian SMB &amp; D2C B2B Trade Credit, OD/CC Interest &amp; MSME Sec 43B(h) Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian SMB & D2C B2B Trade Credit, OD/CC Interest & MSME Sec 43B(h) Financing Calculator. Model Net-45/60 working capital lockup, OD margin drag, early-pay discount break-even, and Sec 43B(h) 45-day tax exposure in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/creditpulse.html" />
+  <meta property="og:title" content="CreditPulse by KiteDesk — B2B Trade Credit, OD/CC Interest & MSME Sec 43B(h) Calculator" />
+  <meta property="og:description" content="Calculate working capital locked in Net-45/60 B2B terms, monthly OD/CC financing drag, net credit-adjusted profit, early-pay discount break-even, and MSME Sec 43B(h) exposure in INR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/creditpulse.html" />
+  <meta property="og:site_name" content="KiteDesk Studio" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CreditPulse Indian SMB & D2C B2B Trade Credit, OD/CC Interest & MSME Sec 43B(h) Financing Calculator",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/creditpulse.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  },
+  "description": "Free 100% client-side Indian SMB & D2C B2B Trade Credit, OD/CC Interest & MSME Sec 43B(h) Financing Calculator.",
+  "featureList": [
+    "Average Working Capital Locked in B2B Receivables (INR)",
+    "Monthly OD/CC Financing Cost (INR/month and % points margin drag)",
+    "Net Credit-Adjusted Profit (INR/month and Net %)",
+    "Early-Pay Cash Discount Break-Even vs OD/CC Financing Guard",
+    "MSME Sec 43B(h) 45-Day Supplier Tax-Disallowance Exposure Guard",
+    "3 Indian B2B/D2C presets (Distributor Net-60, Modern Trade Net-45, Corporate Gifting 50% Adv)",
+    "localStorage saved deals, CSV export, and 1-Tap WhatsApp Credit Brief"
+  ]
+}
+  </script>
+</head>
+<body class="sub-brand-page theme-creditpulse" data-brand="creditpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="creditpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4"/><path d="M14 15h4"/></svg></span>
+          <span>CreditPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="creditpulse.html" class="active">CreditPulse</a>
+        <a href="tools.html">Tools (15)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4"/><path d="M14 15h4"/></svg></div>
+          <div>
+            <h1>CreditPulse &mdash; B2B Trade Credit, OD/CC &amp; MSME 43B(h)</h1>
+            <p>Model Net-45/60 receivables lockup, OD/CC margin drag, early-pay discount break-even, and Sec 43B(h) tax risk in &#8377;.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian B2B Credit Presets">
+          <button type="button" class="chip cr-preset-btn active" onclick="applyCreditPulsePreset('distributor_net60', this)">Distributor Net-60 (&#8377;4.5L Order)</button>
+          <button type="button" class="chip cr-preset-btn" onclick="applyCreditPulsePreset('modern_trade_45', this)">Modern Trade / Retail Net-45 (&#8377;2.8L)</button>
+          <button type="button" class="chip cr-preset-btn" onclick="applyCreditPulsePreset('corp_gifting_50adv', this)">Corporate Gifting 50% Adv (&#8377;1.8L)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="crSavedBar" aria-label="Saved Credit Deals" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Credit Deals</span>
+          <div id="crSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveCreditPulseDeal()">+ Save Deal</button>
+          <button type="button" id="crClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearCreditPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. B2B Credit Terms &amp; Bank OD / CC Cost</h3>
+          <div class="form-row">
+            <label>Deal / Channel Label
+              <input type="text" id="crLabel" value="Distributor Net-60 (₹4.5L Order)" maxlength="56" oninput="calcCreditPulse()" />
+            </label>
+            <label>Monthly B2B Credit Sales (&#8377;)
+              <input type="number" class="mono-input" id="crCreditSales" value="450000" min="1000" step="5000" oninput="calcCreditPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Credit Terms (Days)
+              <input type="number" class="mono-input" id="crCreditDays" value="60" min="0" max="365" step="1" oninput="calcCreditPulse()" />
+            </label>
+            <label>Gross Margin (%)
+              <input type="number" class="mono-input" id="crGrossMargin" value="34" min="0" max="100" step="0.5" oninput="calcCreditPulse()" />
+            </label>
+            <label>Bank OD / CC Rate (% p.a.)
+              <input type="number" class="mono-input" id="crOdRate" value="11.5" min="0" max="48" step="0.25" oninput="calcCreditPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Early-Pay Discount &amp; MSME Sec 43B(h)</h3>
+          <div class="form-row">
+            <label>Early-Pay Cash Discount (%)
+              <input type="number" class="mono-input" id="crEarlyPayPct" value="2.5" min="0" max="30" step="0.1" oninput="calcCreditPulse()" />
+            </label>
+            <label>Bad-Debt / Write-Off (%)
+              <input type="number" class="mono-input" id="crBadDebtPct" value="1.2" min="0" max="50" step="0.1" oninput="calcCreditPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>MSME Supplier Share (%)
+              <input type="number" class="mono-input" id="crMsmeSharePct" value="65" min="0" max="100" step="1" oninput="calcCreditPulse()" />
+            </label>
+            <label>Avg Supplier Pay Days
+              <input type="number" class="mono-input" id="crSupplierPayDays" value="52" min="0" max="180" step="1" oninput="calcCreditPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Check whether a 2%&ndash;3% early-pay cash discount beats financing Net-45/60 on OD, and flag Income Tax Sec 43B(h) 45-day MSME disallowance risk.</p>
+        </div>
+
+        <div class="card form-card">
+          <h3>3. Receivables Lockup &amp; Credit-Adjusted Profit</h3>
+          <div class="kpi-grid" style="overflow-wrap:anywhere;">
+            <div class="kpi-box"><span>Avg Working Capital Locked</span><strong id="crWorkingCap">&#8377;8,87,671</strong></div>
+            <div class="kpi-box"><span>Monthly OD / CC Cost</span><strong id="crOdCost">&#8377;8,507/mo &middot; 1.89% pts</strong></div>
+            <div class="kpi-box"><span>Net Credit-Adjusted Profit</span><strong id="crNetProfit">&#8377;1,39,093/mo &middot; 30.9%</strong></div>
+            <div class="kpi-box"><span>Early-Pay Break-Even</span><strong id="crBreakEvenRate">2.93% max discount</strong></div>
+          </div>
+
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;overflow-wrap:anywhere;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Gross Profit vs Bad-Debt Drag</span><strong id="crGrossVsBadDebt" style="overflow-wrap:anywhere;">&#8377;1,53,000 gross &middot; -&#8377;5,400 bad debt</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>Early-Pay Cash Freed (5d Pay)</span><strong id="crCashFreed" style="overflow-wrap:anywhere;">&#8377;8,13,699 freed</strong></div>
+            <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>MSME Supplier Spend / Mo</span><strong id="crMsmeSpend" style="overflow-wrap:anywhere;">&#8377;1,93,050/mo (52d pay)</strong></div>
+          </div>
+
+          <div id="crEarlyPayGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+
+          <div class="tool-actions">
+            <button type="button" class="btn btn-primary" onclick="openCreditPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="copyCreditPulseBrief(this)">Copy Credit Brief</button>
+            <button type="button" class="btn btn-outline" onclick="exportCreditPulseCsv()">Export Deals (.csv)</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top: 28px;">
+        <span class="eyebrow">Indian B2B Credit &amp; Sec 43B(h) Benchmarks</span>
+        <h2 style="margin-top:4px;">Distributor Credit Terms, OD/CC Financing Drag &amp; MSME 45-Day Compliance</h2>
+        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);text-align:left;">
+                <th style="padding:10px 8px;">B2B Channel</th>
+                <th style="padding:10px 8px;">Typical Credit Terms</th>
+                <th style="padding:10px 8px;">OD Drag @ 11.5% p.a.</th>
+                <th style="padding:10px 8px;">Companion Studio Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Regional Distributors</strong></td>
+                <td style="padding:10px 8px;">Net-45 to Net-60</td>
+                <td style="padding:10px 8px;">1.42% &ndash; 1.89% of sales</td>
+                <td style="padding:10px 8px;">Generate GST invoice in <a href="billfold.html">BillFold</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 8px;"><strong>Modern Trade &amp; Quick-Commerce</strong></td>
+                <td style="padding:10px 8px;">Net-30 to Net-45</td>
+                <td style="padding:10px 8px;">0.95% &ndash; 1.42% of sales</td>
+                <td style="padding:10px 8px;">Forecast 90-day cash in <a href="cashpulse.html">CashPulse</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Corporate Gifting &amp; Custom B2B</strong></td>
+                <td style="padding:10px 8px;">50% Advance + 50% Net-30/45</td>
+                <td style="padding:10px 8px;">0.47% &ndash; 0.71% of sales</td>
+                <td style="padding:10px 8px;">Model SKU margin in <a href="marginmint.html">MarginMint</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, PricePulse, ReturnPulse, StaffPulse, PackPulse, and CreditPulse.</p>
+      </div>
+      <div>
+        <h4>Sub-Brands</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
+          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
+          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
+          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
+          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
+          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
+          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
+          <li><a href="returnpulse.html">ReturnPulse &mdash; D2C Returns &amp; Store-Credit Recovery</a></li>
+          <li><a href="staffpulse.html">StaffPulse &mdash; Payroll, PF/ESIC &amp; Hiring Break-Even</a></li>
+          <li><a href="packpulse.html">PackPulse &mdash; Packaging Cost &amp; 5-Ply Box ROI</a></li>
+          <li><a href="creditpulse.html">CreditPulse &mdash; B2B Trade Credit &amp; MSME 43B(h)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. Built for Indian &amp; global sellers.</span>
+      <span>Zero-backend &middot; 100% browser-first</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
