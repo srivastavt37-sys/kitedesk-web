@@ -8883,7 +8883,9 @@ const RET_PRESETS = {
     fitToolCost: 2500,
     fitDropPts: 4.0,
     refurbCost: 55,
-    liquidRecoveryPct: 35
+    liquidRecoveryPct: 35,
+    codSharePct: 62,
+    codMultiplier: 2.4
   },
   footwear_swap: {
     label: 'Footwear Size-Swap (18% Return)',
@@ -8898,7 +8900,9 @@ const RET_PRESETS = {
     fitToolCost: 3500,
     fitDropPts: 4.5,
     refurbCost: 75,
-    liquidRecoveryPct: 38
+    liquidRecoveryPct: 38,
+    codSharePct: 58,
+    codMultiplier: 2.2
   },
   skincare_wellness: {
     label: 'Skincare & Wellness (6% Return)',
@@ -8913,7 +8917,9 @@ const RET_PRESETS = {
     fitToolCost: 1500,
     fitDropPts: 1.5,
     refurbCost: 85,
-    liquidRecoveryPct: 10
+    liquidRecoveryPct: 10,
+    codSharePct: 48,
+    codMultiplier: 1.9
   }
 };
 
@@ -8996,11 +9002,33 @@ function computeReturnPulseMetrics() {
   const liquidDrainReductionPct = (netDrain > 0 && liquidMonthlyRecovered > 0) ? Math.min(100, (liquidMonthlyRecovered / netDrain) * 100) : 0;
   const scrapSavingsIfSkipped = (nonRestockableUnits > 0 && netLiquidPerUnit <= 0) ? nonRestockableUnits * Math.abs(netLiquidPerUnit) : 0;
 
+  const codSharePct = Math.max(0, Math.min(100, getNum('retCodSharePct', 62)));
+  const codMultiplier = Math.max(1.0, Math.min(5.0, getNum('retCodMultiplier', 2.4)));
+  const codShare = codSharePct / 100;
+  const prepaidShare = 1 - codShare;
+  const denom = prepaidShare + codShare * codMultiplier;
+  const prepaidReturnPct = denom > 0 ? returnPct / denom : 0;
+  const codReturnPct = Math.min(95, prepaidReturnPct * codMultiplier);
+  const codOrders = orders * codShare;
+  const prepaidOrders = orders * prepaidShare;
+  const codReturnedUnits = codOrders * (codReturnPct / 100);
+  const prepaidReturnedUnits = prepaidOrders * (prepaidReturnPct / 100);
+  const codDrain = codReturnedUnits * blendedDrainPerReturn;
+  const prepaidDrain = prepaidReturnedUnits * blendedDrainPerReturn;
+  const codDrainSharePct = netDrain > 0 ? (codDrain / netDrain) * 100 : 0;
+  const codShiftPts = Math.min(15, codSharePct);
+  const upiShiftOrders = orders * (codShiftPts / 100);
+  const upiShiftReturnsAvoided = upiShiftOrders * Math.max(0, (codReturnPct - prepaidReturnPct) / 100);
+  const upiShiftMonthlySavings = upiShiftReturnsAvoided * blendedDrainPerReturn;
+  const upiShiftAnnualSavings = upiShiftMonthlySavings * 12;
+
   return {
     label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
     fitToolCost, fitDropPts, fitOrdersSaved, fitGrossRecovery, fitNetGain, fitRoiPct, fitPaybackDays,
     refurbCost, liquidRecoveryPct, nonRestockableUnits, grossLiquidPerUnit, netLiquidPerUnit,
     liquidVerdict, liquidMonthlyRecovered, liquidAnnualRecovered, liquidDrainReductionPct, scrapSavingsIfSkipped,
+    codSharePct, codMultiplier, prepaidReturnPct, codReturnPct, codReturnedUnits, prepaidReturnedUnits,
+    codDrain, prepaidDrain, codDrainSharePct, codShiftPts, upiShiftReturnsAvoided, upiShiftMonthlySavings, upiShiftAnnualSavings,
     grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
     netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
     shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
@@ -9083,6 +9111,25 @@ function calcReturnPulse() {
       liqGuard.innerHTML = '<strong>Non-Restockable Seconds / Refurbish Liquidation Guard (' + escapeHtml(m.liquidVerdict) + '):</strong> B2B lot value (' + escapeHtml(retFmtInr(m.grossLiquidPerUnit)) + '/unit) minus refurbish cost (' + escapeHtml(retFmtInr(m.refurbCost)) + '/unit) nets <strong>' + escapeHtml(retFmtInr(m.netLiquidPerUnit) + '/unit') + '</strong> across ' + escapeHtml(String(Math.round(m.nonRestockableUnits))) + ' units/mo &mdash; write off &amp; scrap to avoid ' + escapeHtml(retFmtInr(m.scrapSavingsIfSkipped)) + '/mo extra repack loss.';
     }
   }
+
+  const codGuard = document.getElementById('rpCodPrepaidGapGuard');
+  if (codGuard) {
+    if (m.returnPct <= 0 || m.codSharePct <= 0) {
+      codGuard.style.background = '#f1f5f9';
+      codGuard.style.borderColor = '#cbd5e1';
+      codGuard.style.color = '#334155';
+      codGuard.innerHTML = '<strong>COD vs Prepaid Return-Rate Gap &amp; Instant-Exchange Bonus Guard:</strong> 100% Prepaid or 0% return rate &mdash; zero COD return multiplier drag.';
+    } else {
+      const isHighCodDrag = m.codDrainSharePct >= 65;
+      codGuard.style.background = isHighCodDrag ? '#eff6ff' : '#ecfdf5';
+      codGuard.style.borderColor = isHighCodDrag ? '#bfdbfe' : '#a7f3d0';
+      codGuard.style.color = isHighCodDrag ? '#1e3a8a' : '#065f46';
+      codGuard.innerHTML =
+        '<strong>COD vs Prepaid Return-Rate Gap &amp; Instant-Exchange Bonus Guard (' + escapeHtml(m.codSharePct.toFixed(0) + '% COD') + ' &times; ' + escapeHtml(m.codMultiplier.toFixed(1) + 'x') + '):</strong> ' +
+        'COD returns at <strong>' + escapeHtml(m.codReturnPct.toFixed(1) + '%') + '</strong> (' + escapeHtml(retFmtInr(m.codDrain) + '/mo') + ', ' + escapeHtml(m.codDrainSharePct.toFixed(0) + '% of drain') + ') vs Prepaid at <strong>' + escapeHtml(m.prepaidReturnPct.toFixed(1) + '%') + '</strong> (' + escapeHtml(retFmtInr(m.prepaidDrain) + '/mo') + '). ' +
+        'Shifting <strong>+' + escapeHtml(m.codShiftPts.toFixed(0) + '% COD &rarr; Prepaid UPI') + '</strong> avoids <strong>' + escapeHtml(String(Math.round(m.upiShiftReturnsAvoided))) + ' returns/mo</strong> and saves <strong>' + escapeHtml('+' + retFmtInr(m.upiShiftMonthlySavings) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.upiShiftAnnualSavings) + '/yr') + ').';
+    }
+  }
 }
 
 function applyReturnPulsePreset(key, btn) {
@@ -9105,6 +9152,8 @@ function applyReturnPulsePreset(key, btn) {
   setVal('retFitDropPts', p.fitDropPts !== undefined ? p.fitDropPts : 4.0);
   setVal('retRefurbCost', p.refurbCost !== undefined ? p.refurbCost : 55);
   setVal('retLiquidRecoveryPct', p.liquidRecoveryPct !== undefined ? p.liquidRecoveryPct : 35);
+  setVal('retCodSharePct', p.codSharePct !== undefined ? p.codSharePct : 62);
+  setVal('retCodMultiplier', p.codMultiplier !== undefined ? p.codMultiplier : 2.4);
 
   document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -9158,6 +9207,8 @@ function saveReturnPulseScenario() {
     fitDropPts: m.fitDropPts,
     refurbCost: m.refurbCost,
     liquidRecoveryPct: m.liquidRecoveryPct,
+    codSharePct: m.codSharePct,
+    codMultiplier: m.codMultiplier,
     netDrain: m.netDrain
   });
   try {
@@ -9187,6 +9238,8 @@ function loadReturnPulseScenario(idx) {
   setVal('retFitDropPts', item.fitDropPts !== undefined ? item.fitDropPts : 4.0);
   setVal('retRefurbCost', item.refurbCost !== undefined ? item.refurbCost : 55);
   setVal('retLiquidRecoveryPct', item.liquidRecoveryPct !== undefined ? item.liquidRecoveryPct : 35);
+  setVal('retCodSharePct', item.codSharePct !== undefined ? item.codSharePct : 62);
+  setVal('retCodMultiplier', item.codMultiplier !== undefined ? item.codMultiplier : 2.4);
   calcReturnPulse();
 }
 
@@ -9214,7 +9267,8 @@ function exportReturnPulseCsv() {
     'Label', 'Monthly Orders', 'ASP (INR)', 'Gross Margin (%)', 'Return Rate (%)',
     'Reverse Ship+QC (INR)', 'Restockable (%)', 'Store-Credit/Exchange (%)', 'Credit Bonus (%)',
     'Gross Return Value (INR)', 'Net Unrecoverable Drain (INR/mo)', 'Cash Saved (INR/mo)', 'Fit Intervention Net Gain (INR/mo)',
-    'Refurbish Cost (INR/unit)', 'Seconds Recovery (% ASP)', 'Liquidation Cash Recovered (INR/mo)', 'Liquidation Verdict'
+    'Refurbish Cost (INR/unit)', 'Seconds Recovery (% ASP)', 'Liquidation Cash Recovered (INR/mo)', 'Liquidation Verdict',
+    'COD Share (%)', 'COD Return Multiplier', 'COD Drain (INR/mo)', 'Prepaid Drain (INR/mo)', '+15% COD-to-UPI Shift Savings (INR/mo)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(it => {
@@ -9246,12 +9300,24 @@ function exportReturnPulseCsv() {
     const netLiqUnit = asp * (liquidRecoveryPct / 100) - refurbCost;
     const liqVerdict = (nonRestockUnits > 0 && netLiqUnit > 0) ? 'REFURBISH & LIQUIDATE' : 'SCRAP';
     const liqMonthly = liqVerdict === 'REFURBISH & LIQUIDATE' ? nonRestockUnits * netLiqUnit : 0;
+    const codSharePct = Math.max(0, Math.min(100, Number(it.codSharePct !== undefined ? it.codSharePct : 62) || 0));
+    const codMultiplier = Math.max(1.0, Math.min(5.0, Number(it.codMultiplier !== undefined ? it.codMultiplier : 2.4) || 2.4));
+    const codShare = codSharePct / 100;
+    const prepaidShare = 1 - codShare;
+    const denom = prepaidShare + codShare * codMultiplier;
+    const prepaidRetPct = denom > 0 ? returnPct / denom : 0;
+    const codRetPct = Math.min(95, prepaidRetPct * codMultiplier);
+    const codDrain = orders * codShare * (codRetPct / 100) * blendedDrain;
+    const prepaidDrain = orders * prepaidShare * (prepaidRetPct / 100) * blendedDrain;
+    const codShiftPts = Math.min(15, codSharePct);
+    const upiShiftSave = orders * (codShiftPts / 100) * Math.max(0, (codRetPct - prepaidRetPct) / 100) * blendedDrain;
 
     rows.push([
       it.label, Math.round(orders), Math.round(asp), marginPct, returnPct,
       Math.round(revCost), restockPct, creditPct, bonusPct,
       Math.round(grossRetVal), Math.round(netDrain), Math.round(cashSaved), Math.round(fitNetGain),
-      Math.round(refurbCost), liquidRecoveryPct, Math.round(liqMonthly), liqVerdict
+      Math.round(refurbCost), liquidRecoveryPct, Math.round(liqMonthly), liqVerdict,
+      codSharePct, codMultiplier.toFixed(1), Math.round(codDrain), Math.round(prepaidDrain), Math.round(upiShiftSave)
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -9276,7 +9342,8 @@ function buildReturnPulseBriefText(m) {
     'Break-Even Return Ceiling: ' + m.breakEvenCeiling.toFixed(1) + '%',
     '+20% Store-Credit Shift (' + m.creditPct + '% -> ' + m.shiftedCreditPct + '%): +' + retFmtInr(m.shiftMonthlyUplift) + '/mo (+' + retFmtInr(m.shiftAnnualUplift) + '/yr saved)',
     'Size-Chart / Video-Fit Intervention (-' + m.fitDropPts.toFixed(1) + '% pts): ' + Math.round(m.fitOrdersSaved) + ' returns prevented, ' + (m.fitNetGain >= 0 ? '+' : '') + retFmtInr(m.fitNetGain) + '/mo net gain',
-    'Non-Restockable Seconds Liquidation (' + m.liquidVerdict + '): ' + (m.liquidVerdict === 'REFURBISH & LIQUIDATE' ? ('+' + retFmtInr(m.liquidMonthlyRecovered) + '/mo (+' + retFmtInr(m.liquidAnnualRecovered) + '/yr), -' + m.liquidDrainReductionPct.toFixed(1) + '% drain') : ('Scrap to avoid ' + retFmtInr(m.scrapSavingsIfSkipped) + '/mo extra repack loss'))
+    'Non-Restockable Seconds Liquidation (' + m.liquidVerdict + '): ' + (m.liquidVerdict === 'REFURBISH & LIQUIDATE' ? ('+' + retFmtInr(m.liquidMonthlyRecovered) + '/mo (+' + retFmtInr(m.liquidAnnualRecovered) + '/yr), -' + m.liquidDrainReductionPct.toFixed(1) + '% drain') : ('Scrap to avoid ' + retFmtInr(m.scrapSavingsIfSkipped) + '/mo extra repack loss')),
+    'COD vs Prepaid Return Gap (' + m.codSharePct.toFixed(0) + '% COD x ' + m.codMultiplier.toFixed(1) + 'x): COD ' + m.codReturnPct.toFixed(1) + '% (' + retFmtInr(m.codDrain) + '/mo) vs Prepaid ' + m.prepaidReturnPct.toFixed(1) + '% (' + retFmtInr(m.prepaidDrain) + '/mo); +' + m.codShiftPts.toFixed(0) + '% COD-to-UPI shift saves +' + retFmtInr(m.upiShiftMonthlySavings) + '/mo (+' + retFmtInr(m.upiShiftAnnualSavings) + '/yr)'
   ].join('\n');
 }
 

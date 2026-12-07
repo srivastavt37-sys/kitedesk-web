@@ -152,6 +152,14 @@
               <input type="number" class="mono-input" id="retLiquidRecoveryPct" value="35" min="0" max="95" step="1" oninput="calcReturnPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>COD Share (%)
+              <input type="number" class="mono-input" id="retCodSharePct" value="62" min="0" max="100" step="1" oninput="calcReturnPulse()" />
+            </label>
+            <label>COD Return Multiplier
+              <input type="number" class="mono-input" id="retCodMultiplier" value="2.4" min="1.0" max="5.0" step="0.1" oninput="calcReturnPulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card form-card">
@@ -172,6 +180,7 @@
           <div id="retGuardBanner" style="padding:10px 12px;border-radius:10px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
           <div id="rpInterventionGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
           <div id="rpLiquidationRecoveryGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="rpCodPrepaidGapGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openReturnPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
