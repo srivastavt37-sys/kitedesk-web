@@ -6265,6 +6265,7 @@ function computeAdPulseMetrics() {
   const grossMarginPct = Math.max(0, Math.min(100, num('apGrossMargin', 0)));
   const rtoRatePct = Math.max(0, Math.min(100, num('apRtoRate', 0)));
   const repeatMult = Math.max(1, num('apRepeatMult', 1.35));
+  const organicRev = Math.max(0, num('apOrganicRev', 120000));
 
   const clicks = cpc > 0 ? Math.floor(adSpend / cpc) : 0;
   const estOrders = Math.round(clicks * (cvr / 100));
@@ -6318,6 +6319,20 @@ function computeAdPulseMetrics() {
         : 0))
     : 0;
 
+  const totalStoreRev = deliveredRevenue + organicRev;
+  const totalStoreMer = adSpend > 0 ? totalStoreRev / adSpend : 0;
+  const paidDependencyPct = totalStoreRev > 0 ? (deliveredRevenue / totalStoreRev) * 100 : (adSpend > 0 ? 100 : 0);
+  const organicDropRev = organicRev * 0.85;
+  const stressedTotalStoreRev = deliveredRevenue + organicDropRev;
+  const stressedTotalStoreMer = adSpend > 0 ? stressedTotalStoreRev / adSpend : 0;
+  const organicContrib85 = organicDropRev * (grossMarginPct / 100);
+  const paidDeficitRatio = (adSpend > 0 && firstOrderContrib < adSpend) ? ((adSpend - firstOrderContrib) / adSpend) : 0;
+  const safeMonthlyAdSpendCap = (adSpend <= 0 || estOrders <= 0)
+    ? 0
+    : (paidDeficitRatio === 0
+      ? adSpend
+      : (organicContrib85 > 0 ? Math.min(adSpend, organicContrib85 / paidDeficitRatio) : 0));
+
   return {
     campaignName,
     adSpend,
@@ -6357,7 +6372,14 @@ function computeAdPulseMetrics() {
     surgeFirstOrderNet,
     surgeLtvNet,
     plannedDailySpend,
-    safeDailySpendCeiling
+    safeDailySpendCeiling,
+    organicRev,
+    totalStoreRev,
+    totalStoreMer,
+    paidDependencyPct,
+    organicDropRev,
+    stressedTotalStoreMer,
+    safeMonthlyAdSpendCap
   };
 }
 
@@ -6396,6 +6418,8 @@ function calcAdPulse() {
     ltvEl.style.color = m.ltvNetProfit >= 0 ? '#059669' : '#b91c1c';
   }
   if (delRevEl) delRevEl.textContent = apFmtInr(m.deliveredRevenue);
+  const totalStoreMerEl = document.getElementById('apTotalStoreMer');
+  if (totalStoreMerEl) totalStoreMerEl.textContent = m.totalStoreMer.toFixed(2) + '×';
   if (contribEl) contribEl.textContent = apFmtInr(m.firstOrderContrib);
   if (beMerEl) beMerEl.textContent = m.breakEvenMer > 0 ? m.breakEvenMer.toFixed(2) + '×' : '—';
   if (beRoasEl) beRoasEl.textContent = m.breakEvenRoas > 0 ? m.breakEvenRoas.toFixed(2) + '×' : '—';
@@ -6508,6 +6532,43 @@ function calcAdPulse() {
       }
     }
   }
+
+  const haloEl = document.getElementById('apOrganicHaloGuard');
+  if (haloEl) {
+    if (m.adSpend <= 0 || m.estOrders <= 0) {
+      haloEl.textContent = 'Organic & Repeat Halo MER Guard: Enter monthly ad budget, CPC, CVR, and Organic / Repeat revenue to separate Paid-Only MER from Total Store MER and compute your safe ad-spend cap if organic drops 15%.';
+      haloEl.style.background = '#f8fafc';
+      haloEl.style.borderColor = 'var(--border)';
+      haloEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      const paidMerStr = m.blendedMer.toFixed(2) + '×';
+      const storeMerStr = m.totalStoreMer.toFixed(2) + '×';
+      const stressedMerStr = m.stressedTotalStoreMer.toFixed(2) + '×';
+      const depStr = m.paidDependencyPct.toFixed(1) + '%';
+      const capStr = apFmtInr(m.safeMonthlyAdSpendCap);
+      if (m.firstOrderNetProfit >= 0 && m.paidDependencyPct <= 75) {
+        haloEl.innerHTML = '<strong>Organic &amp; Repeat Halo MER Guard (BALANCED):</strong> Paid-Only MER is <strong>' + escapeHtml(paidMerStr) + '</strong> vs Total Store MER <strong>' + escapeHtml(storeMerStr) + '</strong> (Paid-Dependency Risk: <strong>' + escapeHtml(depStr) + '</strong>). Order 1 is self-funding; if organic drops 15% (to ' + escapeHtml(apFmtInr(m.organicDropRev)) + ', Store MER ' + escapeHtml(stressedMerStr) + '), Safe Monthly Ad-Spend Cap holds at <strong>' + escapeHtml(capStr) + '</strong>.';
+        haloEl.style.background = '#f0fdf4';
+        haloEl.style.borderColor = '#bbf7d0';
+        haloEl.style.color = '#166534';
+      } else if (m.firstOrderNetProfit >= 0) {
+        haloEl.innerHTML = '<strong>Organic &amp; Repeat Halo MER Guard (PAID-HEAVY ' + escapeHtml(depStr) + '):</strong> Paid-Only MER is <strong>' + escapeHtml(paidMerStr) + '</strong> vs Total Store MER <strong>' + escapeHtml(storeMerStr) + '</strong>. Paid ads drive <strong>' + escapeHtml(depStr) + '</strong> of revenue; Order 1 covers CAC, so Safe Monthly Ad-Spend Cap holds at <strong>' + escapeHtml(capStr) + '</strong> even on a 15% organic dip (' + escapeHtml(stressedMerStr) + ' Store MER). Build repeat flows to cut paid reliance.';
+        haloEl.style.background = '#fffbeb';
+        haloEl.style.borderColor = '#fde68a';
+        haloEl.style.color = '#92400e';
+      } else if (m.safeMonthlyAdSpendCap >= m.adSpend) {
+        haloEl.innerHTML = '<strong>Organic &amp; Repeat Halo MER Guard (HALO-SUBSIDIZED):</strong> Total Store MER looks healthy at <strong>' + escapeHtml(storeMerStr) + '</strong>, but Paid-Only MER is <strong>' + escapeHtml(paidMerStr) + '</strong> (Paid-Dependency: <strong>' + escapeHtml(depStr) + '</strong>). Organic profits currently absorb the Order-1 deficit; if organic drops 15% (Store MER ' + escapeHtml(stressedMerStr) + '), Safe Monthly Ad-Spend Cap is <strong>' + escapeHtml(capStr) + '</strong>.';
+        haloEl.style.background = '#fffbeb';
+        haloEl.style.borderColor = '#fde68a';
+        haloEl.style.color = '#92400e';
+      } else {
+        haloEl.innerHTML = '<strong>Organic &amp; Repeat Halo MER Guard (CAP SPEND AT ' + escapeHtml(capStr) + '):</strong> Total Store MER (' + escapeHtml(storeMerStr) + ') masks a <strong>' + escapeHtml(paidMerStr) + '</strong> Paid-Only MER (Paid-Dependency: <strong>' + escapeHtml(depStr) + '</strong>). If organic drops 15% (to ' + escapeHtml(apFmtInr(m.organicDropRev)) + '), store cash turns negative above <strong>' + escapeHtml(capStr) + '/mo</strong> ad spend.';
+        haloEl.style.background = '#fef2f2';
+        haloEl.style.borderColor = '#fecaca';
+        haloEl.style.color = '#991b1b';
+      }
+    }
+  }
 }
 
 function getSavedAdPulseCampaigns() {
@@ -6554,6 +6615,7 @@ function saveAdPulseCampaign() {
     grossMargin: m.grossMarginPct,
     rtoRate: m.rtoRatePct,
     repeatMult: m.repeatMult,
+    organicRev: m.organicRev,
     paybackStatus: m.paybackStatus,
     maxSafeCpa: Math.round(m.maxSafeCpa),
     killSwitchBudget48h: Math.round(m.killSwitchBudget48h),
@@ -6585,6 +6647,7 @@ function loadAdPulseCampaign(idx) {
   setVal('apGrossMargin', item.grossMargin);
   setVal('apRtoRate', item.rtoRate);
   setVal('apRepeatMult', item.repeatMult);
+  setVal('apOrganicRev', item.organicRev !== undefined ? item.organicRev : 120000);
   document.querySelectorAll('.ap-preset-btn').forEach(b => b.classList.remove('active'));
   calcAdPulse();
 }
@@ -6617,7 +6680,8 @@ function exportAdPulseCsv() {
     aov: m.aov,
     grossMargin: m.grossMarginPct,
     rtoRate: m.rtoRatePct,
-    repeatMult: m.repeatMult
+    repeatMult: m.repeatMult,
+    organicRev: m.organicRev
   }];
 
   const headers = [
@@ -6626,7 +6690,8 @@ function exportAdPulseCsv() {
     'Estimated Monthly Orders', 'Blended CPA (INR)', 'Blended ROAS / MER',
     'First-Order Net Ad Profit (INR)', '90-Day LTV Profit (INR)', 'Payback Status',
     '+35% CPM Surge MER', 'Surge Order-1 Cash Net (INR)', 'Net-Cash ROAS Floor', 'Safe Daily Spend Ceiling (INR)',
-    'Max Safe CPA (INR)', '48h Kill-Switch Budget 2.5x CPA (INR)', 'Break-Even CTR @ 220-350 CPM (%)'
+    'Max Safe CPA (INR)', '48h Kill-Switch Budget 2.5x CPA (INR)', 'Break-Even CTR @ 220-350 CPM (%)',
+    'Organic / Repeat Rev (INR)', 'Total Store MER', 'Paid-Dependency Risk (%)', 'Safe Monthly Ad-Spend Cap -15% Org (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
@@ -6667,11 +6732,19 @@ function exportAdPulseCsv() {
     const sFirstNet = Math.round(sContrib - spend);
     const sLtvNet = Math.round((sContrib * rep) - spend);
     const safeDaily = (spend > 0 && orders > 0) ? (sFirstNet >= 0 ? Math.round(spend / 30) : (sLtvNet >= 0 && sCpc > 0 && maxCpc > 0 ? Math.round((spend / 30) * Math.min(1, maxCpc / sCpc)) : 0)) : 0;
+    const orgRev = Math.max(0, parseFloat(item.organicRev !== undefined ? item.organicRev : 120000) || 0);
+    const totStoreRev = delRev + orgRev;
+    const totStoreMer = spend > 0 ? (totStoreRev / spend).toFixed(2) : '0.00';
+    const paidDep = totStoreRev > 0 ? ((delRev / totStoreRev) * 100).toFixed(1) : (spend > 0 ? '100.0' : '0.0');
+    const orgContrib85 = orgRev * 0.85 * (gm / 100);
+    const defRatio = (spend > 0 && contrib < spend) ? ((spend - contrib) / spend) : 0;
+    const safeCap = (spend <= 0 || orders <= 0) ? 0 : (defRatio === 0 ? Math.round(spend) : (orgContrib85 > 0 ? Math.round(Math.min(spend, orgContrib85 / defRatio)) : 0));
     rows.push([
       item.campaignName || 'Campaign', spend, cpc, cvr, aov, gm, rto, rep,
       orders, cpa, mer + 'x', firstNet, ltvNet, status,
       sMer + 'x', sFirstNet, beRoas.toFixed(2) + 'x', safeDaily,
-      Math.round(maxCpa), kill48h, ctrLow + '%-' + ctrHigh + '%'
+      Math.round(maxCpa), kill48h, ctrLow + '%-' + ctrHigh + '%',
+      Math.round(orgRev), totStoreMer + 'x', paidDep + '%', safeCap
     ].map(escapeCsvCell).join(','));
   });
 
@@ -6699,7 +6772,8 @@ function buildAdPulseBriefText(m) {
     '90-Day LTV Profit (' + m.repeatMult.toFixed(2) + 'x Repeat): ' + apFmtInr(m.ltvNetProfit),
     'Payback Status: ' + m.paybackStatus + ' (Order-1 Contrib: ' + apFmtInr(m.perOrderContrib) + '/order vs CAC ' + apFmtInr(m.blendedCpa) + '; Break-Even Repeat: ' + m.requiredRepeatMult.toFixed(2) + 'x)',
     '+35% Sale-Event CPM Surge: Surge MER ' + m.surgeBlendedMer.toFixed(2) + 'x | Order-1 Cash Net ' + apFmtInr(m.surgeFirstOrderNet) + ' | Net-Cash ROAS Floor ' + m.breakEvenRoas.toFixed(2) + 'x | Safe Daily Spend Ceiling ' + apFmtInr(m.safeDailySpendCeiling) + '/day',
-    '48h Creative Kill-Switch Guard: Max Safe CPA ' + apFmtInr(m.maxSafeCpa) + ' | 48h Kill-Switch Budget (2.5x CPA) ' + apFmtInr(m.killSwitchBudget48h) + ' | Break-Even CTR @ ₹220-₹350 CPM: ' + m.breakEvenCtrLow.toFixed(2) + '%-' + m.breakEvenCtrHigh.toFixed(2) + '%'
+    '48h Creative Kill-Switch Guard: Max Safe CPA ' + apFmtInr(m.maxSafeCpa) + ' | 48h Kill-Switch Budget (2.5x CPA) ' + apFmtInr(m.killSwitchBudget48h) + ' | Break-Even CTR @ ₹220-₹350 CPM: ' + m.breakEvenCtrLow.toFixed(2) + '%-' + m.breakEvenCtrHigh.toFixed(2) + '%',
+    'Organic Halo Guard: Organic/Repeat ' + apFmtInr(m.organicRev) + '/mo | Total Store MER ' + m.totalStoreMer.toFixed(2) + 'x vs Paid-Only MER ' + m.blendedMer.toFixed(2) + 'x | Paid-Dependency ' + m.paidDependencyPct.toFixed(1) + '% | Safe Spend Cap (-15% Organic): ' + apFmtInr(m.safeMonthlyAdSpendCap) + '/mo'
   ].join('\n');
 }
 
