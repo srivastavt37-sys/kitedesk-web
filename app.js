@@ -844,7 +844,7 @@ const MM_FIELD_IDS = [
   'mmCur', 'mmSell', 'mmCogs', 'mmQty', 'mmShip', 'mmPack',
   'mmDeadWt', 'mmLen', 'mmWid', 'mmHgt', 'mmSlabRate',
   'mmFee', 'mmMktFee', 'mmGst', 'mmRto', 'mmRevShip', 'mmCpa',
-  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward', 'mmPromoCouponPct', 'mmPromoPrepaidPct'
+  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward', 'mmPromoCouponPct', 'mmPromoPrepaidPct', 'mmCodFee', 'mmCodSharePct'
 ];
 
 function getSavedMarginScenarios() {
@@ -935,7 +935,8 @@ function exportMarginScenariosCsv() {
     'SKU', 'SellingPrice', 'GSTPct', 'COGS', 'Pack', 'Shipping',
     'FeePct', 'RTOPct', 'NetProfit', 'BreakEvenROAS', 'MaxSafeCPA',
     'QComCommPct', 'QComEffectiveTakePct', 'QComInwardFreight', 'QComNetPerUnit', 'QComMonthlyGap', 'MinSafeQComMRP',
-    'PromoCouponPct', 'PromoPrepaidPct', 'StackedPromoPrice', 'PostPromoNetProfit', 'PostPromoNetMarginPct', 'MonthlyPromoLost'
+    'PromoCouponPct', 'PromoPrepaidPct', 'StackedPromoPrice', 'PostPromoNetProfit', 'PostPromoNetMarginPct', 'MonthlyPromoLost',
+    'CodFeeRs', 'CodSharePct', 'BlendedPayCodFee', 'MonthlyCashSaved25UpiShift'
   ];
   const lines = [headers.join(',')];
 
@@ -986,6 +987,18 @@ function exportMarginScenariosCsv() {
     const promoNetUnit = stackedSell - cogs - ship - pack - (stackedSell * (feePct / 100)) - (stackedSell * (mktFeePct / 100)) - promoGstAmt;
     const promoNetMarginPct = stackedSell > 0 ? (promoNetUnit / stackedSell) * 100 : 0;
     const monthlyPromoLost = Math.round((ownUpiNet - promoNetUnit) * monthlyOrd);
+    const codFeeRaw = Number(f.mmCodFee);
+    const codFee = Number.isFinite(codFeeRaw) && codFeeRaw >= 0 ? codFeeRaw : 40;
+    const codShareRaw = Number(f.mmCodSharePct);
+    const codSharePct = Number.isFinite(codShareRaw) ? Math.min(100, Math.max(0, codShareRaw)) : 65;
+    const prepaidTotPct = 100 - codSharePct;
+    const cardShareFrac = (prepaidTotPct * 0.25) / 100;
+    const cardTdrUnit = sell * 0.0236;
+    const blendedPayCodFee = (cardShareFrac * cardTdrUnit) + ((codSharePct / 100) * codFee);
+    const revShipCsvRaw = Number(f.mmRevShip);
+    const revShipCsv = Number.isFinite(revShipCsvRaw) && revShipCsvRaw >= 0 ? revShipCsvRaw : 75;
+    const shiftAppliedPct = Math.min(25, codSharePct);
+    const monthlyCashSaved25Upi = Math.round(monthlyOrd * (shiftAppliedPct / 100) * (codFee + (rtoFrac * (ship + revShipCsv + pack))));
 
     const row = [
       item.label || 'Saved SKU',
@@ -1010,7 +1023,11 @@ function exportMarginScenariosCsv() {
       stackedSell.toFixed(2),
       promoNetUnit.toFixed(2),
       promoNetMarginPct.toFixed(1),
-      monthlyPromoLost.toFixed(0)
+      monthlyPromoLost.toFixed(0),
+      codFee.toFixed(2),
+      codSharePct.toFixed(1),
+      blendedPayCodFee.toFixed(2),
+      monthlyCashSaved25Upi.toFixed(0)
     ].map(escapeCsvCell);
 
     lines.push(row.join(','));
@@ -4695,6 +4712,54 @@ function calcMargin() {
     }
   }
 
+  // UPI (0%) vs Card TDR (2.36% incl. GST) vs COD Collection-Fee & +25% UPI-Shift Guard
+  const codFeeRaw = Number(document.getElementById('mmCodFee')?.value);
+  const codFee = Number.isFinite(codFeeRaw) && codFeeRaw >= 0 ? codFeeRaw : 40;
+  const codShareRaw = Number(document.getElementById('mmCodSharePct')?.value);
+  const codSharePct = Number.isFinite(codShareRaw) ? Math.min(100, Math.max(0, codShareRaw)) : 65;
+  const prepaidMixPct = 100 - codSharePct;
+  const upiMixPct = prepaidMixPct * 0.75;
+  const cardMixPct = prepaidMixPct * 0.25;
+  const cardTdrUnit = sell * 0.0236;
+  const codTotalWithRto = codFee + rtoLossPerDelivered;
+  const blendedPayCodFee = ((cardMixPct / 100) * cardTdrUnit) + ((codSharePct / 100) * codFee);
+  const monthlyCodFeeBurn = Math.round(monthlyOrders * (codSharePct / 100) * codFee);
+  const upiShiftApplied = Math.min(25, codSharePct);
+  const savedPerShiftedOrder = codFee + (rtoFrac * rtoCostPerReturn);
+  const monthlyShiftSaved = Math.round(monthlyOrders * (upiShiftApplied / 100) * savedPerShiftedOrder);
+
+  const tdrCardEl = document.getElementById('mmTdrCardAmt');
+  if (tdrCardEl) tdrCardEl.textContent = `${cur}0.00 vs ${cur}${cardTdrUnit.toFixed(2)}`;
+
+  const codTotEl = document.getElementById('mmCodTotalAmt');
+  if (codTotEl) codTotEl.textContent = `${cur}${codFee.toFixed(2)} + ${cur}${rtoLossPerDelivered.toFixed(2)} = ${cur}${codTotalWithRto.toFixed(2)}`;
+
+  const tdrBlendedEl = document.getElementById('mmTdrBlendedFee');
+  if (tdrBlendedEl) tdrBlendedEl.textContent = `${cur}${blendedPayCodFee.toFixed(2)}/order`;
+
+  const codBurnEl = document.getElementById('mmCodMonthlyFeeBurn');
+  if (codBurnEl) {
+    codBurnEl.textContent = `${cur}${monthlyCodFeeBurn.toLocaleString('en-IN')}/mo`;
+    codBurnEl.style.color = monthlyCodFeeBurn > 0 ? '#b45309' : '#059669';
+  }
+
+  const tdrSavedEl = document.getElementById('mmTdrShiftSaved');
+  if (tdrSavedEl) {
+    tdrSavedEl.textContent = `+${cur}${monthlyShiftSaved.toLocaleString('en-IN')}/mo saved (+${upiShiftApplied.toFixed(0)}% UPI shift)`;
+    tdrSavedEl.style.color = monthlyShiftSaved > 0 ? '#15803d' : '#059669';
+  }
+
+  const tdrVerdictEl = document.getElementById('mmTdrCodVerdict');
+  if (tdrVerdictEl) {
+    if (upiShiftApplied <= 0) {
+      tdrVerdictEl.textContent = `100% Prepaid mix (${upiMixPct.toFixed(0)}% UPI @ 0% TDR + ${cardMixPct.toFixed(0)}% Card @ 2.36% TDR). Blended payment fee is just ${cur}${blendedPayCodFee.toFixed(2)}/order with zero COD fee drag.`;
+      tdrVerdictEl.style.color = '#065f46';
+    } else {
+      tdrVerdictEl.textContent = `Shifting ${upiShiftApplied.toFixed(0)}% of orders from COD (${cur}${codTotalWithRto.toFixed(2)} fee+RTO) to 0% UPI saves ${cur}${savedPerShiftedOrder.toFixed(2)}/order (+${cur}${monthlyShiftSaved.toLocaleString('en-IN')}/mo across ${monthlyOrders} orders) vs paying ${cur}${cardTdrUnit.toFixed(2)} card TDR.`;
+      tdrVerdictEl.style.color = '#166534';
+    }
+  }
+
 }
 calcMargin();
 
@@ -4860,6 +4925,8 @@ function buildMarginMintBriefText() {
   const promoNetText = document.getElementById('mmPromoNetUnit')?.textContent?.trim() || '';
   const promoMarginText = document.getElementById('mmPromoNetMargin')?.textContent?.trim() || '';
   const promoLostText = document.getElementById('mmPromoMonthlyLost')?.textContent?.trim() || '';
+  const tdrBlendedText = document.getElementById('mmTdrBlendedFee')?.textContent?.trim() || '';
+  const tdrShiftSavedText = document.getElementById('mmTdrShiftSaved')?.textContent?.trim() || '';
 
   return [
     `MarginMint — SKU Margin & ROAS Brief (${skuName})`,
@@ -4873,6 +4940,7 @@ function buildMarginMintBriefText() {
     ...(chSaveText ? [`• Own-Site CM2 (${ownCm2Text}) vs Marketplace 22%+GST (${mktNetText}): ${chSaveText}`] : []),
     ...(qcomTakeText ? [`• Q-Com (${qcomTakeText} eff. take): ${qcomNetText}/unit (${qcomGapText}) | Min Safe Q-Com MRP: ${qcomSafeMrpText}`] : []),
     ...(promoEffText ? [`• Stacked Promo (${promoEffText} eff. price): ${promoNetText}/unit (${promoMarginText} net, ${promoLostText})`] : []),
+    ...(tdrBlendedText ? [`• Payment & COD Fee Mix: ${tdrBlendedText} | ${tdrShiftSavedText}`] : []),
     `Built with KiteDesk MarginMint: https://srivastavt37-sys.github.io/kitedesk-web/marginmint.html`
   ].join('\n');
 }

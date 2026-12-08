@@ -81,7 +81,7 @@
           <span class="mini-badge" style="flex-shrink:0;">Saved SKU Scenarios</span>
           <div id="mmSavedList" class="bf-saved-chips"></div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
           <input type="text" id="mmSaveLabel" placeholder="SKU label (e.g. Jootis 1499)" maxlength="32" style="width:170px;padding:4px 8px;font-size:0.76rem;" />
           <button type="button" class="btn btn-sm btn-outline" onclick="saveMarginScenario()">+ Save SKU</button>
           <button type="button" id="mmExportCsvBtn" class="btn btn-sm btn-outline" onclick="exportMarginScenariosCsv()">Export SKUs (.csv)</button>
@@ -297,6 +297,27 @@
             </div>
             <div id="mmPromoVerdict" style="margin-top:6px;font-size:0.79rem;color:#475569;">Calculating stacked promo margin erosion...</div>
           </div>
+          <div id="mmTdrCodFeeGuard" class="article-callout" style="margin:10px 0 0 0;padding:10px 12px;font-size:0.84rem;line-height:1.5;background:#f0fdf4;border-color:#bbf7d0;overflow-wrap:anywhere;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+              <strong style="color:#166534;">UPI (0%) vs Card TDR (2.36%) vs COD Fee &amp; +25% UPI-Shift Guard</strong>
+              <span id="mmTdrShiftSaved" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#15803d;overflow-wrap:anywhere;">&#8377;0/mo saved (+25% UPI shift)</span>
+            </div>
+            <div class="mm-two-col-grid" style="margin-bottom:8px;">
+              <label style="font-size:0.78rem;font-weight:600;margin:0;color:#334155;">COD Collection Fee (&#8377;/order)
+                <input type="number" class="mono-input" id="mmCodFee" value="40" step="5" min="0" max="300" style="padding:5px 8px;margin-top:3px;" oninput="calcMargin()" />
+              </label>
+              <label style="font-size:0.78rem;font-weight:600;margin:0;color:#334155;">COD Share (%)
+                <input type="number" class="mono-input" id="mmCodSharePct" value="65" step="1" min="0" max="100" style="padding:5px 8px;margin-top:3px;" oninput="calcMargin()" />
+              </label>
+            </div>
+            <div class="mm-two-col-grid" style="gap:6px 10px;font-size:0.8rem;color:#1e293b;">
+              <span>0% UPI vs 2.36% Card TDR: <strong id="mmTdrCardAmt" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00 vs &#8377;0.00</strong></span>
+              <span>COD Fee + RTO Drag: <strong id="mmCodTotalAmt" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
+              <span>Blended Pay + COD Fee / Order: <strong id="mmTdrBlendedFee" style="font-family:'JetBrains Mono',monospace;">&#8377;0.00</strong></span>
+              <span>Monthly COD Collection Burn: <strong id="mmCodMonthlyFeeBurn" style="font-family:'JetBrains Mono',monospace;">&#8377;0</strong></span>
+            </div>
+            <div id="mmTdrCodVerdict" style="margin-top:6px;font-size:0.79rem;color:#475569;">Calculating UPI vs Card TDR &amp; COD fee drag...</div>
+          </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;background:var(--bg-alt,#f8fafc);border:1px solid var(--border);border-radius:8px;">
             <button type="button" class="btn btn-sm btn-outline" id="mmDiscountStressBtn" onclick="stressTestMarginDiscount(10)">Stress-Test -10% Promo (100 Orders)</button>
             <button type="button" class="btn btn-sm btn-outline" id="mmResetSimBtn" onclick="resetMarginSim()" style="display:none;">Reset Sim</button>
@@ -414,9 +435,9 @@
   </footer>
   <script>
     const MARGIN_PRESETS = {
-      jootis: { cur: '₹', sell: 1499, cogs: 540, ship: 85, pack: 35, fee: 2.5, gst: 12, rto: 15, deadWt: 0.45, len: 26, wid: 17, hgt: 10, slabRate: 42.5, qcomComm: 22, qcomInward: 42, promoCoupon: 15, promoPrepaid: 5 },
-      serum:  { cur: '₹', sell: 799,  cogs: 195, ship: 65, pack: 24, fee: 2.0, gst: 18, rto: 18, deadWt: 0.18, len: 14, wid: 10, hgt: 7,  slabRate: 65.0, qcomComm: 24, qcomInward: 28, promoCoupon: 20, promoPrepaid: 5 },
-      hoodie: { cur: '₹', sell: 1299, cogs: 460, ship: 110, pack: 25, fee: 2.5, gst: 12, rto: 22, deadWt: 0.62, len: 30, wid: 24, hgt: 9,  slabRate: 55.0, qcomComm: 20, qcomInward: 48, promoCoupon: 15, promoPrepaid: 5 }
+      jootis: { cur: '₹', sell: 1499, cogs: 540, ship: 85, pack: 35, fee: 2.5, gst: 12, rto: 15, deadWt: 0.45, len: 26, wid: 17, hgt: 10, slabRate: 42.5, qcomComm: 22, qcomInward: 42, promoCoupon: 15, promoPrepaid: 5, codFee: 40, codShare: 65 },
+      serum:  { cur: '₹', sell: 799,  cogs: 195, ship: 65, pack: 24, fee: 2.0, gst: 18, rto: 18, deadWt: 0.18, len: 14, wid: 10, hgt: 7,  slabRate: 65.0, qcomComm: 24, qcomInward: 28, promoCoupon: 20, promoPrepaid: 5, codFee: 35, codShare: 60 },
+      hoodie: { cur: '₹', sell: 1299, cogs: 460, ship: 110, pack: 25, fee: 2.5, gst: 12, rto: 22, deadWt: 0.62, len: 30, wid: 24, hgt: 9,  slabRate: 55.0, qcomComm: 20, qcomInward: 48, promoCoupon: 15, promoPrepaid: 5, codFee: 45, codShare: 70 }
     };
 
     function applyMarginPreset(key, btnEl) {
@@ -439,6 +460,8 @@
       if (document.getElementById('mmQcomInward')) document.getElementById('mmQcomInward').value = p.qcomInward;
       if (document.getElementById('mmPromoCouponPct')) document.getElementById('mmPromoCouponPct').value = p.promoCoupon;
       if (document.getElementById('mmPromoPrepaidPct')) document.getElementById('mmPromoPrepaidPct').value = p.promoPrepaid;
+      if (document.getElementById('mmCodFee')) document.getElementById('mmCodFee').value = p.codFee;
+      if (document.getElementById('mmCodSharePct')) document.getElementById('mmCodSharePct').value = p.codShare;
 
       document.querySelectorAll('.mm-preset-btn').forEach(function(b) {
         b.classList.remove('active');
