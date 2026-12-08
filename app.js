@@ -7591,6 +7591,45 @@ function applyShipPulsePreset(presetKey, btn) {
 
 /* === TaxPulse — Indian SMB & D2C GST Liability, ITC Offset & Advance Tax Estimator === */
 const TX_SAVED_KEY = 'tx_saved_estimates';
+const TX_PRESETS = {
+  apparel_inverted: {
+    label: 'Nov 2026 — D2C Apparel (5%/18% Inverted ITC)',
+    sales: 1800000, outRate: 5, purchases: 950000, inRate: 18,
+    blockedPct: 8, creditBal: 45000, profitMargin: 14, incomeTaxRate: 25, mktShare: 35, use44ad: false
+  },
+  skincare_ads: {
+    label: 'Nov 2026 — Skincare Brand (18% + Meta Ads ITC)',
+    sales: 1200000, outRate: 18, purchases: 520000, inRate: 18,
+    blockedPct: 6, creditBal: 15000, profitMargin: 16, incomeTaxRate: 25, mktShare: 40, use44ad: false
+  },
+  b2b_agency: {
+    label: 'Nov 2026 — B2B Agency / SaaS (18% GST)',
+    sales: 900000, outRate: 18, purchases: 180000, inRate: 18,
+    blockedPct: 4, creditBal: 0, profitMargin: 32, incomeTaxRate: 25, mktShare: 0, use44ad: false
+  }
+};
+
+function applyTaxPulsePreset(presetKey, btn) {
+  const p = TX_PRESETS[presetKey];
+  if (!p) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('txLabel', p.label);
+  setVal('txSales', p.sales);
+  setVal('txOutRate', p.outRate);
+  setVal('txPurchases', p.purchases);
+  setVal('txInRate', p.inRate);
+  setVal('txBlockedPct', p.blockedPct);
+  setVal('txCreditBal', p.creditBal);
+  setVal('txProfitMargin', p.profitMargin);
+  setVal('txIncomeTaxRate', p.incomeTaxRate);
+  setVal('txMktShare', p.mktShare);
+  const use44adEl = document.getElementById('txUse44ad');
+  if (use44adEl) use44adEl.checked = !!p.use44ad;
+  document.querySelectorAll('.tx-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (typeof txSimBaseline !== 'undefined' && txSimBaseline) resetTaxPulseSim();
+  calcTaxPulse();
+}
 
 function txFmtInr(n) {
   const num = Number.isFinite(n) ? n : 0;
@@ -7675,6 +7714,14 @@ function computeTaxPulseMetrics() {
   const monthlyTrappedGst = blockedItcAmt + closingCredit;
   const annualTrappedGst = monthlyTrappedGst * 12;
 
+  const compTurnoverTaxMonth = sales * 0.01;
+  const compTurnoverTaxYear = compTurnoverTaxMonth * 12;
+  const compBreakEvenItc = Math.max(0, grossOutputGst - compTurnoverTaxMonth);
+  const compMonthlyDelta = netGstCash - compTurnoverTaxMonth;
+  const compAnnualDelta = compMonthlyDelta * 12;
+  const compEligible = sales > 0 && !compositionCapExceeded && mktShare === 0;
+  const compVerdict = (compEligible && compMonthlyDelta > 0.5) ? 'ELIGIBLE FOR 1% COMPOSITION' : 'STAY REGULAR (ITC)';
+
   return {
     label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate, mktShare,
     use44adRequested, eligible44ad, use44adActive, effectiveMargin, regularAdvanceTaxReserve,
@@ -7685,7 +7732,8 @@ function computeTaxPulseMetrics() {
     dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
     complianceBadge, badgeColor,
     annualSales, eInvoiceTriggered, compositionCapExceeded, mktMonthlySales, sec194oTds, gstTcs, mktCashBlock,
-    isInvertedDuty, rateSpread, extraCashOutflowMonth, extraCashOutflowYear, monthlyTrappedGst, annualTrappedGst
+    isInvertedDuty, rateSpread, extraCashOutflowMonth, extraCashOutflowYear, monthlyTrappedGst, annualTrappedGst,
+    compTurnoverTaxMonth, compTurnoverTaxYear, compBreakEvenItc, compMonthlyDelta, compAnnualDelta, compEligible, compVerdict
   };
 }
 
@@ -7787,6 +7835,33 @@ function calcTaxPulse() {
     threshEl.style.background = m.eInvoiceTriggered ? '#fff7ed' : '#f8fafc';
   }
 
+  const compEl = document.getElementById('tpCompositionGuard');
+  if (compEl) {
+    const absMo = txFmtInr(Math.abs(m.compMonthlyDelta));
+    const absYr = txFmtInr(Math.abs(m.compAnnualDelta));
+    if (m.sales <= 0) {
+      compEl.textContent = 'GST Composition (1%) vs Regular ITC Guard: Enter monthly taxable sales to compare 1% Composition turnover tax (₹0 ITC) against Regular GST net cash outflow.';
+      compEl.style.borderColor = 'var(--border)';
+      compEl.style.background = '#f8fafc';
+    } else if (m.compVerdict === 'ELIGIBLE FOR 1% COMPOSITION') {
+      compEl.textContent = 'GST Composition (1%) vs Regular ITC Guard [' + m.compVerdict + ']: 1% Composition costs ' + txFmtInr(m.compTurnoverTaxMonth) + '/mo (' + txFmtInr(m.compTurnoverTaxYear) + '/yr, ₹0 ITC) vs Regular GST cash of ' + txFmtInr(m.netGstCash) + '/mo (+' + txFmtInr(m.claimableItc) + ' ITC recovered) — saving ' + absMo + '/mo (' + absYr + '/yr). Break-even ITC needed to beat 1%: ' + txFmtInr(m.compBreakEvenItc) + '/mo. Note: Valid only for intrastate retail/goods (0% marketplace, 0% interstate B2B/B2C).';
+      compEl.style.borderColor = '#a7f3d0';
+      compEl.style.background = '#ecfdf5';
+    } else {
+      const reason = m.compositionCapExceeded
+        ? 'Ineligible (> ₹1.5 Cr/yr turnover cap)'
+        : (m.mktShare > 0
+          ? 'Ineligible (' + m.mktShare + '% marketplace share blocks Sec 10 Composition)'
+          : 'Regular ITC beats 1% Composition');
+      const deltaLine = m.compMonthlyDelta > 0.5
+        ? '1% Composition (' + txFmtInr(m.compTurnoverTaxMonth) + '/mo) would save ' + absMo + '/mo (' + absYr + '/yr) on cash, but Sec 10 bars interstate/marketplace/above-₹1.5 Cr sellers.'
+        : '1% Composition (' + txFmtInr(m.compTurnoverTaxMonth) + '/mo, ₹0 ITC) costs +' + absMo + '/mo (+' + absYr + '/yr) MORE than Regular GST (' + txFmtInr(m.netGstCash) + '/mo cash + ' + txFmtInr(m.claimableItc) + ' ITC recovered).';
+      compEl.textContent = 'GST Composition (1%) vs Regular ITC Guard [' + m.compVerdict + ' — ' + reason + ']: ' + deltaLine + ' Break-even ITC threshold: ' + txFmtInr(m.compBreakEvenItc) + '/mo.';
+      compEl.style.borderColor = '#bfdbfe';
+      compEl.style.background = '#eff6ff';
+    }
+  }
+
   const trapEl = document.getElementById('tpItcTrapGuard');
   if (trapEl) {
     if (m.isInvertedDuty && m.closingCredit > 0.5) {
@@ -7850,7 +7925,9 @@ function saveTaxPulseEstimate() {
     label: m.label, sales: m.sales, outRate: m.outRate, purchases: m.purchases,
     inRate: m.inRate, blockedPct: m.blockedPct, creditBal: m.creditBal,
     profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate, mktShare: m.mktShare, use44ad: m.use44adRequested,
-    totalTaxCash: Math.round(m.totalTaxCash), savedAt: Date.now()
+    totalTaxCash: Math.round(m.totalTaxCash),
+    compVerdict: m.compVerdict, compMonthlyDelta: Math.round(m.compMonthlyDelta), compAnnualDelta: Math.round(m.compAnnualDelta),
+    savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
   list.unshift(entry);
@@ -7910,6 +7987,7 @@ function exportTaxPulseCsv() {
     'Dec 15 Cumulative (75%) (INR)', 'Mar 15 Cumulative (100%) (INR)', 'Sec 234B/234C Interest Saved (INR)',
     'Total Monthly Tax Cash Set-Aside (INR)',
     'Extra Cash Outflow from Blocked ITC (INR)', 'Monthly Trapped ITC + Blocked Leak (INR)',
+    'Composition 1% Tax (INR)', 'Composition vs Regular Monthly Delta (INR)', 'Composition vs Regular Annual Delta (INR)', 'Composition Scheme Verdict',
     'ITC Shield Ratio (%)', 'Compliance Status'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
@@ -7943,12 +8021,19 @@ function exportTaxPulseCsv() {
     const trappedGst = blkAmt + closeCred;
     const shield = gOut > 0 ? Math.min(100, (avail / gOut) * 100) : 0;
     const status = netGst <= 0.5 ? 'ITC Surplus — ₹0 GST Cash' : (shield >= 50 ? 'Balanced GSTR-3B Outflow' : 'High Cash GST Outflow');
+    const ms = Math.max(0, Math.min(100, parseFloat(item.mktShare) || 0));
+    const compTax = s * 0.01;
+    const compDeltaMo = netGst - compTax;
+    const compDeltaYr = compDeltaMo * 12;
+    const compOk = s > 0 && (s * 12) <= 15000000 && ms === 0 && compDeltaMo > 0.5;
+    const compVerd = compOk ? 'ELIGIBLE FOR 1% COMPOSITION' : 'STAY REGULAR (ITC)';
 
     rows.push([
       item.label || 'Month Estimate', Math.round(s), orate, Math.round(p), irate, bpct, Math.round(cb),
       Math.round(gOut), Math.round(cItc), Math.round(netGst), (item44ad ? 'Yes (6%)' : 'No'),
       Math.round(advTax), Math.round(qtrAdvTax), Math.round(dec15Cum), Math.round(mar15Cum), Math.round(saved234bc), Math.round(totCash),
       Math.round(extraCash), Math.round(trappedGst),
+      Math.round(compTax), Math.round(compDeltaMo), Math.round(compDeltaYr), compVerd,
       shield.toFixed(1), status
     ].map(escapeCsvCell).join(','));
   });
@@ -7979,6 +8064,7 @@ function buildTaxPulseBriefText(m) {
     (document.getElementById('tpAdvanceTaxGuard')?.textContent || ''),
     (document.getElementById('tpLatePenaltyGuard')?.textContent || ''),
     (document.getElementById('tpThresholdGuard')?.textContent || ''),
+    (document.getElementById('tpCompositionGuard')?.textContent || ''),
     (document.getElementById('tpItcTrapGuard')?.textContent || '')
   ].filter(Boolean).join('\n');
 }
