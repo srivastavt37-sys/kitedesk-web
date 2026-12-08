@@ -10033,7 +10033,9 @@ const PK_PRESETS = {
     upgradeCost: 6,
     qrReorderPct: 4.5,
     repeatMargin: 240,
-    slabPenalty: 0
+    slabPenalty: 0,
+    ecoExtraCost: 3.5,
+    bulkDiscPct: 18
   },
   kurta_apparel: {
     label: 'Kurta / Apparel (Tamper Polybag)',
@@ -10047,7 +10049,9 @@ const PK_PRESETS = {
     upgradeCost: 8,
     qrReorderPct: 3.2,
     repeatMargin: 310,
-    slabPenalty: 0
+    slabPenalty: 0,
+    ecoExtraCost: 2,
+    bulkDiscPct: 15
   },
   ceramic_mug: {
     label: 'Ceramic Mug / Homeware (5-Ply + Foam)',
@@ -10061,7 +10065,9 @@ const PK_PRESETS = {
     upgradeCost: 9,
     qrReorderPct: 2.8,
     repeatMargin: 190,
-    slabPenalty: 32
+    slabPenalty: 32,
+    ecoExtraCost: 4,
+    bulkDiscPct: 20
   }
 };
 
@@ -10087,6 +10093,8 @@ function applyPackPulsePreset(key, btn) {
   setVal('pkQrReorderPct', p.qrReorderPct);
   setVal('pkRepeatMargin', p.repeatMargin);
   setVal('pkSlabPenalty', p.slabPenalty);
+  setVal('pkEcoExtraCost', p.ecoExtraCost ?? 3.5);
+  setVal('pkBulkDiscPct', p.bulkDiscPct ?? 18);
   document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcPackPulse();
@@ -10109,6 +10117,8 @@ function computePackPulseMetrics() {
   const qrReorderPct = Math.max(0, Math.min(100, Number(g('pkQrReorderPct', 4.5)) || 0));
   const repeatMargin = Math.max(0, Number(g('pkRepeatMargin', 240)) || 0);
   const slabPenalty = Math.max(0, Number(g('pkSlabPenalty', 0)) || 0);
+  const ecoExtraCost = Math.max(0, Number(g('pkEcoExtraCost', 3.5)) || 0);
+  const bulkDiscPct = Math.max(0, Math.min(60, Number(g('pkBulkDiscPct', 18)) || 0));
 
   const packCostPerOrder = boxCost + cushionCost + insertCost;
   const packPctOfAov = (packCostPerOrder / aov) * 100;
@@ -10140,10 +10150,19 @@ function computePackPulseMetrics() {
   const trueBreakEvenDropPct = replaceCost > 0 ? (trueUpgradePerOrder / replaceCost) * 100 : 0;
   const netUpgradeWithSlabMonthly = damageSaved50 - upgradeSpendMonthly - slabPenaltyMonthly;
 
+  const ecoExtraMonthly = ecoExtraCost * orders;
+  const bulkBoxSavingsPerOrder = boxCost * (bulkDiscPct / 100);
+  const bulkBoxSavingsMonthly = bulkBoxSavingsPerOrder * orders;
+  const netEcoBulkDeltaMonthly = bulkBoxSavingsMonthly - ecoExtraMonthly;
+  const netEcoBulkDeltaAnnual = netEcoBulkDeltaMonthly * 12;
+  const netEcoBulkPerOrder = bulkBoxSavingsPerOrder - ecoExtraCost;
+  const ecoBreakEvenBulkPct = boxCost > 0 ? (ecoExtraCost / boxCost) * 100 : 0;
+
   return {
     label, orders, boxCost, cushionCost, insertCost, aov,
     damageRate, replaceCost, upgradeCost,
     qrReorderPct, repeatMargin, slabPenalty,
+    ecoExtraCost, bulkDiscPct,
     packCostPerOrder, packPctOfAov, monthlyPackSpend,
     damagedOrders, damageLossMonthly, damagePerOrder,
     totalBurdenPerOrder, totalBurdenMonthly,
@@ -10151,7 +10170,9 @@ function computePackPulseMetrics() {
     upgradeSpendMonthly, breakEvenDropPct,
     damageSaved50, netUpgradeSavingsMonthly, netUpgradeSavingsAnnual,
     qrRepeatOrders, qrRepeatProfitMonthly, qrNetRoiMonthly, qrRoiMultiple,
-    slabPenaltyMonthly, trueUpgradePerOrder, trueBreakEvenDropPct, netUpgradeWithSlabMonthly
+    slabPenaltyMonthly, trueUpgradePerOrder, trueBreakEvenDropPct, netUpgradeWithSlabMonthly,
+    ecoExtraMonthly, bulkBoxSavingsPerOrder, bulkBoxSavingsMonthly,
+    netEcoBulkDeltaMonthly, netEcoBulkDeltaAnnual, netEcoBulkPerOrder, ecoBreakEvenBulkPct
   };
 }
 
@@ -10213,6 +10234,28 @@ function calcPackPulse() {
       escapeHtml(m.qrRepeatOrders.toFixed(1)) + ' repeat orders/mo (' + escapeHtml(pkFmtInr(m.qrRepeatProfitMonthly)) + '/mo margin) &rarr; ' +
       qrStatus + '.' + slabText;
   }
+
+  const ecoGuardEl = document.getElementById('pkEcoSwapGuard');
+  if (ecoGuardEl) {
+    const ecoNetOk = m.netEcoBulkDeltaMonthly >= 0;
+    const ecoTag = (m.ecoExtraCost === 0 && m.bulkDiscPct === 0)
+      ? 'BASELINE'
+      : (ecoNetOk ? 'BULK MOQ FULL OFFSET' : 'PARTIAL OFFSET');
+    ecoGuardEl.style.background = ecoNetOk ? '#ecfdf5' : '#fffbeb';
+    ecoGuardEl.style.borderColor = ecoNetOk ? '#a7f3d0' : '#fde68a';
+    ecoGuardEl.style.color = ecoNetOk ? '#065f46' : '#92400e';
+
+    const deltaSign = m.netEcoBulkDeltaMonthly >= 0 ? '+' : '';
+    const verdictLine = (m.ecoExtraCost === 0 && m.bulkDiscPct === 0)
+      ? 'Enter honeycomb kraft extra cost and 1,000-MOQ box discount % to model plastic-free swap net savings.'
+      : (ecoNetOk
+        ? '1,000-MOQ bulk box discount (' + escapeHtml(m.bulkDiscPct.toFixed(0) + '%') + ' = ' + escapeHtml(pkFmtInr(m.bulkBoxSavingsMonthly)) + '/mo saved) fully offsets honeycomb kraft extra (+' + escapeHtml('₹' + m.ecoExtraCost.toFixed(1)) + '/order = ' + escapeHtml(pkFmtInr(m.ecoExtraMonthly)) + '/mo) &rarr; Net Savings: <strong>' + escapeHtml(deltaSign + pkFmtInr(m.netEcoBulkDeltaMonthly)) + '/mo</strong> (<strong>' + escapeHtml(deltaSign + pkFmtInr(m.netEcoBulkDeltaAnnual)) + '/yr</strong>).'
+        : 'Honeycomb kraft switch (+' + escapeHtml('₹' + m.ecoExtraCost.toFixed(1)) + '/order = ' + escapeHtml(pkFmtInr(m.ecoExtraMonthly)) + '/mo) exceeds ' + escapeHtml(m.bulkDiscPct.toFixed(0) + '%') + ' bulk box discount (' + escapeHtml(pkFmtInr(m.bulkBoxSavingsMonthly)) + '/mo) &rarr; Net Cost Delta: <strong>' + escapeHtml(pkFmtInr(m.netEcoBulkDeltaMonthly)) + '/mo</strong> (' + escapeHtml(pkFmtInr(m.netEcoBulkDeltaAnnual)) + '/yr). Need <strong>' + escapeHtml(m.ecoBreakEvenBulkPct.toFixed(1) + '%') + '</strong> bulk MOQ discount to break even.');
+
+    ecoGuardEl.innerHTML =
+      '<strong>Honeycomb Kraft vs Bubble-Wrap &amp; Bulk-Reel Savings Guard (' + escapeHtml(ecoTag) + '):</strong>&nbsp;' +
+      verdictLine;
+  }
 }
 
 function getSavedPackPulseSpecs() {
@@ -10259,6 +10302,8 @@ function savePackPulseSpec() {
     qrReorderPct: m.qrReorderPct,
     repeatMargin: m.repeatMargin,
     slabPenalty: m.slabPenalty,
+    ecoExtraCost: m.ecoExtraCost,
+    bulkDiscPct: m.bulkDiscPct,
     packCostPerOrder: m.packCostPerOrder
   });
   try {
@@ -10284,6 +10329,8 @@ function loadPackPulseSpec(idx) {
   setVal('pkQrReorderPct', item.qrReorderPct ?? 4.5);
   setVal('pkRepeatMargin', item.repeatMargin ?? 240);
   setVal('pkSlabPenalty', item.slabPenalty ?? 0);
+  setVal('pkEcoExtraCost', item.ecoExtraCost ?? 3.5);
+  setVal('pkBulkDiscPct', item.bulkDiscPct ?? 18);
   document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
   calcPackPulse();
 }
@@ -10305,7 +10352,7 @@ function exportPackPulseCsv() {
     'QR_Reorder_Pct', 'Repeat_Margin_INR', 'Slab_Jump_Penalty_INR',
     'Pack_Cost_Per_Order_INR', 'Monthly_Pack_Spend_INR', 'Monthly_Damage_Loss_INR',
     'Total_Burden_Monthly_INR', 'BreakEven_Drop_Pct', 'Net_Savings_50Pct_Drop_Monthly_INR',
-    'QR_Insert_Net_ROI_Monthly_INR', 'Net_Upgrade_With_Slab_Monthly_INR'
+    'QR_Insert_Net_ROI_Monthly_INR', 'Net_Upgrade_With_Slab_Monthly_INR', 'Eco_Kraft_Extra_INR', 'Bulk_1000_MOQ_Disc_Pct', 'Net_Eco_Bulk_Savings_Monthly_INR'
   ];
   const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
   const lines = [headers.join(',')];
@@ -10320,6 +10367,9 @@ function exportPackPulseCsv() {
     const net50 = (dmgLoss * 0.5) - upgSpend;
     const qrNet = (orders * ((Number(r.qrReorderPct) || 0) / 100) * (Number(r.repeatMargin) || 0)) - ((Number(r.insertCost) || 0) * orders);
     const netWithSlab = net50 - slabPen;
+    const ecoExtra = Number(r.ecoExtraCost ?? 3.5) || 0;
+    const bulkDisc = Number(r.bulkDiscPct ?? 18) || 0;
+    const netEcoBulk = ((Number(r.boxCost) || 0) * (bulkDisc / 100) * orders) - (ecoExtra * orders);
     lines.push([
       r.label || 'Packaging Spec',
       orders,
@@ -10340,7 +10390,10 @@ function exportPackPulseCsv() {
       beDrop.toFixed(2),
       Math.round(net50),
       Math.round(qrNet),
-      Math.round(netWithSlab)
+      Math.round(netWithSlab),
+      ecoExtra.toFixed(1),
+      bulkDisc.toFixed(0),
+      Math.round(netEcoBulk)
     ].map(csvEscape).join(','));
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -10362,6 +10415,7 @@ function buildPackPulseBriefText(m) {
     'Transit Damage (' + m.damageRate.toFixed(1) + '%): ' + pkFmtInr(m.damageLossMonthly) + '/mo | Total Burden: ' + pkFmtInr(m.totalBurdenMonthly) + '/mo',
     '5-Ply Upgrade (+' + pkFmtInr(m.upgradeCost) + '/order): Breaks even at -' + m.breakEvenDropPct.toFixed(2) + '% damage drop | Net @ 50% drop: ' + pkFmtInr(m.netUpgradeSavingsMonthly) + '/mo',
     'QR Insert ROI (' + m.qrReorderPct.toFixed(1) + '% reorder @ ' + pkFmtInr(m.repeatMargin) + '): Net ' + pkFmtInr(m.qrNetRoiMonthly) + '/mo | 500g Slab Penalty: ' + pkFmtInr(m.slabPenalty) + '/order (Net w/ slab: ' + pkFmtInr(m.netUpgradeWithSlabMonthly) + '/mo)',
+    'Eco Honeycomb (+₹' + m.ecoExtraCost.toFixed(1) + '/order) vs ' + m.bulkDiscPct.toFixed(0) + '% Bulk 1,000-MOQ Box Disc: Net ' + (m.netEcoBulkDeltaMonthly >= 0 ? '+' : '') + pkFmtInr(m.netEcoBulkDeltaMonthly) + '/mo (' + (m.netEcoBulkDeltaAnnual >= 0 ? '+' : '') + pkFmtInr(m.netEcoBulkDeltaAnnual) + '/yr)',
     'Run live: https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html'
   ].join('\n');
 }

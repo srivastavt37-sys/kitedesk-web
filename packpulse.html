@@ -148,7 +148,15 @@
               <input type="number" class="mono-input" id="pkSlabPenalty" value="0" min="0" step="5" oninput="calcPackPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Model 5-ply box upgrade break-even, QR insert repeat-order margin, and any 500g courier slab-jump freight penalty.</p>
+          <div class="form-row">
+            <label>Eco Kraft / Honeycomb Extra (&#8377;/order)
+              <input type="number" class="mono-input" id="pkEcoExtraCost" value="3.5" min="0" step="0.5" oninput="calcPackPulse()" />
+            </label>
+            <label>Bulk 1,000-MOQ Box Discount (%)
+              <input type="number" class="mono-input" id="pkBulkDiscPct" value="18" min="0" max="60" step="1" oninput="calcPackPulse()" />
+            </label>
+          </div>
+          <p class="muted" style="margin:0;">Model 5-ply box upgrade break-even, QR insert repeat-order margin, 500g courier slab-jump penalty, and plastic-free honeycomb kraft vs 1,000-unit bulk MOQ savings.</p>
         </div>
 
         <div class="card form-card">
@@ -168,6 +176,7 @@
 
           <div id="pkUpgradeGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
           <div id="pkInsertRoiGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="pkEcoSwapGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openPackPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
