@@ -8144,7 +8144,10 @@ const RP_PRESETS = {
     repeatAov: 1349,
     waMsgsPerMonth: 4,
     referralSharePct: 12,
-    referralReward: 200
+    referralReward: 200,
+    subSharePct: 25,
+    subMonthlyChurnPct: 12,
+    subPerkInr: 100
   },
   specialty_coffee: {
     label: 'Specialty Coffee (30d)',
@@ -8158,7 +8161,10 @@ const RP_PRESETS = {
     repeatAov: 749,
     waMsgsPerMonth: 3,
     referralSharePct: 16,
-    referralReward: 150
+    referralReward: 150,
+    subSharePct: 35,
+    subMonthlyChurnPct: 10,
+    subPerkInr: 60
   },
   apparel_footwear: {
     label: 'Apparel / Footwear (90d)',
@@ -8172,7 +8178,10 @@ const RP_PRESETS = {
     repeatAov: 1999,
     waMsgsPerMonth: 2,
     referralSharePct: 8,
-    referralReward: 250
+    referralReward: 250,
+    subSharePct: 8,
+    subMonthlyChurnPct: 18,
+    subPerkInr: 150
   }
 };
 
@@ -8192,6 +8201,9 @@ function applyRetainPulsePreset(key, btn) {
   setVal('rpWaMsgsPerMonth', p.waMsgsPerMonth);
   setVal('rpReferralSharePct', p.referralSharePct !== undefined ? p.referralSharePct : 12);
   setVal('rpReferralReward', p.referralReward !== undefined ? p.referralReward : 200);
+  setVal('rpSubSharePct', p.subSharePct !== undefined ? p.subSharePct : 25);
+  setVal('rpSubMonthlyChurnPct', p.subMonthlyChurnPct !== undefined ? p.subMonthlyChurnPct : 12);
+  setVal('rpSubPerkInr', p.subPerkInr !== undefined ? p.subPerkInr : 100);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcRetainPulse();
@@ -8220,6 +8232,12 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const referralSharePct = Math.max(0, Math.min(100, Number.isFinite(rawRefShare) ? rawRefShare : 12));
   const rawRefReward = parseFloat(document.getElementById('rpReferralReward')?.value);
   const referralReward = Math.max(0, Math.min(5000, Number.isFinite(rawRefReward) ? rawRefReward : 200));
+  const rawSubShare = parseFloat(document.getElementById('rpSubSharePct')?.value);
+  const subSharePct = Math.max(0, Math.min(100, Number.isFinite(rawSubShare) ? rawSubShare : 25));
+  const rawSubChurn = parseFloat(document.getElementById('rpSubMonthlyChurnPct')?.value);
+  const subMonthlyChurnPct = Math.max(1, Math.min(50, Number.isFinite(rawSubChurn) ? rawSubChurn : 12));
+  const rawSubPerk = parseFloat(document.getElementById('rpSubPerkInr')?.value);
+  const subPerkInr = Math.max(0, Math.min(2000, Number.isFinite(rawSubPerk) ? rawSubPerk : 100));
 
   const mFrac = marginPct / 100;
   const rFrac = repeatRate / 100;
@@ -8311,6 +8329,20 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
       ? 'REWARD > O1 MARGIN'
       : (blendedCacDropPct < 5 ? 'LOW LEVERAGE' : 'CAC OFFSET ACTIVE'));
 
+  const activeSubscribers = retainedBuyersCount * (subSharePct / 100);
+  const subChurnFrac = subMonthlyChurnPct / 100;
+  const sub12mOrders = subChurnFrac > 0 ? (1 - Math.pow(1 - subChurnFrac, 12)) / subChurnFrac : 12;
+  const subUnitContrib = (repeatAov * mFrac) - subPerkInr;
+  const monthlyRecurringContrib = activeSubscribers * Math.max(0, subUnitContrib);
+  const oneTimeBuyerLtv = order1GrossContribPerBuyer;
+  const sub12mLtv = oneTimeBuyerLtv + (sub12mOrders * Math.max(0, subUnitContrib));
+  const annualRecurringCashLift = monthlyRecurringContrib * 12;
+  const subGuardStatus = subSharePct === 0
+    ? 'PAUSED'
+    : (subUnitContrib <= 0
+      ? 'PERK > MARGIN'
+      : (subMonthlyChurnPct > 18 ? 'CHURN WATCH' : 'AUTOPAY LOCKED'));
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
     waMsgsPerMonth, activeRepeatBase, waMonthlyCost, optOutFatiguePct, fatigueLossMonthly,
@@ -8318,6 +8350,9 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
     referralSharePct, referralReward, referredNewBuyers, totalAcquiredBuyers,
     referralRewardCost, blendedCac, blendedCacDropInr, blendedCacDropPct,
     referredOrder1NetProfit, netMonthlyProfitAfterReferrals, referralGuardStatus,
+    subSharePct, subMonthlyChurnPct, subPerkInr, activeSubscribers, sub12mOrders,
+    subUnitContrib, monthlyRecurringContrib, oneTimeBuyerLtv, sub12mLtv,
+    annualRecurringCashLift, subGuardStatus,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
     order1SharePct, repeatSharePct, retentionRoi, upliftMonthlyProfit, upliftAnnualProfit,
     paybackMonths, paybackLabel, maxSafeMonthlyRetentionBudget, maxSafePerRetainedBuyer, overRetentionCap,
@@ -8400,6 +8435,28 @@ function calcRetainPulse() {
     }
   }
 
+  const subGuardEl = document.getElementById('rpSubscriptionGuard');
+  if (subGuardEl) {
+    if (m.subSharePct === 0) {
+      subGuardEl.style.background = '#f1f5f9';
+      subGuardEl.style.borderColor = '#cbd5e1';
+      subGuardEl.style.color = '#334155';
+      subGuardEl.innerHTML = '<strong>UPI AutoPay Subscription &amp; Replenishment Guard (PAUSED):</strong> 0% AutoPay share. Set 15%&ndash;35% of retained buyers on a 30&ndash;45 day UPI AutoPay mandate to lock in predictable recurring cash.';
+    } else {
+      const isRisk = m.subUnitContrib <= 0;
+      const isWatch = !isRisk && m.subMonthlyChurnPct > 18;
+      subGuardEl.style.background = isRisk ? '#fef2f2' : (isWatch ? '#fffbeb' : '#ecfdf5');
+      subGuardEl.style.borderColor = isRisk ? '#fecaca' : (isWatch ? '#fde68a' : '#a7f3d0');
+      subGuardEl.style.color = isRisk ? '#991b1b' : (isWatch ? '#92400e' : '#065f46');
+      subGuardEl.innerHTML =
+        '<strong>UPI AutoPay Subscription &amp; Replenishment Guard (' + escapeHtml(m.subGuardStatus) + '):</strong> ' +
+        '<strong>' + escapeHtml(m.activeSubscribers.toFixed(1)) + ' active subscribers</strong> (' + escapeHtml(m.subSharePct.toFixed(0)) + '% AutoPay share @ ' + escapeHtml(m.subMonthlyChurnPct.toFixed(1)) + '%/mo churn, ' + escapeHtml(rpFmtInr(m.subPerkInr)) + ' perk) = ' +
+        '<strong>' + escapeHtml(rpFmtInr(m.monthlyRecurringContrib)) + '/mo</strong> recurring contribution &bull; ' +
+        '12m Subscriber LTV: <strong>' + escapeHtml(rpFmtInr(m.sub12mLtv)) + '</strong> vs One-Time Buyer LTV: <strong>' + escapeHtml(rpFmtInr(m.oneTimeBuyerLtv)) + '</strong> &rarr; ' +
+        'Annual Recurring Cash Lift: <strong>' + escapeHtml(rpFmtInr(m.annualRecurringCashLift)) + '/yr</strong>.';
+    }
+  }
+
   const noteEl = document.getElementById('rpActionNote');
   if (noteEl) {
     noteEl.textContent = 'Each cohort of ' + m.newBuyers + ' buyers generates ' + rpFmtInr(m.netCohortProfit) + ' 12-month net profit (' + rpFmtInr(m.netLtv12m) + ' net LTV/buyer). Lifting repeat rate by +5% adds ' + rpFmtInr(m.upliftMonthlyProfit) + '/mo.';
@@ -8441,7 +8498,7 @@ function saveRetainPulseCohort() {
   const entry = {
     label: m.label, newBuyers: m.newBuyers, order1Aov: m.order1Aov, marginPct: m.marginPct,
     repeatRate: m.repeatRate, repeatOrders: m.repeatOrders, repeatAov: m.repeatAov,
-    cac: m.cac, retentionSpend: m.retentionSpend, waMsgsPerMonth: m.waMsgsPerMonth, referralSharePct: m.referralSharePct, referralReward: m.referralReward, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
+    cac: m.cac, retentionSpend: m.retentionSpend, waMsgsPerMonth: m.waMsgsPerMonth, referralSharePct: m.referralSharePct, referralReward: m.referralReward, subSharePct: m.subSharePct, subMonthlyChurnPct: m.subMonthlyChurnPct, subPerkInr: m.subPerkInr, netLtv12m: Math.round(m.netLtv12m), savedAt: Date.now()
   };
   if (existingIdx >= 0) list.splice(existingIdx, 1);
   list.unshift(entry);
@@ -8468,6 +8525,9 @@ function loadRetainPulseCohort(idx) {
   setVal('rpWaMsgsPerMonth', item.waMsgsPerMonth !== undefined ? item.waMsgsPerMonth : 4);
   setVal('rpReferralSharePct', item.referralSharePct !== undefined ? item.referralSharePct : 12);
   setVal('rpReferralReward', item.referralReward !== undefined ? item.referralReward : 200);
+  setVal('rpSubSharePct', item.subSharePct !== undefined ? item.subSharePct : 25);
+  setVal('rpSubMonthlyChurnPct', item.subMonthlyChurnPct !== undefined ? item.subMonthlyChurnPct : 12);
+  setVal('rpSubPerkInr', item.subPerkInr !== undefined ? item.subPerkInr : 100);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   calcRetainPulse();
 }
@@ -8500,6 +8560,9 @@ function exportRetainPulseCsv() {
     'Net Repeat Margin After WA & Churn (INR/mo)', 'Net Repeat Margin (INR/yr)',
     'Referral Share (%)', 'Referral Reward (INR)', 'Referred Buyers/Mo', 'Blended CAC (INR)',
     'CAC Drop (%)', 'Net Monthly Profit After Referrals (INR)',
+    'UPI AutoPay Share (%)', 'Subscriber Monthly Churn (%)', 'AutoPay Perk (INR)',
+    'Active Subscribers', 'Monthly Recurring Contrib (INR/mo)', '12M Subscriber LTV (INR)',
+    'One-Time Buyer LTV (INR)', 'Annual Recurring Cash Lift (INR/yr)',
     '12M Net LTV (INR)', 'LTV:CAC Ratio', 'Retention ROI',
     'Net Cohort Profit (INR)', '+5% Uplift Profit/Mo (INR)'
   ];
@@ -8531,12 +8594,26 @@ function exportRetainPulseCsv() {
     const netProf = (o1 * mp - cac) * nb + repProf - rs;
     const netProfAfterRef = netProf + (refBuyers * ((o1 * mp) - refRew));
     const upProf = Math.max(0, (Math.min(1, rr + 0.05) - rr) * ro * ra * mp * nb);
+    const subShare = Math.max(0, Math.min(100, Number.isFinite(parseFloat(item.subSharePct)) ? parseFloat(item.subSharePct) : 25));
+    const subChurn = Math.max(1, Math.min(50, Number.isFinite(parseFloat(item.subMonthlyChurnPct)) ? parseFloat(item.subMonthlyChurnPct) : 12));
+    const subPerk = Math.max(0, Math.min(2000, Number.isFinite(parseFloat(item.subPerkInr)) ? parseFloat(item.subPerkInr) : 100));
+    const actSubs = (nb * rr) * (subShare / 100);
+    const subCFrac = subChurn / 100;
+    const subOrders12 = subCFrac > 0 ? (1 - Math.pow(1 - subCFrac, 12)) / subCFrac : 12;
+    const subUContrib = Math.max(0, (ra * mp) - subPerk);
+    const moRecContrib = actSubs * subUContrib;
+    const oneTimeLtv = o1 * mp;
+    const subLtv12 = oneTimeLtv + (subOrders12 * subUContrib);
+    const annRecLift = moRecContrib * 12;
     rows.push([
       item.label || 'Cohort', Math.round(nb), Math.round(o1), Math.round(mp * 100),
       Math.round(rr * 100), ro, Math.round(ra), Math.round(cac), Math.round(rs),
       wm, Math.round(waCost), fatPct.toFixed(1) + '%', Math.round(netRepMo), Math.round(netRepMo * 12),
       refShare.toFixed(0), Math.round(refRew), refBuyers.toFixed(1), Math.round(bCac),
       cacDropPct.toFixed(1) + '%', Math.round(netProfAfterRef),
+      subShare.toFixed(0), subChurn.toFixed(1), Math.round(subPerk),
+      actSubs.toFixed(1), Math.round(moRecContrib), Math.round(subLtv12),
+      Math.round(oneTimeLtv), Math.round(annRecLift),
       Math.round(nLtv), ratio.toFixed(1) + 'x', rRoi.toFixed(1) + 'x', Math.round(netProf), Math.round(upProf)
     ].map(escapeCsvCell).join(','));
   });
@@ -8564,7 +8641,8 @@ function buildRetainPulseBriefText(m) {
     'Payback & Guardrail: ' + m.paybackLabel + ' | Max Safe Retention Cap: ' + rpFmtInr(m.maxSafePerRetainedBuyer) + '/retained buyer (' + rpFmtInr(m.maxSafeMonthlyRetentionBudget) + '/mo)',
     '90-Day Cohort Cash Flow: ' + rpFmtInr(m.total90dRevenue) + ' rev (O1 ' + rpFmtInr(m.order1Revenue) + ' + 90d Repeat ' + rpFmtInr(m.repeat90dRevenue) + ') -> ' + rpFmtInr(m.net90dCashFlow) + ' net cash',
     'WA Cadence & Churn Guard (' + m.waCadenceStatus + '): ' + m.waMsgsPerMonth + ' msgs/mo @ ₹0.9204/msg = ' + rpFmtInr(m.waMonthlyCost) + '/mo | Fatigue ' + m.optOutFatiguePct.toFixed(1) + '% -> Net Repeat Margin: ' + rpFmtInr(m.netIncrementalRepeatMonthly) + '/mo (' + rpFmtInr(m.netIncrementalRepeatAnnual) + '/yr)',
-    'Referral Loop & Blended CAC-Offset (' + m.referralGuardStatus + '): ' + m.referredNewBuyers.toFixed(1) + ' referred buyers/mo @ ' + rpFmtInr(m.referralReward) + ' reward -> Blended CAC ' + rpFmtInr(m.blendedCac) + ' (-' + rpFmtInr(m.blendedCacDropInr) + ' / -' + m.blendedCacDropPct.toFixed(1) + '%) | Net Monthly Profit After Referrals: ' + rpFmtInr(m.netMonthlyProfitAfterReferrals) + '/mo'
+    'Referral Loop & Blended CAC-Offset (' + m.referralGuardStatus + '): ' + m.referredNewBuyers.toFixed(1) + ' referred buyers/mo @ ' + rpFmtInr(m.referralReward) + ' reward -> Blended CAC ' + rpFmtInr(m.blendedCac) + ' (-' + rpFmtInr(m.blendedCacDropInr) + ' / -' + m.blendedCacDropPct.toFixed(1) + '%) | Net Monthly Profit After Referrals: ' + rpFmtInr(m.netMonthlyProfitAfterReferrals) + '/mo',
+    'UPI AutoPay Cohort Guard (' + m.subGuardStatus + '): ' + m.activeSubscribers.toFixed(1) + ' active subscribers (' + m.subSharePct.toFixed(0) + '% share @ ' + m.subMonthlyChurnPct.toFixed(1) + '% churn, ' + rpFmtInr(m.subPerkInr) + ' perk) -> ' + rpFmtInr(m.monthlyRecurringContrib) + '/mo recurring | 12m Subscriber LTV ' + rpFmtInr(m.sub12mLtv) + ' vs One-Time LTV ' + rpFmtInr(m.oneTimeBuyerLtv) + ' | Annual Recurring Cash Lift: ' + rpFmtInr(m.annualRecurringCashLift) + '/yr'
   ].join('\n');
 }
 

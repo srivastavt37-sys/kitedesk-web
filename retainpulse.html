@@ -102,10 +102,10 @@
           <h3>1. Monthly Acquisition &amp; Unit Economics</h3>
           <div class="form-row">
             <label>Cohort / Brand Label
-              <input type="text" id="rpLabel" value="Skincare Refill (45d) — Serum &amp; Cleanser" maxlength="56" oninput="calcRetainPulse()" />
+              <input type="text" id="rpLabel" value="Skincare Refill (45d)" maxlength="56" oninput="calcRetainPulse()" />
             </label>
             <label>Monthly New Buyers
-              <input type="number" class="mono-input" id="rpNewBuyers" value="800" min="1" step="10" oninput="calcRetainPulse()" />
+              <input type="number" class="mono-input" id="rpNewBuyers" value="500" min="1" step="10" oninput="calcRetainPulse()" />
             </label>
           </div>
           <div class="form-row">
@@ -113,7 +113,7 @@
               <input type="number" class="mono-input" id="rpOrder1Aov" value="1199" min="0" step="50" oninput="calcRetainPulse()" />
             </label>
             <label>Gross Margin (%)
-              <input type="number" class="mono-input" id="rpMarginPct" value="62" min="0" max="100" step="1" oninput="calcRetainPulse()" />
+              <input type="number" class="mono-input" id="rpMarginPct" value="68" min="0" max="100" step="1" oninput="calcRetainPulse()" />
             </label>
           </div>
           <div class="form-row">
@@ -148,6 +148,17 @@
               <input type="number" class="mono-input" id="rpReferralReward" value="200" min="0" max="2000" step="25" oninput="calcRetainPulse()" />
             </label>
           </div>
+          <div class="form-row form-row-3" style="margin-top:8px;">
+            <label>UPI AutoPay Share (% Retained)
+              <input type="number" class="mono-input" id="rpSubSharePct" value="25" min="0" max="100" step="1" oninput="calcRetainPulse()" />
+            </label>
+            <label>Subscriber Monthly Churn (%)
+              <input type="number" class="mono-input" id="rpSubMonthlyChurnPct" value="12" min="1" max="50" step="0.5" oninput="calcRetainPulse()" />
+            </label>
+            <label>AutoPay Subscriber Perk (&#8377;/order)
+              <input type="number" class="mono-input" id="rpSubPerkInr" value="100" min="0" max="2000" step="25" oninput="calcRetainPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">12-Month Net Contribution LTV subtracts Acquisition CAC and per-buyer WhatsApp/retention spend from total gross contribution across Order 1 and repeat orders.</p>
         </div>
 
@@ -174,6 +185,8 @@
           <div id="rpFreqChurnGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:10px;"></div>
 
           <div id="rpReferralOffsetGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:8px;"></div>
+
+          <div id="rpSubscriptionGuard" style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:500;line-height:1.45;margin-top:8px;"></div>
 
           <div id="rpSimBanner" style="display:none;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
 
