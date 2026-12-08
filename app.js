@@ -2564,6 +2564,9 @@ function calcTapPingBroadcastRoi() {
   if (typeof calcTapPingCtwaMargin === 'function' && document.getElementById('tpCtwaLeads')) {
     calcTapPingCtwaMargin(true);
   }
+  if (typeof calcTapPingCartRecovery === 'function' && document.getElementById('tpAbandonCarts')) {
+    calcTapPingCartRecovery();
+  }
   return { listSize, fee, breakEvenOrders, projOrders, netProfit };
 }
 window.calcTapPingBroadcastRoi = calcTapPingBroadcastRoi;
@@ -2637,11 +2640,14 @@ function copyTapPingCtwaBrief(btn) {
   const sourceTag = (document.getElementById('waSourceTag')?.value || 'CTWA / QR Funnel').trim();
   const waUrl = document.getElementById('waOutput')?.value || '';
   const netStr = `${ctwa.netProfit >= 0 ? '+' : '-'}₹${Math.abs(ctwa.netProfit).toLocaleString('en-IN')}`;
+  const cart = calcTapPingCartRecovery();
+  const cartNetStr = `${cart.netMonthlyProfit >= 0 ? '+' : '-'}₹${Math.abs(cart.netMonthlyProfit).toLocaleString('en-IN')}`;
   const brief = [
-    `*${brand} — WhatsApp CTWA & Broadcast Brief (${sourceTag})*`,
+    `*${brand} — WhatsApp CTWA, Broadcast & Cart Recovery Brief (${sourceTag})*`,
     `• Leads: ${ctwa.leads.toLocaleString('en-IN')} | Close Rate: ${ctwa.closePct}% (${ctwa.closedOrders} orders) | CPL: ₹${ctwa.cpl}`,
     `• Total Cost: ₹${ctwa.totalCost.toLocaleString('en-IN')} (incl. ₹${ctwa.metaGstCost.toLocaleString('en-IN')} Meta GST @ ₹0.9204/msg)`,
     `• Projected CTWA Net Profit: ${netStr} (${ctwa.roas}x ROAS)`,
+    `• Abandoned-Cart Recovery (${cart.recoverPct}% of ${cart.carts}): ${cart.recoveredOrders} orders/mo · ${cartNetStr}/mo (${cart.roas}x ROAS)`,
     `• Broadcast Break-Even: ${bc.breakEvenOrders} orders on ${bc.listSize.toLocaleString('en-IN')} msgs`,
     waUrl ? `• Target Link: ${waUrl}` : ''
   ].filter(Boolean).join('\n');
@@ -2657,6 +2663,93 @@ function copyTapPingCtwaBrief(btn) {
   return brief;
 }
 window.copyTapPingCtwaBrief = copyTapPingCtwaBrief;
+
+function calcTapPingCartRecovery() {
+  const cartsEl = document.getElementById('tpAbandonCarts');
+  const recEl = document.getElementById('tpAbandonRecoverPct');
+  const aovEl = document.getElementById('tpBcAov');
+  const marginEl = document.getElementById('tpBcMarginPct');
+  if (!cartsEl && !document.getElementById('tpCartRecoveryGuard')) {
+    return { carts: 450, recoverPct: 12, recoveredOrders: 54, metaDripCost: 828, netMonthlyProfit: 26365, netAnnualProfit: 316380, roas: 78.2, breakEvenOrders: 2 };
+  }
+  const carts = Math.max(1, parseFloat(cartsEl?.value) || 0);
+  const recoverPct = Math.min(100, Math.max(0.1, parseFloat(recEl?.value) || 0));
+  const aov = Math.max(1, parseFloat(aovEl?.value) || 1199);
+  const marginPct = Math.min(100, Math.max(1, parseFloat(marginEl?.value) || 42));
+
+  const feePerCart = 2 * 0.78 * 1.18; // ₹1.8408/cart (2-msg Meta India drip incl. 18% GST)
+  const metaDripCost = Math.round(carts * feePerCart);
+  const recoveredOrders = Math.round(carts * (recoverPct / 100));
+  const contributionPerOrder = aov * (marginPct / 100);
+  const netMonthlyProfit = Math.round((recoveredOrders * contributionPerOrder) - metaDripCost);
+  const netAnnualProfit = netMonthlyProfit * 12;
+  const recoveredRevenue = recoveredOrders * aov;
+  const roas = metaDripCost > 0 ? (recoveredRevenue / metaDripCost) : 0;
+  const breakEvenOrders = contributionPerOrder > 0 ? Math.ceil(metaDripCost / contributionPerOrder) : 0;
+  const fmt = (n) => Math.abs(Math.round(n)).toLocaleString('en-IN');
+
+  const recOut = document.getElementById('tpCartRecoveredOut');
+  if (recOut) recOut.textContent = `${recoveredOrders} ${recoveredOrders === 1 ? 'order' : 'orders'}`;
+  const netOut = document.getElementById('tpCartNetProfitOut');
+  if (netOut) {
+    const moSign = netMonthlyProfit >= 0 ? '+' : '-';
+    const yrSign = netAnnualProfit >= 0 ? '+' : '-';
+    netOut.textContent = `${moSign}₹${fmt(netMonthlyProfit)}/mo (${yrSign}₹${fmt(netAnnualProfit)}/yr)`;
+    netOut.style.color = netMonthlyProfit >= 0 ? '#059669' : '#dc2626';
+  }
+  const roasOut = document.getElementById('tpCartRoasOut');
+  if (roasOut) roasOut.textContent = `${roas.toFixed(1)}x`;
+  const badge = document.getElementById('tpCartBadge');
+  if (badge) {
+    if (netMonthlyProfit > 0 && roas >= 10) {
+      badge.textContent = 'High ROI';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+    } else if (netMonthlyProfit >= 0) {
+      badge.textContent = 'Net Positive';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+    } else {
+      badge.textContent = 'Loss Risk';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#991b1b';
+    }
+  }
+  const note = document.getElementById('tpCartNote');
+  if (note) {
+    note.textContent = `${recoveredOrders} recovered orders at ${recoverPct}% · 2-msg Meta drip cost ₹${fmt(metaDripCost)} (₹1.8408/cart incl. 18% GST) · Break-even ${breakEvenOrders} ${breakEvenOrders === 1 ? 'order' : 'orders'}`;
+  }
+  return { carts, recoverPct, recoveredOrders, metaDripCost, netMonthlyProfit, netAnnualProfit, roas: Number(roas.toFixed(1)), breakEvenOrders };
+}
+window.calcTapPingCartRecovery = calcTapPingCartRecovery;
+
+function copyTapPingCartBrief(btn) {
+  buildWhatsApp();
+  const cart = calcTapPingCartRecovery();
+  const brand = (document.getElementById('waBrand')?.value || 'Your Shop Name').trim();
+  const waUrl = document.getElementById('waOutput')?.value || '';
+  const moStr = `${cart.netMonthlyProfit >= 0 ? '+' : '-'}₹${Math.abs(cart.netMonthlyProfit).toLocaleString('en-IN')}`;
+  const yrStr = `${cart.netAnnualProfit >= 0 ? '+' : '-'}₹${Math.abs(cart.netAnnualProfit).toLocaleString('en-IN')}`;
+  const brief = [
+    `*${brand} — 20-Min WhatsApp Abandoned-Cart Recovery Brief*`,
+    `• Monthly Abandoned Checkouts: ${cart.carts.toLocaleString('en-IN')} | Recovery Rate: ${cart.recoverPct}% (${cart.recoveredOrders} orders/mo)`,
+    `• 2-Msg Meta India Drip Cost: ₹${cart.metaDripCost.toLocaleString('en-IN')} (₹1.8408/cart incl. 18% GST)`,
+    `• Net Incremental Profit: ${moStr}/mo (${yrStr}/yr) · ${cart.roas}x Recovery ROAS`,
+    `• Break-Even Floor: ${cart.breakEvenOrders} recovered orders/mo`,
+    waUrl ? `• Checkout Recovery Link: ${waUrl}` : ''
+  ].filter(Boolean).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(brief).then(() => {
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied Cart Brief!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+    }).catch(() => {});
+  }
+  return brief;
+}
+window.copyTapPingCartBrief = copyTapPingCartBrief;
 
 function copyWaBroadcastPack(btn) {
   buildWhatsApp();
@@ -2841,7 +2934,7 @@ function exportTapPingLinksCsv() {
     }];
   }
 
-  const headers = ['Label', 'Phone', 'SourceTag', 'Message', 'WaMeURL', 'CtwaLeads', 'CtwaClosePct', 'CtwaNetProfit'];
+  const headers = ['Label', 'Phone', 'SourceTag', 'Message', 'WaMeURL', 'CtwaLeads', 'CtwaClosePct', 'CtwaNetProfit', 'AbandonCarts', 'CartRecoverPct', 'CartNetProfitMo'];
   const lines = [headers.map(escapeCsvCell).join(',')];
 
   list.forEach(item => {
@@ -2861,6 +2954,10 @@ function exportTapPingLinksCsv() {
     const marginVal = Math.min(100, Math.max(1, parseFloat(document.getElementById('tpBcMarginPct')?.value) || 42));
     const estOrders = Math.round(leadsVal * (closeVal / 100));
     const estNet = Math.round((estOrders * aovVal * (marginVal / 100)) - (leadsVal * cplVal + leadsVal * 0.78 * 1.18));
+    const cartsVal = Math.max(1, parseFloat(item.abandonCarts) || parseFloat(document.getElementById('tpAbandonCarts')?.value) || 450);
+    const recVal = Math.min(100, Math.max(0.1, parseFloat(item.abandonRecoverPct) || parseFloat(document.getElementById('tpAbandonRecoverPct')?.value) || 12));
+    const cartRecOrders = Math.round(cartsVal * (recVal / 100));
+    const cartNetMo = Math.round((cartRecOrders * aovVal * (marginVal / 100)) - (cartsVal * 2 * 0.78 * 1.18));
     const row = [
       item.label || 'Saved Link',
       fullPhone,
@@ -2869,7 +2966,10 @@ function exportTapPingLinksCsv() {
       formatTapPingUrlFromEntry(item),
       leadsVal,
       closeVal,
-      estNet
+      estNet,
+      cartsVal,
+      recVal,
+      cartNetMo
     ].map(escapeCsvCell);
     lines.push(row.join(','));
   });
@@ -2928,7 +3028,9 @@ function saveTapPingLink() {
     msg: document.getElementById('waMsg')?.value || '',
     ctwaLeads: document.getElementById('tpCtwaLeads')?.value || '180',
     ctwaClosePct: document.getElementById('tpCtwaClosePct')?.value || '14',
-    ctwaCpl: document.getElementById('tpCtwaCpl')?.value || '28'
+    ctwaCpl: document.getElementById('tpCtwaCpl')?.value || '28',
+    abandonCarts: document.getElementById('tpAbandonCarts')?.value || '450',
+    abandonRecoverPct: document.getElementById('tpAbandonRecoverPct')?.value || '12'
   };
   const list = getSavedTapPingLinks().filter(item => item.label.toLowerCase() !== entry.label.toLowerCase());
   list.unshift(entry);
@@ -3042,9 +3144,12 @@ function loadSavedTapPingLink(idx) {
   if (item.ctwaLeads !== undefined) setVal('tpCtwaLeads', item.ctwaLeads);
   if (item.ctwaClosePct !== undefined) setVal('tpCtwaClosePct', item.ctwaClosePct);
   if (item.ctwaCpl !== undefined) setVal('tpCtwaCpl', item.ctwaCpl);
+  if (item.abandonCarts !== undefined) setVal('tpAbandonCarts', item.abandonCarts);
+  if (item.abandonRecoverPct !== undefined) setVal('tpAbandonRecoverPct', item.abandonRecoverPct);
   buildWhatsApp();
   if (typeof updateStandeeBrand === 'function') updateStandeeBrand();
   if (typeof calcTapPingCtwaMargin === 'function') calcTapPingCtwaMargin();
+  if (typeof calcTapPingCartRecovery === 'function') calcTapPingCartRecovery();
 }
 
 function copySavedTapPingLink(idx, event) {

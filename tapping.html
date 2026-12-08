@@ -285,6 +285,38 @@
                 <button type="button" id="tpCopyCtwaBriefBtn" class="btn btn-sm btn-outline" onclick="copyTapPingCtwaBrief(this)">Copy WhatsApp Campaign Brief</button>
               </div>
             </div>
+            <div id="tpCartRecoveryGuard" style="margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.84rem;color:#0f4c5c;">WhatsApp Abandoned-Cart Recovery &amp; Meta ₹0.9204/Msg Drip ROI Guard</strong>
+                <span id="tpCartBadge" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">High ROI</span>
+              </div>
+              <div class="tp-bc-inputs">
+                <label style="font-size:0.74rem;margin:0;">Monthly Abandoned Checkouts
+                  <input type="number" id="tpAbandonCarts" class="mono-input" value="450" min="1" step="10" oninput="calcTapPingCartRecovery()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">WhatsApp Recovery Rate (%)
+                  <input type="number" id="tpAbandonRecoverPct" class="mono-input" value="12" min="0.1" max="100" step="0.5" oninput="calcTapPingCartRecovery()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+              </div>
+              <div class="tp-bc-kpis" style="margin-top:8px;">
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Recovered Orders/mo</div>
+                  <strong id="tpCartRecoveredOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f172a;">54 orders</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Net Incremental Profit</div>
+                  <strong id="tpCartNetProfitOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#059669;">+₹26,365/mo (+₹3,16,380/yr)</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Recovery ROAS</div>
+                  <strong id="tpCartRoasOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f4c5c;">78.2x</strong>
+                </div>
+              </div>
+              <p id="tpCartNote" class="muted" style="font-size:0.72rem;margin:6px 0 0 0;">54 recovered orders at 12% · 2-msg Meta drip cost ₹828 (₹1.8408/cart incl. 18% GST) · Break-even 2 orders</p>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="tpCopyCartBriefBtn" class="btn btn-sm btn-outline" onclick="copyTapPingCartBrief(this)">Copy Cart Recovery Brief</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -412,24 +444,32 @@
       var leadsEl = document.getElementById('tpCtwaLeads');
       var closeEl = document.getElementById('tpCtwaClosePct');
       var cplEl = document.getElementById('tpCtwaCpl');
+      var cartsEl = document.getElementById('tpAbandonCarts');
+      var recEl = document.getElementById('tpAbandonRecoverPct');
       if (phone === '919820445566') {
         if (aovEl) aovEl.value = 1499;
         if (marginEl) marginEl.value = 55;
         if (leadsEl) leadsEl.value = 120;
         if (closeEl) closeEl.value = 22;
         if (cplEl) cplEl.value = 35;
+        if (cartsEl) cartsEl.value = 320;
+        if (recEl) recEl.value = 14;
       } else if (phone === '919833778899') {
         if (aovEl) aovEl.value = 8500;
         if (marginEl) marginEl.value = 28;
         if (leadsEl) leadsEl.value = 60;
         if (closeEl) closeEl.value = 18;
         if (cplEl) cplEl.value = 65;
+        if (cartsEl) cartsEl.value = 90;
+        if (recEl) recEl.value = 18;
       } else {
         if (aovEl) aovEl.value = 1199;
         if (marginEl) marginEl.value = 42;
         if (leadsEl) leadsEl.value = 180;
         if (closeEl) closeEl.value = 14;
         if (cplEl) cplEl.value = 28;
+        if (cartsEl) cartsEl.value = 450;
+        if (recEl) recEl.value = 12;
       }
       if (typeof buildWhatsApp === 'function') {
         buildWhatsApp();
@@ -440,10 +480,16 @@
       if (typeof calcTapPingCtwaMargin === 'function') {
         calcTapPingCtwaMargin();
       }
+      if (typeof calcTapPingCartRecovery === 'function') {
+        calcTapPingCartRecovery();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof buildWhatsApp === 'function') buildWhatsApp();
+      if (typeof calcTapPingBroadcastRoi === 'function') calcTapPingBroadcastRoi();
+      if (typeof calcTapPingCtwaMargin === 'function') calcTapPingCtwaMargin();
+      if (typeof calcTapPingCartRecovery === 'function') calcTapPingCartRecovery();
       updateStandeeBrand();
     });
   </script>
