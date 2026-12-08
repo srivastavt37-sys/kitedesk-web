@@ -5177,7 +5177,8 @@ const CP_FIELD_IDS = [
   'cpOpeningBank', 'cpMonthlyRev', 'cpCodShare', 'cpCodLag',
   'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve',
   'cpMktShare', 'cpMktReservePct', 'cpMktLagDays',
-  'cpTredsMonthlyInv', 'cpTredsRatePct', 'cpTredsTenorDays', 'cpSupplierEarlyPct'
+  'cpTredsMonthlyInv', 'cpTredsRatePct', 'cpTredsTenorDays', 'cpSupplierEarlyPct',
+  'cpGstDue20th', 'cpPoAdvanceInr'
 ];
 
 function cpNum(id) {
@@ -5300,6 +5301,25 @@ function computeCashPulseMetrics() {
     tredsVerdict = 'HOLD / USE OWN CASH';
   }
 
+  const gstDue20thEl = document.getElementById('cpGstDue20th');
+  const gstDue20th = gstDue20thEl ? cpNum('cpGstDue20th') : gstOutflow;
+  const poAdvanceInr = cpNum('cpPoAdvanceInr');
+  const dailyPrepaid = dailyRev * (1 - codShare / 100);
+  const contMonthlyOutflow = adSpend + fixedOverheads + taxReserve + Math.max(0, cogsPack - poAdvanceInr);
+  const dailyContOutflow = contMonthlyOutflow / 30;
+  const day10Trough = openingBank + (dailyPrepaid * 10) + (dailyCodSales * Math.max(0, 10 - codLag)) - (dailyContOutflow * 10) - poAdvanceInr;
+  const day20Trough = openingBank + (dailyPrepaid * 20) + (dailyCodSales * Math.max(0, 20 - codLag)) - (dailyContOutflow * 20) - poAdvanceInr - gstDue20th;
+  const lowestTroughInr = Math.min(day10Trough, day20Trough);
+  const troughCoverageDays = dailyOutflow > 0 ? Math.max(0, Math.round((lowestTroughInr / dailyOutflow) * 10) / 10) : (lowestTroughInr > 0 ? 99 : 0);
+  const troughShortfall = Math.max(0, -lowestTroughInr);
+  const minSafeOpeningBank = Math.max(0, openingBank - lowestTroughInr);
+  let troughVerdict = 'SAFE TROUGH';
+  if (lowestTroughInr < 0) {
+    troughVerdict = 'OD OVERDRAFT RISK';
+  } else if (troughCoverageDays < 7) {
+    troughVerdict = 'TIGHT TROUGH';
+  }
+
   return {
     openingBank, monthlyRev, codShare, codLag,
     adSpend, cogsPack, fixedOverheads, gstOutflow, taxReserve,
@@ -5312,7 +5332,8 @@ function computeCashPulseMetrics() {
     codTrapped, balance30, balance60, balance90, bufferAfterFloat,
     prepaidUnlock, codOdMonthlyInterest, codOdAnnualInterest, upiShiftOdMonthlySavings,
     safeBuffer15d, safeBufferGap, belowSafeBuffer, runwayStatus,
-    obligations30d, available30d, buffer30dGap, covers30dOutflows, cashZeroDateStr, cashZeroAlertText
+    obligations30d, available30d, buffer30dGap, covers30dOutflows, cashZeroDateStr, cashZeroAlertText,
+    gstDue20th, poAdvanceInr, day10Trough, day20Trough, lowestTroughInr, troughCoverageDays, troughShortfall, minSafeOpeningBank, troughVerdict
   };
 }
 
@@ -5380,6 +5401,23 @@ function calcCashPulse() {
       tredsEl.style.color = (m.tredsVerdict.indexOf('TAKE') === 0 || m.tredsMonthlySpreadSaved > 0)
         ? 'var(--success, #059669)'
         : 'var(--warning, #d97706)';
+    }
+  }
+
+  const gstPoEl = document.getElementById('cpGstPoCrunchGuard');
+  if (gstPoEl) {
+    if (m.lowestTroughInr < 0) {
+      gstPoEl.textContent = m.troughVerdict + ' · Lowest Trough ' + cpFmtInr(m.lowestTroughInr)
+        + ' (0.0d cover) · Min Safe Opening: ' + cpFmtInr(m.minSafeOpeningBank);
+      gstPoEl.style.color = 'var(--danger, #dc2626)';
+    } else if (m.troughCoverageDays < 7) {
+      gstPoEl.textContent = m.troughVerdict + ' · Lowest Trough ' + cpFmtInr(m.lowestTroughInr)
+        + ' (' + m.troughCoverageDays.toFixed(1) + 'd cover) · Min Safe Opening: ' + cpFmtInr(m.minSafeOpeningBank);
+      gstPoEl.style.color = 'var(--warning, #d97706)';
+    } else {
+      gstPoEl.textContent = m.troughVerdict + ' · Lowest Trough ' + cpFmtInr(m.lowestTroughInr)
+        + ' (' + m.troughCoverageDays.toFixed(1) + 'd cover) · Min Safe Opening: ' + cpFmtInr(m.minSafeOpeningBank);
+      gstPoEl.style.color = 'var(--success, #059669)';
     }
   }
 
@@ -5513,7 +5551,8 @@ function resetCashPulseSim() {
       cpOpeningBank: 450000, cpMonthlyRev: 1800000, cpCodShare: 62, cpCodLag: 6,
       cpAdSpend: 360000, cpCogsPack: 680000, cpFixedOverheads: 240000, cpGstOutflow: 145000, cpTaxReserve: 0,
       cpMktShare: 35, cpMktReservePct: 15, cpMktLagDays: 14,
-      cpTredsMonthlyInv: 600000, cpTredsRatePct: 8.5, cpTredsTenorDays: 30, cpSupplierEarlyPct: 2.0
+      cpTredsMonthlyInv: 600000, cpTredsRatePct: 8.5, cpTredsTenorDays: 30, cpSupplierEarlyPct: 2.0,
+      cpGstDue20th: 145000, cpPoAdvanceInr: 340000
     };
     Object.keys(defaults).forEach(function(id) {
       const el = document.getElementById(id);
@@ -5611,7 +5650,7 @@ function clearSavedCashPulseSnapshots() {
 
 function exportCashPulseCsv() {
   const m = computeCashPulseMetrics();
-  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR', 'Mkt_Locked_Cash_INR', 'Mkt_OD_Monthly_Cost_INR', 'TReDS_Spread_Saved_Monthly_INR', 'EarlyPay_APR_Pct', 'TReDS_Verdict'];
+  const headers = ['Day', 'Opening_Balance_INR', 'Prepaid_Inflow_INR', 'COD_Settled_INR', 'Daily_Outflow_INR', 'Daily_Tax_Reserve_INR', 'Closing_Balance_INR', 'COD_Trapped_Float_INR', 'Mkt_Locked_Cash_INR', 'Mkt_OD_Monthly_Cost_INR', 'TReDS_Spread_Saved_Monthly_INR', 'EarlyPay_APR_Pct', 'TReDS_Verdict', 'Lowest_Trough_INR', 'Trough_Coverage_Days', 'Min_Safe_Opening_INR'];
   const rows = [headers.map(escapeCsvCell).join(',')];
 
   const dailyPrepaid = m.dailyRev * (1 - m.codShare / 100);
@@ -5633,7 +5672,10 @@ function exportCashPulseCsv() {
       m.mktOdMonthlyCost.toFixed(2),
       m.tredsMonthlySpreadSaved.toFixed(2),
       m.impliedEarlyPayApr.toFixed(1),
-      m.tredsVerdict
+      m.tredsVerdict,
+      m.lowestTroughInr.toFixed(2),
+      m.troughCoverageDays.toFixed(1),
+      m.minSafeOpeningBank.toFixed(2)
     ].map(escapeCsvCell).join(','));
     bal = closing;
   }
@@ -5671,7 +5713,8 @@ function buildCashPulseBriefText(m) {
     'Prepaid-Switch Unlock (15% COD -> UPI): ' + cpFmtInr(m.prepaidUnlock),
     'COD Bridge Cost (16% p.a. OD): ' + cpFmtInr(m.codOdMonthlyInterest) + '/mo (' + cpFmtInr(m.codOdAnnualInterest) + '/yr) | +15% UPI Shift Saves ' + cpFmtInr(m.upiShiftOdMonthlySavings) + '/mo',
     'Marketplace Hold Guard (' + m.mktShare + '% share, ' + m.mktReservePct + '% reserve @ T+' + m.mktLagDays + 'd): ' + cpFmtInr(m.mktTotalLocked) + ' locked (' + cpFmtInr(m.mktOdAnnualCost) + '/yr @ 16% OD, -' + m.mktRunwayImpactDays + 'd runway buffer)',
-    'TReDS & 2%/10 Early-Pay Guard (' + cpFmtInr(m.tredsMonthlyInv) + '/mo @ ' + m.tredsRatePct + '% vs 16% OD): ' + m.tredsVerdict + ' | Spread Saved: ' + cpFmtInr(m.tredsMonthlySpreadSaved) + '/mo (' + cpFmtInr(m.tredsAnnualSpreadSaved) + '/yr) | Early-Pay APR: ' + m.impliedEarlyPayApr.toFixed(1) + '% p.a.'
+    'TReDS & 2%/10 Early-Pay Guard (' + cpFmtInr(m.tredsMonthlyInv) + '/mo @ ' + m.tredsRatePct + '% vs 16% OD): ' + m.tredsVerdict + ' | Spread Saved: ' + cpFmtInr(m.tredsMonthlySpreadSaved) + '/mo (' + cpFmtInr(m.tredsAnnualSpreadSaved) + '/yr) | Early-Pay APR: ' + m.impliedEarlyPayApr.toFixed(1) + '% p.a.',
+    '20th GSTR-3B & PO Trough Guard (GSTR-3B ' + cpFmtInr(m.gstDue20th) + ' + PO Adv ' + cpFmtInr(m.poAdvanceInr) + '): ' + m.troughVerdict + ' | Lowest Trough: ' + cpFmtInr(m.lowestTroughInr) + ' (' + m.troughCoverageDays.toFixed(1) + 'd cover) | Min Safe Opening: ' + cpFmtInr(m.minSafeOpeningBank)
   ].join('\n');
 }
 
