@@ -166,6 +166,14 @@
               <input type="number" class="mono-input" id="shpNdrRecoveryPct" value="32" min="0" max="90" step="1" oninput="calcShipPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>Air Express Surcharge (&#8377;/order)
+              <input type="number" class="mono-input" id="shpAirExtra" value="28" min="0" step="1" oninput="calcShipPulse()" />
+            </label>
+            <label>Air Delivery Speed RTO Drop (%)
+              <input type="number" class="mono-input" id="shpAirRtoDropPct" value="22" min="0" max="80" step="1" oninput="calcShipPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Indian couriers bill on <strong>max(Dead Weight, Volumetric Weight)</strong> rounded up to the next <strong>500g slab</strong>. Every RTO order also triggers reverse freight.</p>
         </div>
 
@@ -193,10 +201,13 @@
             <button type="button" id="shpSimBtn" class="btn btn-outline" onclick="simulateShipPulseOptimization()">Simulate -1 cm + 20% UPI</button>
             <button type="button" id="shpSimResetBtn" class="btn btn-secondary" onclick="resetShipPulseSim()" style="display:none;">Reset Baseline</button>
           </div>
-          <div id="spSlabAlert" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
-          <div id="spCodCutoffGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
-          <div id="spPartialCodGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
-          <div id="spWeightDisputeGuard" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.86rem;line-height:1.45;color:var(--ink-secondary,#334155);"></div>
+          <div class="sp-guard-stack">
+            <div id="spSlabAlert" class="sp-guard-card"></div>
+            <div id="spCodCutoffGuard" class="sp-guard-card"></div>
+            <div id="spPartialCodGuard" class="sp-guard-card"></div>
+            <div id="spWeightDisputeGuard" class="sp-guard-card"></div>
+            <div id="spAirVsSurfaceGuard" class="sp-guard-card"></div>
+          </div>
           <div id="shpSimBanner" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.86rem;line-height:1.45;"></div>
           <p class="muted" id="shpActionNote" style="margin:6px 0 0;"></p>
         </div>

@@ -6909,6 +6909,8 @@ function computeShipPulseMetrics() {
   const weightDisputePct = Math.max(0, Math.min(100, gVal('shpWeightDisputePct', 6)));
   const disputeSurcharge = Math.max(0, gVal('shpDisputeSurcharge', 42));
   const ndrRecoveryPct = Math.max(0, Math.min(90, gVal('shpNdrRecoveryPct', 32)));
+  const airExtra = Math.max(0, gVal('shpAirExtra', 28));
+  const airRtoDropPct = Math.max(0, Math.min(80, gVal('shpAirRtoDropPct', 22)));
 
   const volWeight = (length * width * height) / divisor;
   const chargeableWeight = Math.max(deadWeight, volWeight);
@@ -6963,6 +6965,24 @@ function computeShipPulseMetrics() {
   const netMonthlyFreight = Math.max(0, monthlySpend + monthlyDisputeLeakage - ndrReverseFreightSaved);
   const netTrueFreightPerDelivered = netDeliveredOrders > 0 ? netMonthlyFreight / netDeliveredOrders : 0;
 
+  const surfaceDeliveredRate = Math.max(0.01, 1 - rtoRate / 100);
+  const surfaceDeliveredOrders = orders * surfaceDeliveredRate;
+  const surfaceNetPerDelivered = surfaceDeliveredOrders > 0 ? monthlySpend / surfaceDeliveredOrders : 0;
+
+  const airForwardCost = chargeableWeight > 0 ? forwardCost + airExtra : 0;
+  const airRtoRate = rtoRate * (1 - airRtoDropPct / 100);
+  const airRtoReverseDrag = (airRtoRate / 100) * airForwardCost;
+  const airBlendedLogistics = airForwardCost + blendedCodFee + airRtoReverseDrag;
+  const airMonthlySpend = airBlendedLogistics * orders;
+  const airDeliveredRate = Math.max(0.01, 1 - airRtoRate / 100);
+  const airDeliveredOrders = orders * airDeliveredRate;
+  const airNetPerDelivered = airDeliveredOrders > 0 ? airMonthlySpend / airDeliveredOrders : 0;
+  const airDeltaPerDelivered = surfaceNetPerDelivered - airNetPerDelivered;
+  const airMonthlyDelta = airDeltaPerDelivered * airDeliveredOrders;
+  const airVerdict = (orders <= 0 || chargeableWeight <= 0)
+    ? 'PENDING'
+    : (airNetPerDelivered < surfaceNetPerDelivered - 0.5 ? 'UPGRADE TO AIR' : 'KEEP SURFACE');
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
     codShare, codFee, rtoRate, orders, tokenDeposit, tokenRtoDrop,
@@ -6974,7 +6994,9 @@ function computeShipPulseMetrics() {
     codOrders, codRtoDragPerCodOrder, codRtoPerCodOrder,
     breakEvenPrepaidDiscount, gatedCodOrders, monthlyCodGuardSavings,
     partialCodNewRtoRate, partialCodRtoAvoided, monthlyPartialCodRecovery, annualPartialCodRecovery,
-    disputeOrders, monthlyDisputeLeakage, ndrOrdersSaved, ndrReverseFreightSaved, netTrueFreightPerDelivered
+    disputeOrders, monthlyDisputeLeakage, ndrOrdersSaved, ndrReverseFreightSaved, netTrueFreightPerDelivered,
+    airExtra, airRtoDropPct, airForwardCost, airRtoRate, airBlendedLogistics, airMonthlySpend,
+    surfaceNetPerDelivered, airNetPerDelivered, airDeltaPerDelivered, airMonthlyDelta, airVerdict
   };
 }
 
@@ -7104,6 +7126,36 @@ function calcShipPulse() {
     }
   }
 
+  const airGuardEl = document.getElementById('spAirVsSurfaceGuard');
+  if (airGuardEl) {
+    if (m.orders <= 0 || m.chargeableWeight <= 0) {
+      airGuardEl.textContent = 'Air vs Surface Express Guard: Enter monthly orders and box dimensions to compare Air Express surcharge against Tier-2/3 RTO-drop savings.';
+      airGuardEl.style.background = '#f8fafc';
+      airGuardEl.style.borderColor = 'var(--border)';
+      airGuardEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.airVerdict === 'UPGRADE TO AIR') {
+      airGuardEl.textContent =
+        'Air vs Surface Express Guard [UPGRADE TO AIR]: Air (+' + shpFmtInr(m.airExtra) +
+        '/order) cuts RTO from ' + m.rtoRate.toFixed(1) + '% to ' + m.airRtoRate.toFixed(1) +
+        '% (-' + m.airRtoDropPct.toFixed(0) + '%), dropping Net Cost/Delivered from ' +
+        shpFmtInr(m.surfaceNetPerDelivered) + ' to ' + shpFmtInr(m.airNetPerDelivered) +
+        ' — saving ' + shpFmtInr(m.airMonthlyDelta) + '/mo (' + shpFmtInr(m.airMonthlyDelta * 12) + '/yr).';
+      airGuardEl.style.background = '#ecfdf5';
+      airGuardEl.style.borderColor = '#a7f3d0';
+      airGuardEl.style.color = '#065f46';
+    } else {
+      airGuardEl.textContent =
+        'Air vs Surface Express Guard [KEEP SURFACE]: Air (+' + shpFmtInr(m.airExtra) +
+        '/order) lowers RTO from ' + m.rtoRate.toFixed(1) + '% to ' + m.airRtoRate.toFixed(1) +
+        '%, but Net Cost/Delivered rises from ' + shpFmtInr(m.surfaceNetPerDelivered) + ' to ' +
+        shpFmtInr(m.airNetPerDelivered) + ' (+' + shpFmtInr(Math.abs(m.airMonthlyDelta)) +
+        '/mo extra vs Surface — use Air only on high-RTO Tier-2/3 COD lanes).';
+      airGuardEl.style.background = '#fffbeb';
+      airGuardEl.style.borderColor = '#fde68a';
+      airGuardEl.style.color = '#92400e';
+    }
+  }
+
   const noteEl = document.getElementById('shpActionNote');
   if (noteEl) {
     if (m.heightTrimAnnualSavings > 0) {
@@ -7152,7 +7204,7 @@ function saveShipPulseBox() {
   const entry = {
     name: m.name, length: m.length, width: m.width, height: m.height,
     deadWeight: m.deadWeight, divisor: m.divisor, baseRate: m.baseRate, addonRate: m.addonRate,
-    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop, weightDisputePct: m.weightDisputePct, disputeSurcharge: m.disputeSurcharge, ndrRecoveryPct: m.ndrRecoveryPct,
+    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop, weightDisputePct: m.weightDisputePct, disputeSurcharge: m.disputeSurcharge, ndrRecoveryPct: m.ndrRecoveryPct, airExtra: m.airExtra, airRtoDropPct: m.airRtoDropPct,
     slabGrams: m.slabGrams, blendedLogistics: Math.round(m.blendedLogistics),
     savedAt: Date.now()
   };
@@ -7186,6 +7238,8 @@ function loadShipPulseBox(idx) {
   setVal('shpWeightDisputePct', item.weightDisputePct !== undefined ? item.weightDisputePct : 6);
   setVal('shpDisputeSurcharge', item.disputeSurcharge !== undefined ? item.disputeSurcharge : 42);
   setVal('shpNdrRecoveryPct', item.ndrRecoveryPct !== undefined ? item.ndrRecoveryPct : 32);
+  setVal('shpAirExtra', item.airExtra !== undefined ? item.airExtra : 28);
+  setVal('shpAirRtoDropPct', item.airRtoDropPct !== undefined ? item.airRtoDropPct : 22);
   shpSimBaseline = null;
   const simB = document.getElementById('shpSimBanner'); if (simB) { simB.style.display = 'none'; simB.textContent = ''; }
   const simR = document.getElementById('shpSimResetBtn'); if (simR) simR.style.display = 'none';
@@ -7219,7 +7273,7 @@ function exportShipPulseCsv() {
     'Billing Slab (g)', 'Forward Rate (INR)', 'Blended COD + RTO / Order (INR)',
     'Monthly Spend (INR)', '1-cm Height Trim Annual Savings (INR)', 'Slab Status',
     'Partial-COD Token (INR)', 'Token RTO Drop (%)', 'Partial-COD Monthly Recovery (INR)', 'Partial-COD Annual Recovery (INR)',
-    'Weight-Dispute Rate (%)', 'Dispute Surcharge (INR)', 'Monthly Dispute Leakage (INR)', 'WhatsApp NDR Recovery (%)', 'NDR Orders Saved / Mo', 'Net True Freight / Delivered Order (INR)'
+    'Weight-Dispute Rate (%)', 'Dispute Surcharge (INR)', 'Monthly Dispute Leakage (INR)', 'WhatsApp NDR Recovery (%)', 'NDR Orders Saved / Mo', 'Net True Freight / Delivered Order (INR)', 'Air Express Surcharge (INR)', 'Air RTO Drop (%)', 'Surface Net / Delivered (INR)', 'Air Net / Delivered (INR)', 'Air vs Surface Verdict', 'Air Monthly Delta (INR)'
   ];
   const rows = [headers.map(escapeCsvCell).join(',')];
   items.forEach(item => {
@@ -7265,12 +7319,23 @@ function exportShipPulseCsv() {
     const nSaved = gRto * (nrp / 100);
     const nDel = Math.max(0, ord - (gRto - nSaved));
     const nTrue = nDel > 0 ? Math.round(Math.max(0, msp + dLeak - nSaved * fwd) / nDel) : 0;
+    const aExt = Math.max(0, parseFloat(item.airExtra !== undefined ? item.airExtra : 28) || 0);
+    const aDrop = Math.max(0, Math.min(80, parseFloat(item.airRtoDropPct !== undefined ? item.airRtoDropPct : 22) || 0));
+    const sDelOrd = ord * Math.max(0.01, 1 - rr / 100);
+    const sNetDel = sDelOrd > 0 ? msp / sDelOrd : 0;
+    const aFwd = chg > 0 ? fwd + aExt : 0;
+    const aRr = rr * (1 - aDrop / 100);
+    const aBl = aFwd + (cs / 100) * cf + (aRr / 100) * aFwd;
+    const aDelOrd = ord * Math.max(0.01, 1 - aRr / 100);
+    const aNetDel = aDelOrd > 0 ? (aBl * ord) / aDelOrd : 0;
+    const aVerd = (ord <= 0 || chg <= 0) ? 'PENDING' : (aNetDel < sNetDel - 0.5 ? 'UPGRADE TO AIR' : 'KEEP SURFACE');
+    const aMDelta = Math.round((sNetDel - aNetDel) * aDelOrd);
 
     rows.push([
       item.name || 'Box Spec', l, w, h, dw.toFixed(3), vw.toFixed(3),
       sg, Math.round(fwd), Math.round(bl), Math.round(msp), Math.round(sav), st,
       Math.round(td), trd, pRec, pRec * 12,
-      wdp, Math.round(dsc), dLeak, nrp, Math.round(nSaved), nTrue
+      wdp, Math.round(dsc), dLeak, nrp, Math.round(nSaved), nTrue, Math.round(aExt), aDrop, Math.round(sNetDel), Math.round(aNetDel), aVerd, aMDelta
     ].map(escapeCsvCell).join(','));
   });
   const csvContent = '\uFEFF' + rows.join('\n');
@@ -7296,7 +7361,8 @@ function buildShipPulseBriefText(m) {
     '1-cm Height Trim Annual Savings: ' + shpFmtInr(m.heightTrimAnnualSavings),
     'Prepaid-Only Pin-Code Guard: COD Fee + RTO Gap ' + shpFmtInr(m.codRtoPerCodOrder) + '/COD order (Max Prepaid UPI Discount: ' + shpFmtInr(m.breakEvenPrepaidDiscount) + ') | Gating Top 25% High-RTO COD Pin Codes Saves ' + shpFmtInr(m.monthlyCodGuardSavings) + '/mo',
     'Partial-COD UPI Token Guard (' + shpFmtInr(m.tokenDeposit) + ' Token): RTO drops ' + m.rtoRate.toFixed(1) + '% -> ' + m.partialCodNewRtoRate.toFixed(1) + '% | Net Cash Saved: ' + shpFmtInr(m.monthlyPartialCodRecovery) + '/mo (' + shpFmtInr(m.annualPartialCodRecovery) + '/yr)',
-    'Weight-Dispute & NDR Recovery Guard: Monthly Dispute Leakage ' + shpFmtInr(m.monthlyDisputeLeakage) + ' (' + m.weightDisputePct.toFixed(1) + '% @ ' + shpFmtInr(m.disputeSurcharge) + ') | WhatsApp NDR Saved: ' + Math.round(m.ndrOrdersSaved) + ' orders/mo | Net True Freight / Delivered Order: ' + shpFmtInr(m.netTrueFreightPerDelivered)
+    'Weight-Dispute & NDR Recovery Guard: Monthly Dispute Leakage ' + shpFmtInr(m.monthlyDisputeLeakage) + ' (' + m.weightDisputePct.toFixed(1) + '% @ ' + shpFmtInr(m.disputeSurcharge) + ') | WhatsApp NDR Saved: ' + Math.round(m.ndrOrdersSaved) + ' orders/mo | Net True Freight / Delivered Order: ' + shpFmtInr(m.netTrueFreightPerDelivered),
+    'Air vs Surface Express Guard [' + m.airVerdict + ']: Surface ' + shpFmtInr(m.surfaceNetPerDelivered) + '/del vs Air ' + shpFmtInr(m.airNetPerDelivered) + '/del (+' + shpFmtInr(m.airExtra) + ' surcharge, -' + m.airRtoDropPct.toFixed(0) + '% RTO drop) | Monthly Delta: ' + shpFmtInr(m.airMonthlyDelta) + '/mo'
   ].join('\n');
 }
 
@@ -7374,19 +7440,19 @@ function applyShipPulsePreset(presetKey, btn) {
       name: 'Cotton Kurta Polybag (32x24x4 cm)',
       deadWeight: 0.38, length: 32, width: 24, height: 4, divisor: 5000,
       orders: 600, baseRate: 58, addonRate: 42, codShare: 65, codFee: 35,
-      rtoRate: 18, tokenDeposit: 99, tokenRtoDrop: 45
+      rtoRate: 18, tokenDeposit: 99, tokenRtoDrop: 45, airExtra: 28, airRtoDropPct: 22
     },
     skincare_box: {
       name: 'Skincare Rigid Box (22x16x10 cm)',
       deadWeight: 0.55, length: 22, width: 16, height: 10, divisor: 5000,
       orders: 450, baseRate: 62, addonRate: 45, codShare: 55, codFee: 35,
-      rtoRate: 14, tokenDeposit: 99, tokenRtoDrop: 45
+      rtoRate: 14, tokenDeposit: 99, tokenRtoDrop: 45, airExtra: 32, airRtoDropPct: 24
     },
     homeware_2kg: {
       name: 'Ceramic Homeware Box (30x25x12 cm)',
       deadWeight: 1.45, length: 30, width: 25, height: 12, divisor: 5000,
       orders: 250, baseRate: 70, addonRate: 48, codShare: 70, codFee: 40,
-      rtoRate: 22, tokenDeposit: 149, tokenRtoDrop: 50
+      rtoRate: 22, tokenDeposit: 149, tokenRtoDrop: 50, airExtra: 45, airRtoDropPct: 18
     }
   };
   const p = presets[presetKey];
@@ -7406,6 +7472,8 @@ function applyShipPulsePreset(presetKey, btn) {
   setVal('shpRtoRate', p.rtoRate);
   setVal('shpTokenDeposit', p.tokenDeposit);
   setVal('shpTokenRtoDrop', p.tokenRtoDrop);
+  setVal('shpAirExtra', p.airExtra);
+  setVal('shpAirRtoDropPct', p.airRtoDropPct);
   shpSimBaseline = null;
   const banner = document.getElementById('shpSimBanner');
   if (banner) { banner.style.display = 'none'; banner.textContent = ''; }
