@@ -7131,6 +7131,9 @@ function computeShipPulseMetrics() {
   const ndrRecoveryPct = Math.max(0, Math.min(90, gVal('shpNdrRecoveryPct', 32)));
   const airExtra = Math.max(0, gVal('shpAirExtra', 28));
   const airRtoDropPct = Math.max(0, Math.min(80, gVal('shpAirRtoDropPct', 22)));
+  const zoneSharePct = Math.max(0, Math.min(100, gVal('shpZoneSharePct', 55)));
+  const zoneDiff = Math.max(0, gVal('shpZoneDiff', 26));
+  const splitFixedCost = Math.max(0, gVal('shpSplitFixedCost', 9500));
 
   const volWeight = (length * width * height) / divisor;
   const chargeableWeight = Math.max(deadWeight, volWeight);
@@ -7203,6 +7206,16 @@ function computeShipPulseMetrics() {
     ? 'PENDING'
     : (airNetPerDelivered < surfaceNetPerDelivered - 0.5 ? 'UPGRADE TO AIR' : 'KEEP SURFACE');
 
+  const splitEligibleOrders = Math.round(orders * (zoneSharePct / 100));
+  const zoneFreightSavings = splitEligibleOrders * zoneDiff;
+  const zoneTransitRtoOrders = splitEligibleOrders * (codShare / 100) * 0.04;
+  const zoneRtoSavings = zoneTransitRtoOrders * (forwardCost * 2 + codFee);
+  const grossSplitSavings = zoneFreightSavings + zoneRtoSavings;
+  const netSplitMonthly = grossSplitSavings - splitFixedCost;
+  const perOrderSplitBenefit = zoneDiff + (codShare / 100) * 0.04 * (forwardCost * 2 + codFee);
+  const breakEvenSplitOrders = perOrderSplitBenefit > 0 ? Math.ceil(splitFixedCost / perOrderSplitBenefit) : 0;
+  const breakEvenTotalOrders = (zoneSharePct > 0 && breakEvenSplitOrders > 0) ? Math.ceil(breakEvenSplitOrders / (zoneSharePct / 100)) : 0;
+
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
     codShare, codFee, rtoRate, orders, tokenDeposit, tokenRtoDrop,
@@ -7216,7 +7229,9 @@ function computeShipPulseMetrics() {
     partialCodNewRtoRate, partialCodRtoAvoided, monthlyPartialCodRecovery, annualPartialCodRecovery,
     disputeOrders, monthlyDisputeLeakage, ndrOrdersSaved, ndrReverseFreightSaved, netTrueFreightPerDelivered,
     airExtra, airRtoDropPct, airForwardCost, airRtoRate, airBlendedLogistics, airMonthlySpend,
-    surfaceNetPerDelivered, airNetPerDelivered, airDeltaPerDelivered, airMonthlyDelta, airVerdict
+    surfaceNetPerDelivered, airNetPerDelivered, airDeltaPerDelivered, airMonthlyDelta, airVerdict,
+    zoneSharePct, zoneDiff, splitFixedCost, splitEligibleOrders, zoneFreightSavings,
+    zoneRtoSavings, grossSplitSavings, netSplitMonthly, breakEvenTotalOrders
   };
 }
 
@@ -7373,6 +7388,36 @@ function calcShipPulse() {
       airGuardEl.style.background = '#fffbeb';
       airGuardEl.style.borderColor = '#fde68a';
       airGuardEl.style.color = '#92400e';
+    }
+  }
+
+  const zoneGuardEl = document.getElementById('spZoneSplitGuard');
+  if (zoneGuardEl) {
+    if (m.orders <= 0 || m.zoneSharePct <= 0) {
+      zoneGuardEl.innerHTML = '<strong>Regional Metro-Split Hub Guard:</strong> Enter monthly orders and Zone-D/E share to compare single-warehouse national shipping against a 2nd regional 3PL hub.';
+      zoneGuardEl.style.background = '#f8fafc';
+      zoneGuardEl.style.borderColor = 'var(--border)';
+      zoneGuardEl.style.color = 'var(--ink-secondary, #334155)';
+    } else if (m.netSplitMonthly > 0) {
+      zoneGuardEl.innerHTML =
+        '<span><strong>Regional Metro-Split Hub Guard [SPLIT HUBS]:</strong> Shifting ' + escapeHtml(m.splitEligibleOrders.toLocaleString('en-IN')) +
+        ' Zone-D/E orders (' + escapeHtml(m.zoneSharePct.toFixed(0)) + '%) to a 2nd metro hub saves <strong>' + escapeHtml(shpFmtInr(m.zoneFreightSavings)) +
+        '</strong> in freight + <strong>' + escapeHtml(shpFmtInr(m.zoneRtoSavings)) + '</strong> in 4%-pt transit RTO drop &minus; ' +
+        escapeHtml(shpFmtInr(m.splitFixedCost)) + ' fixed fee = <strong>' + escapeHtml(shpFmtInr(m.netSplitMonthly)) +
+        '/mo net (' + escapeHtml(shpFmtInr(m.netSplitMonthly * 12)) + '/yr)</strong>. Break-even: ' +
+        escapeHtml(m.breakEvenTotalOrders.toLocaleString('en-IN')) + ' total orders/mo.</span>';
+      zoneGuardEl.style.background = '#ecfdf5';
+      zoneGuardEl.style.borderColor = '#a7f3d0';
+      zoneGuardEl.style.color = '#065f46';
+    } else {
+      zoneGuardEl.innerHTML =
+        '<span><strong>Regional Metro-Split Hub Guard [KEEP SINGLE HUB]:</strong> ' + escapeHtml(m.splitEligibleOrders.toLocaleString('en-IN')) +
+        ' Zone-D/E orders yield ' + escapeHtml(shpFmtInr(m.grossSplitSavings)) + '/mo in freight + RTO savings vs ' +
+        escapeHtml(shpFmtInr(m.splitFixedCost)) + '/mo 2nd-hub fee (&minus;' + escapeHtml(shpFmtInr(Math.abs(m.netSplitMonthly))) +
+        '/mo deficit). Wait until <strong>' + escapeHtml(m.breakEvenTotalOrders.toLocaleString('en-IN')) + ' total orders/mo</strong> to split inventory.</span>';
+      zoneGuardEl.style.background = '#fffbeb';
+      zoneGuardEl.style.borderColor = '#fde68a';
+      zoneGuardEl.style.color = '#92400e';
     }
   }
 
