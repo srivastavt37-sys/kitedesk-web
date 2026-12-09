@@ -9504,54 +9504,24 @@ const RET_SAVED_KEY = 'ret_saved_scenarios';
 const RET_PRESETS = {
   apparel_kurtas: {
     label: 'Apparel & Kurtas (22% Return)',
-    orders: 1200,
-    asp: 1499,
-    marginPct: 62,
-    returnPct: 22,
-    revCost: 165,
-    restockPct: 82,
-    creditPct: 25,
-    bonusPct: 10,
-    fitToolCost: 2500,
-    fitDropPts: 4.0,
-    refurbCost: 55,
-    liquidRecoveryPct: 35,
-    codSharePct: 62,
-    codMultiplier: 2.4
+    orders: 1200, asp: 1499, marginPct: 62, returnPct: 22, revCost: 165,
+    restockPct: 82, creditPct: 25, bonusPct: 10,
+    fitToolCost: 2500, fitDropPts: 4.0, refurbCost: 55, liquidRecoveryPct: 35,
+    codSharePct: 62, codMultiplier: 2.4, qcRejectPct: 12, qcFee: 199
   },
   footwear_swap: {
     label: 'Footwear Size-Swap (18% Return)',
-    orders: 900,
-    asp: 2199,
-    marginPct: 58,
-    returnPct: 18,
-    revCost: 195,
-    restockPct: 88,
-    creditPct: 35,
-    bonusPct: 10,
-    fitToolCost: 3500,
-    fitDropPts: 4.5,
-    refurbCost: 75,
-    liquidRecoveryPct: 38,
-    codSharePct: 58,
-    codMultiplier: 2.2
+    orders: 900, asp: 2199, marginPct: 58, returnPct: 18, revCost: 190,
+    restockPct: 88, creditPct: 40, bonusPct: 10,
+    fitToolCost: 3500, fitDropPts: 3.5, refurbCost: 85, liquidRecoveryPct: 40,
+    codSharePct: 55, codMultiplier: 2.2, qcRejectPct: 10, qcFee: 249
   },
   skincare_wellness: {
     label: 'Skincare & Wellness (6% Return)',
-    orders: 2400,
-    asp: 799,
-    marginPct: 72,
-    returnPct: 6,
-    revCost: 115,
-    restockPct: 35,
-    creditPct: 20,
-    bonusPct: 15,
-    fitToolCost: 1500,
-    fitDropPts: 1.5,
-    refurbCost: 85,
-    liquidRecoveryPct: 10,
-    codSharePct: 48,
-    codMultiplier: 1.9
+    orders: 2000, asp: 799, marginPct: 72, returnPct: 6, revCost: 135,
+    restockPct: 35, creditPct: 45, bonusPct: 15,
+    fitToolCost: 1500, fitDropPts: 1.5, refurbCost: 40, liquidRecoveryPct: 20,
+    codSharePct: 48, codMultiplier: 1.8, qcRejectPct: 18, qcFee: 149
   }
 };
 
@@ -9654,6 +9624,14 @@ function computeReturnPulseMetrics() {
   const upiShiftMonthlySavings = upiShiftReturnsAvoided * blendedDrainPerReturn;
   const upiShiftAnnualSavings = upiShiftMonthlySavings * 12;
 
+  const qcRejectPct = Math.max(0, Math.min(100, getNum('retQcRejectPct', 12)));
+  const qcFee = Math.max(0, Math.min(asp, getNum('retQcFee', 199)));
+  const qcFlaggedUnits = returnedUnits * (qcRejectPct / 100);
+  const qcMonthlyRecovery = qcFlaggedUnits * qcFee;
+  const qcAnnualRecovery = qcMonthlyRecovery * 12;
+  const netDrainAfterQc = Math.max(0, netDrain - qcMonthlyRecovery);
+  const qcDrainCutPct = netDrain > 0 ? Math.min(100, (qcMonthlyRecovery / netDrain) * 100) : 0;
+
   return {
     label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
     fitToolCost, fitDropPts, fitOrdersSaved, fitGrossRecovery, fitNetGain, fitRoiPct, fitPaybackDays,
@@ -9661,6 +9639,7 @@ function computeReturnPulseMetrics() {
     liquidVerdict, liquidMonthlyRecovered, liquidAnnualRecovered, liquidDrainReductionPct, scrapSavingsIfSkipped,
     codSharePct, codMultiplier, prepaidReturnPct, codReturnPct, codReturnedUnits, prepaidReturnedUnits,
     codDrain, prepaidDrain, codDrainSharePct, codShiftPts, upiShiftReturnsAvoided, upiShiftMonthlySavings, upiShiftAnnualSavings,
+    qcRejectPct, qcFee, qcFlaggedUnits, qcMonthlyRecovery, qcAnnualRecovery, netDrainAfterQc, qcDrainCutPct,
     grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
     netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
     shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
@@ -9762,6 +9741,24 @@ function calcReturnPulse() {
         'Shifting <strong>+' + escapeHtml(m.codShiftPts.toFixed(0) + '% COD &rarr; Prepaid UPI') + '</strong> avoids <strong>' + escapeHtml(String(Math.round(m.upiShiftReturnsAvoided))) + ' returns/mo</strong> and saves <strong>' + escapeHtml('+' + retFmtInr(m.upiShiftMonthlySavings) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.upiShiftAnnualSavings) + '/yr') + ').';
     }
   }
+
+
+  const qcGuard = document.getElementById('rpQcDeductionGuard');
+  if (qcGuard) {
+    if (m.qcFlaggedUnits <= 0 || m.qcFee <= 0) {
+      qcGuard.style.background = '#f1f5f9';
+      qcGuard.style.borderColor = '#cbd5e1';
+      qcGuard.style.color = '#334155';
+      qcGuard.innerHTML = '<strong>Wardrobing &amp; Partial-Refund QC Fee Shield:</strong> Set tampered/tagless % and QC deduction (&gt;&#8377;0) to model cash recovered from used returns.';
+    } else {
+      qcGuard.style.background = '#ecfdf5';
+      qcGuard.style.borderColor = '#a7f3d0';
+      qcGuard.style.color = '#065f46';
+      qcGuard.innerHTML =
+        '<strong>Wardrobing &amp; QC Fee Shield (' + escapeHtml(m.qcRejectPct.toFixed(0) + '% Flagged') + ' &times; ' + escapeHtml(retFmtInr(m.qcFee)) + '):</strong> ' +
+        'Deducting ' + escapeHtml(retFmtInr(m.qcFee)) + '/unit across <strong>' + escapeHtml(String(Math.round(m.qcFlaggedUnits))) + ' tampered/tagless returns/mo</strong> recovers <strong>' + escapeHtml('+' + retFmtInr(m.qcMonthlyRecovery) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.qcAnnualRecovery) + '/yr') + '), cutting net return drain by <strong>' + escapeHtml(m.qcDrainCutPct.toFixed(1) + '%') + '</strong> to ' + escapeHtml(retFmtInr(m.netDrainAfterQc)) + '/mo.';
+    }
+  }
 }
 
 function applyReturnPulsePreset(key, btn) {
@@ -9786,6 +9783,8 @@ function applyReturnPulsePreset(key, btn) {
   setVal('retLiquidRecoveryPct', p.liquidRecoveryPct !== undefined ? p.liquidRecoveryPct : 35);
   setVal('retCodSharePct', p.codSharePct !== undefined ? p.codSharePct : 62);
   setVal('retCodMultiplier', p.codMultiplier !== undefined ? p.codMultiplier : 2.4);
+  setVal('retQcRejectPct', p.qcRejectPct !== undefined ? p.qcRejectPct : 12);
+  setVal('retQcFee', p.qcFee !== undefined ? p.qcFee : 199);
 
   document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -9841,6 +9840,8 @@ function saveReturnPulseScenario() {
     liquidRecoveryPct: m.liquidRecoveryPct,
     codSharePct: m.codSharePct,
     codMultiplier: m.codMultiplier,
+    qcRejectPct: m.qcRejectPct,
+    qcFee: m.qcFee,
     netDrain: m.netDrain
   });
   try {
@@ -9872,6 +9873,8 @@ function loadReturnPulseScenario(idx) {
   setVal('retLiquidRecoveryPct', item.liquidRecoveryPct !== undefined ? item.liquidRecoveryPct : 35);
   setVal('retCodSharePct', item.codSharePct !== undefined ? item.codSharePct : 62);
   setVal('retCodMultiplier', item.codMultiplier !== undefined ? item.codMultiplier : 2.4);
+  setVal('retQcRejectPct', item.qcRejectPct !== undefined ? item.qcRejectPct : 12);
+  setVal('retQcFee', item.qcFee !== undefined ? item.qcFee : 199);
   calcReturnPulse();
 }
 
