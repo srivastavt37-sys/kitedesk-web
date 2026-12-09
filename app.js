@@ -10314,7 +10314,9 @@ const PK_PRESETS = {
     repeatMargin: 240,
     slabPenalty: 0,
     ecoExtraCost: 3.5,
-    bulkDiscPct: 18
+    bulkDiscPct: 18,
+    gstPct: 12,
+    itcPct: 100
   },
   kurta_apparel: {
     label: 'Kurta / Apparel (Tamper Polybag)',
@@ -10330,7 +10332,9 @@ const PK_PRESETS = {
     repeatMargin: 310,
     slabPenalty: 0,
     ecoExtraCost: 2,
-    bulkDiscPct: 15
+    bulkDiscPct: 15,
+    gstPct: 18,
+    itcPct: 100
   },
   ceramic_mug: {
     label: 'Ceramic Mug / Homeware (5-Ply + Foam)',
@@ -10346,7 +10350,9 @@ const PK_PRESETS = {
     repeatMargin: 190,
     slabPenalty: 32,
     ecoExtraCost: 4,
-    bulkDiscPct: 20
+    bulkDiscPct: 20,
+    gstPct: 12,
+    itcPct: 100
   }
 };
 
@@ -10374,6 +10380,8 @@ function applyPackPulsePreset(key, btn) {
   setVal('pkSlabPenalty', p.slabPenalty);
   setVal('pkEcoExtraCost', p.ecoExtraCost ?? 3.5);
   setVal('pkBulkDiscPct', p.bulkDiscPct ?? 18);
+  setVal('pkGstPct', p.gstPct ?? 12);
+  setVal('pkItcPct', p.itcPct ?? 100);
   document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcPackPulse();
@@ -10398,6 +10406,8 @@ function computePackPulseMetrics() {
   const slabPenalty = Math.max(0, Number(g('pkSlabPenalty', 0)) || 0);
   const ecoExtraCost = Math.max(0, Number(g('pkEcoExtraCost', 3.5)) || 0);
   const bulkDiscPct = Math.max(0, Math.min(60, Number(g('pkBulkDiscPct', 18)) || 0));
+  const gstPct = Math.max(0, Math.min(28, Number(g('pkGstPct', 12)) || 0));
+  const itcPct = Math.max(0, Math.min(100, Number(g('pkItcPct', 100)) || 0));
 
   const packCostPerOrder = boxCost + cushionCost + insertCost;
   const packPctOfAov = (packCostPerOrder / aov) * 100;
@@ -10437,11 +10447,24 @@ function computePackPulseMetrics() {
   const netEcoBulkPerOrder = bulkBoxSavingsPerOrder - ecoExtraCost;
   const ecoBreakEvenBulkPct = boxCost > 0 ? (ecoExtraCost / boxCost) * 100 : 0;
 
+  const gstPerOrder = packCostPerOrder * (gstPct / 100);
+  const grossCashPerOrder = packCostPerOrder + gstPerOrder;
+  const itcRecoveredPerOrder = gstPerOrder * (itcPct / 100);
+  const unrecoveredGstPerOrder = gstPerOrder - itcRecoveredPerOrder;
+  const netAfterItcPerOrder = grossCashPerOrder - itcRecoveredPerOrder;
+  const itcRecoveredMonthly = itcRecoveredPerOrder * orders;
+  const unrecoveredGstMonthly = unrecoveredGstPerOrder * orders;
+  const unrecoveredGstAnnual = unrecoveredGstMonthly * 12;
+  const unregBreakEvenDiscPct = (100 + gstPct) > 0 ? (gstPct / (100 + gstPct)) * 100 : 0;
+
   return {
     label, orders, boxCost, cushionCost, insertCost, aov,
     damageRate, replaceCost, upgradeCost,
     qrReorderPct, repeatMargin, slabPenalty,
-    ecoExtraCost, bulkDiscPct,
+    ecoExtraCost, bulkDiscPct, gstPct, itcPct,
+    gstPerOrder, grossCashPerOrder, itcRecoveredPerOrder, unrecoveredGstPerOrder,
+    netAfterItcPerOrder, itcRecoveredMonthly, unrecoveredGstMonthly, unrecoveredGstAnnual,
+    unregBreakEvenDiscPct,
     packCostPerOrder, packPctOfAov, monthlyPackSpend,
     damagedOrders, damageLossMonthly, damagePerOrder,
     totalBurdenPerOrder, totalBurdenMonthly,
@@ -10535,6 +10558,36 @@ function calcPackPulse() {
       '<strong>Honeycomb Kraft vs Bubble-Wrap &amp; Bulk-Reel Savings Guard (' + escapeHtml(ecoTag) + '):</strong>&nbsp;' +
       verdictLine;
   }
+
+  const gstGuardEl = document.getElementById('pkGstItcGuard');
+  if (gstGuardEl) {
+    if (m.gstPct <= 0) {
+      gstGuardEl.style.background = '#fffbeb';
+      gstGuardEl.style.borderColor = '#fde68a';
+      gstGuardEl.style.color = '#92400e';
+      gstGuardEl.innerHTML =
+        '<strong>Packaging GST ITC &amp; Unregistered Vendor Guard (0% GST / NO TAX INVOICE):</strong>&nbsp;' +
+        'Buying without a GST tax invoice yields &#8377;0 GSTR-3B Input Tax Credit. Compare against a GST-registered vendor (12% HSN 4819 boxes or 18% HSN 3923 polybags) where 100% ITC lowers effective cost by 10.7%–15.3%.';
+    } else if (m.itcPct >= 99.9) {
+      gstGuardEl.style.background = '#ecfdf5';
+      gstGuardEl.style.borderColor = '#a7f3d0';
+      gstGuardEl.style.color = '#065f46';
+      gstGuardEl.innerHTML =
+        '<strong>Packaging GST ITC &amp; Unregistered Vendor Guard (100% ITC CLAIMED):</strong>&nbsp;' +
+        'Gross billed outlay is <strong>' + escapeHtml(pkFmtInr(m.grossCashPerOrder)) + '/order</strong> (incl. ' + escapeHtml(m.gstPct.toFixed(0) + '% GST = ₹' + m.gstPerOrder.toFixed(2)) + '), ' +
+        'and GSTR-3B reclaims <strong>+' + escapeHtml(pkFmtInr(m.itcRecoveredMonthly)) + '/mo</strong>. ' +
+        'An unregistered cash vendor must beat this quote by <strong>&gt;' + escapeHtml(m.unregBreakEvenDiscPct.toFixed(1) + '%') + '</strong> to be cheaper net of ITC.';
+    } else {
+      gstGuardEl.style.background = '#fef2f2';
+      gstGuardEl.style.borderColor = '#fecaca';
+      gstGuardEl.style.color = '#991b1b';
+      gstGuardEl.innerHTML =
+        '<strong>Packaging GST ITC &amp; Unregistered Vendor Guard (ITC LEAK ALERT):</strong>&nbsp;' +
+        'At ' + escapeHtml(m.itcPct.toFixed(0) + '% ITC recovery') + ' on ' + escapeHtml(m.gstPct.toFixed(0) + '% GST') + ', ' +
+        'unclaimed tax adds <strong>+₹' + escapeHtml(m.unrecoveredGstPerOrder.toFixed(2)) + '/order</strong> (<strong>' + escapeHtml(pkFmtInr(m.unrecoveredGstMonthly)) + '/mo</strong> &middot; <strong>' + escapeHtml(pkFmtInr(m.unrecoveredGstAnnual)) + '/yr</strong>) ' +
+        'pushing true net pack cost to <strong>' + escapeHtml('₹' + m.netAfterItcPerOrder.toFixed(1)) + '/order</strong>.';
+    }
+  }
 }
 
 function getSavedPackPulseSpecs() {
@@ -10583,6 +10636,8 @@ function savePackPulseSpec() {
     slabPenalty: m.slabPenalty,
     ecoExtraCost: m.ecoExtraCost,
     bulkDiscPct: m.bulkDiscPct,
+    gstPct: m.gstPct,
+    itcPct: m.itcPct,
     packCostPerOrder: m.packCostPerOrder
   });
   try {
@@ -10610,6 +10665,8 @@ function loadPackPulseSpec(idx) {
   setVal('pkSlabPenalty', item.slabPenalty ?? 0);
   setVal('pkEcoExtraCost', item.ecoExtraCost ?? 3.5);
   setVal('pkBulkDiscPct', item.bulkDiscPct ?? 18);
+  setVal('pkGstPct', item.gstPct ?? 12);
+  setVal('pkItcPct', item.itcPct ?? 100);
   document.querySelectorAll('.pk-preset-btn').forEach(b => b.classList.remove('active'));
   calcPackPulse();
 }
@@ -10631,7 +10688,7 @@ function exportPackPulseCsv() {
     'QR_Reorder_Pct', 'Repeat_Margin_INR', 'Slab_Jump_Penalty_INR',
     'Pack_Cost_Per_Order_INR', 'Monthly_Pack_Spend_INR', 'Monthly_Damage_Loss_INR',
     'Total_Burden_Monthly_INR', 'BreakEven_Drop_Pct', 'Net_Savings_50Pct_Drop_Monthly_INR',
-    'QR_Insert_Net_ROI_Monthly_INR', 'Net_Upgrade_With_Slab_Monthly_INR', 'Eco_Kraft_Extra_INR', 'Bulk_1000_MOQ_Disc_Pct', 'Net_Eco_Bulk_Savings_Monthly_INR'
+    'QR_Insert_Net_ROI_Monthly_INR', 'Net_Upgrade_With_Slab_Monthly_INR', 'Eco_Kraft_Extra_INR', 'Bulk_1000_MOQ_Disc_Pct', 'Net_Eco_Bulk_Savings_Monthly_INR', 'GST_Rate_Pct', 'ITC_Claimable_Pct', 'ITC_Recovered_Monthly_INR', 'Unrecovered_GST_Monthly_INR'
   ];
   const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
   const lines = [headers.join(',')];
@@ -10649,6 +10706,11 @@ function exportPackPulseCsv() {
     const ecoExtra = Number(r.ecoExtraCost ?? 3.5) || 0;
     const bulkDisc = Number(r.bulkDiscPct ?? 18) || 0;
     const netEcoBulk = ((Number(r.boxCost) || 0) * (bulkDisc / 100) * orders) - (ecoExtra * orders);
+    const rGst = Number(r.gstPct ?? 12) || 0;
+    const rItc = Number(r.itcPct ?? 100) || 0;
+    const rGstOrd = pack * (rGst / 100);
+    const rItcMo = rGstOrd * (rItc / 100) * orders;
+    const rUnrecMo = (rGstOrd * orders) - rItcMo;
     lines.push([
       r.label || 'Packaging Spec',
       orders,
@@ -10672,7 +10734,11 @@ function exportPackPulseCsv() {
       Math.round(netWithSlab),
       ecoExtra.toFixed(1),
       bulkDisc.toFixed(0),
-      Math.round(netEcoBulk)
+      Math.round(netEcoBulk),
+      rGst.toFixed(0),
+      rItc.toFixed(0),
+      Math.round(rItcMo),
+      Math.round(rUnrecMo)
     ].map(csvEscape).join(','));
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -10695,6 +10761,7 @@ function buildPackPulseBriefText(m) {
     '5-Ply Upgrade (+' + pkFmtInr(m.upgradeCost) + '/order): Breaks even at -' + m.breakEvenDropPct.toFixed(2) + '% damage drop | Net @ 50% drop: ' + pkFmtInr(m.netUpgradeSavingsMonthly) + '/mo',
     'QR Insert ROI (' + m.qrReorderPct.toFixed(1) + '% reorder @ ' + pkFmtInr(m.repeatMargin) + '): Net ' + pkFmtInr(m.qrNetRoiMonthly) + '/mo | 500g Slab Penalty: ' + pkFmtInr(m.slabPenalty) + '/order (Net w/ slab: ' + pkFmtInr(m.netUpgradeWithSlabMonthly) + '/mo)',
     'Eco Honeycomb (+₹' + m.ecoExtraCost.toFixed(1) + '/order) vs ' + m.bulkDiscPct.toFixed(0) + '% Bulk 1,000-MOQ Box Disc: Net ' + (m.netEcoBulkDeltaMonthly >= 0 ? '+' : '') + pkFmtInr(m.netEcoBulkDeltaMonthly) + '/mo (' + (m.netEcoBulkDeltaAnnual >= 0 ? '+' : '') + pkFmtInr(m.netEcoBulkDeltaAnnual) + '/yr)',
+    'GST ITC (' + m.gstPct.toFixed(0) + '% GST, ' + m.itcPct.toFixed(0) + '% ITC): Reclaimed +' + pkFmtInr(m.itcRecoveredMonthly) + '/mo | Unrecovered Drag: ' + pkFmtInr(m.unrecoveredGstMonthly) + '/mo (Unreg Vendor Break-Even: >' + m.unregBreakEvenDiscPct.toFixed(1) + '% off)',
     'Run live: https://srivastavt37-sys.github.io/kitedesk-web/packpulse.html'
   ].join('\n');
 }

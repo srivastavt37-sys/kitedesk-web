@@ -156,7 +156,14 @@
               <input type="number" class="mono-input" id="pkBulkDiscPct" value="18" min="0" max="60" step="1" oninput="calcPackPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Model 5-ply box upgrade break-even, QR insert repeat-order margin, 500g courier slab-jump penalty, and plastic-free honeycomb kraft vs 1,000-unit bulk MOQ savings.</p>
+          <div class="form-row">
+            <label>Packaging GST Rate (%)
+              <input type="number" class="mono-input" id="pkGstPct" value="12" min="0" max="28" step="1" oninput="calcPackPulse()" />
+            </label>
+            <label>GST ITC Claimable (%)
+              <input type="number" class="mono-input" id="pkItcPct" value="100" min="0" max="100" step="10" oninput="calcPackPulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card form-card">
@@ -174,9 +181,12 @@
             <div style="width:100%;flex-wrap:wrap;overflow-wrap:anywhere;"><span>5-Ply Upgrade Extra Outlay</span><strong id="pkUpgradeSpend" style="overflow-wrap:anywhere;">&#8377;7,200/mo</strong></div>
           </div>
 
-          <div id="pkUpgradeGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
-          <div id="pkInsertRoiGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
-          <div id="pkEcoSwapGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+            <div id="pkUpgradeGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+            <div id="pkInsertRoiGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+            <div id="pkEcoSwapGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+            <div id="pkGstItcGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          </div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openPackPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
