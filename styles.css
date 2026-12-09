@@ -111,6 +111,12 @@ body[data-brand="creditpulse"] {
   --brand-soft: #ccfbf1;
   --brand-accent: #1d4ed8;
 }
+body[data-brand="creatorpulse"] {
+  --brand: #be185d;
+  --brand-dark: #9d174d;
+  --brand-soft: #fce7f3;
+  --brand-accent: #7c3aed;
+}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }

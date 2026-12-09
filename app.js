@@ -836,6 +836,10 @@ calcTapPingCtwaMargin();
     calcCreditPulse();
     renderSavedCreditPulseBar();
   }
+  if (document.getElementById("crpFee")) {
+    calcCreatorPulse();
+    renderSavedCreatorPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -11085,5 +11089,298 @@ function copyCreditPulseBrief(btn) {
 function openCreditPulseWhatsAppBrief() {
   const m = computeCreditPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildCreditPulseBriefText(m));
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* === CreatorPulse: Indian D2C Influencer, Barter UGC & Affiliate Creator ROI Calculator === */
+const CRP_SAVED_KEY = 'crp_saved_campaigns';
+
+function crpFmtInr(n) {
+  const num = Number(n) || 0;
+  const sign = num < 0 ? '-' : '';
+  return sign + '\u20b9' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+}
+
+function getCreatorPulseInputs() {
+  const g = (id, def) => {
+    const el = document.getElementById(id);
+    if (!el) return def;
+    const v = parseFloat(el.value);
+    return Number.isFinite(v) ? v : def;
+  };
+  const labelEl = document.getElementById('crpLabel');
+  return {
+    label: (labelEl && labelEl.value.trim()) ? labelEl.value.trim() : 'Creator Campaign',
+    fee: Math.max(0, g('crpFee', 12000)),
+    samples: Math.max(0, g('crpSamples', 2)),
+    aov: Math.max(1, g('crpAov', 1499)),
+    grossMargin: Math.min(99, Math.max(1, g('crpGrossMargin', 62))),
+    orders: Math.max(0, g('crpOrders', 38)),
+    affiliatePct: Math.min(80, Math.max(0, g('crpAffiliatePct', 10))),
+    discountPct: Math.min(80, Math.max(0, g('crpDiscountPct', 10))),
+    whitelistSpend: Math.max(0, g('crpWhitelistSpend', 0))
+  };
+}
+
+function computeCreatorPulseMetrics() {
+  const inp = getCreatorPulseInputs();
+  const sampleShipping = inp.samples * 90;
+  const grossSales = inp.orders * inp.aov;
+  const netSales = grossSales * (1 - inp.discountPct / 100);
+  const unitCogs = inp.aov * (1 - inp.grossMargin / 100);
+  const totalCogs = inp.orders * unitCogs;
+  const grossContrib = netSales - totalCogs;
+  const affiliatePayout = netSales * (inp.affiliatePct / 100);
+  const totalSpend = inp.fee + sampleShipping + affiliatePayout + inp.whitelistSpend;
+  const netProfit = grossContrib - totalSpend;
+  const effectiveCpa = inp.orders > 0 ? totalSpend / inp.orders : 0;
+  const mer = totalSpend > 0 ? netSales / totalSpend : 0;
+
+  const contribPerOrderAfterAff = (inp.aov * (1 - inp.discountPct / 100) * (1 - inp.affiliatePct / 100)) - unitCogs;
+  const fixedSpend = inp.fee + sampleShipping + inp.whitelistSpend;
+  const breakEvenOrders = contribPerOrderAfterAff > 0 ? Math.ceil(fixedSpend / contribPerOrderAfterAff) : 999999;
+  const maxSafeFlatFee = Math.max(0, (inp.orders * contribPerOrderAfterAff) - sampleShipping - inp.whitelistSpend);
+  const verdict = netProfit > 0 ? 'PROFITABLE CREATOR' : 'SWITCH TO AFFILIATE-ONLY';
+
+  return {
+    ...inp,
+    sampleShipping,
+    grossSales,
+    netSales,
+    totalCogs,
+    grossContrib,
+    affiliatePayout,
+    totalSpend,
+    netProfit,
+    effectiveCpa,
+    mer,
+    contribPerOrderAfterAff,
+    breakEvenOrders,
+    maxSafeFlatFee,
+    verdict
+  };
+}
+
+function calcCreatorPulse() {
+  if (!document.getElementById('crpFee')) return;
+  const m = computeCreatorPulseMetrics();
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setText('crpEffectiveCpa', m.orders > 0 ? crpFmtInr(m.effectiveCpa) + '/order' : '\u20b90/order');
+  setText('crpTotalSpend', crpFmtInr(m.totalSpend));
+  setText('crpNetProfit', crpFmtInr(m.netProfit));
+  setText('crpMer', m.mer.toFixed(2) + '\u00d7');
+  setText('crpNetSales', crpFmtInr(m.netSales));
+  setText('crpAffAndShip', crpFmtInr(m.affiliatePayout) + ' aff \u00b7 ' + crpFmtInr(m.sampleShipping) + ' ship');
+  setText('crpGrossContrib', crpFmtInr(m.grossContrib));
+
+  const guardEl = document.getElementById('crpWhitelistingGuard');
+  if (guardEl) {
+    const isProfitable = m.netProfit > 0;
+    guardEl.style.background = isProfitable ? '#ecfdf5' : '#fef2f2';
+    guardEl.style.borderColor = isProfitable ? '#a7f3d0' : '#fecaca';
+    guardEl.style.color = isProfitable ? '#065f46' : '#991b1b';
+    const beStr = m.contribPerOrderAfterAff > 0 ? (m.breakEvenOrders + ' orders') : 'Unprofitable per order';
+    const modeNote = m.whitelistSpend > 0
+      ? 'Paid Whitelisting (' + crpFmtInr(m.whitelistSpend) + ' ads)'
+      : 'Organic Reel / Seeding';
+    guardEl.innerHTML =
+      '<div style="width:100%;margin-bottom:4px;"><strong>Paid Whitelisting vs Raw Reel Break-Even Guard (' + escapeHtml(m.verdict) + '):</strong></div>' +
+      '<span>' + escapeHtml(modeNote) + ' &middot; Break-Even: <strong>' + escapeHtml(beStr) + '</strong> &middot; Max Safe Flat Fee: <strong>' + escapeHtml(crpFmtInr(m.maxSafeFlatFee)) + '</strong></span>';
+  }
+}
+
+function applyCreatorPulsePreset(presetKey, btnEl) {
+  const presets = {
+    micro_reel_10: {
+      label: 'Micro Reel + 10% Code (₹12k)',
+      fee: 12000, samples: 2, aov: 1499, grossMargin: 62, orders: 38, affiliatePct: 10, discountPct: 10, whitelistSpend: 0
+    },
+    barter_ugc_20: {
+      label: '20x Barter UGC Seeding (₹450 COGS)',
+      fee: 9000, samples: 20, aov: 1299, grossMargin: 65, orders: 28, affiliatePct: 10, discountPct: 10, whitelistSpend: 0
+    },
+    macro_whitelist_65k: {
+      label: 'Macro Creator + Whitelisting (₹65k)',
+      fee: 65000, samples: 3, aov: 1799, grossMargin: 64, orders: 140, affiliatePct: 8, discountPct: 10, whitelistSpend: 45000
+    }
+  };
+  const p = presets[presetKey];
+  if (!p) return;
+  const map = {
+    crpLabel: p.label,
+    crpFee: p.fee,
+    crpSamples: p.samples,
+    crpAov: p.aov,
+    crpGrossMargin: p.grossMargin,
+    crpOrders: p.orders,
+    crpAffiliatePct: p.affiliatePct,
+    crpDiscountPct: p.discountPct,
+    crpWhitelistSpend: p.whitelistSpend
+  };
+  Object.keys(map).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = map[id];
+  });
+  document.querySelectorAll('.crp-preset-btn').forEach((b) => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  calcCreatorPulse();
+}
+
+function getSavedCreatorPulseCampaigns() {
+  try {
+    const raw = localStorage.getItem(CRP_SAVED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setSavedCreatorPulseCampaigns(list) {
+  try {
+    localStorage.setItem(CRP_SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+}
+
+function renderSavedCreatorPulseBar() {
+  const container = document.getElementById('crpSavedList');
+  const clearBtn = document.getElementById('crpClearSavedBtn');
+  if (!container) return;
+  const list = getSavedCreatorPulseCampaigns();
+  if (clearBtn) clearBtn.style.display = list.length ? 'inline-flex' : 'none';
+  if (!list.length) {
+    container.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved campaigns yet. Click "+ Save Campaign" to compare creators.</span>';
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => {
+    const merStr = Number(item.mer || 0).toFixed(2) + 'x';
+    return '<span class="bf-saved-chip" style="display:inline-flex;align-items:center;gap:4px;">' +
+      '<button type="button" class="chip" style="padding:4px 10px;font-size:0.76rem;" onclick="loadCreatorPulseCampaign(' + idx + ')">' +
+      escapeHtml(item.label || 'Campaign') + ' (' + escapeHtml(merStr) + ')</button>' +
+      '<button type="button" class="chip" aria-label="Delete saved campaign" style="padding:4px 7px;font-size:0.74rem;" onclick="deleteCreatorPulseCampaign(' + idx + ')">&times;</button>' +
+      '</span>';
+  }).join('');
+}
+
+function saveCreatorPulseCampaign() {
+  const m = computeCreatorPulseMetrics();
+  const list = getSavedCreatorPulseCampaigns();
+  const entry = {
+    label: m.label,
+    fee: m.fee,
+    samples: m.samples,
+    aov: m.aov,
+    grossMargin: m.grossMargin,
+    orders: m.orders,
+    affiliatePct: m.affiliatePct,
+    discountPct: m.discountPct,
+    whitelistSpend: m.whitelistSpend,
+    mer: m.mer
+  };
+  const next = [entry, ...list.filter((x) => x.label !== entry.label)].slice(0, 6);
+  setSavedCreatorPulseCampaigns(next);
+  renderSavedCreatorPulseBar();
+}
+
+function loadCreatorPulseCampaign(idx) {
+  const list = getSavedCreatorPulseCampaigns();
+  const c = list[idx];
+  if (!c) return;
+  const map = {
+    crpLabel: c.label || 'Creator Campaign',
+    crpFee: c.fee ?? 12000,
+    crpSamples: c.samples ?? 2,
+    crpAov: c.aov ?? 1499,
+    crpGrossMargin: c.grossMargin ?? 62,
+    crpOrders: c.orders ?? 38,
+    crpAffiliatePct: c.affiliatePct ?? 10,
+    crpDiscountPct: c.discountPct ?? 10,
+    crpWhitelistSpend: c.whitelistSpend ?? 0
+  };
+  Object.keys(map).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = map[id];
+  });
+  calcCreatorPulse();
+}
+
+function deleteCreatorPulseCampaign(idx) {
+  const list = getSavedCreatorPulseCampaigns();
+  list.splice(idx, 1);
+  setSavedCreatorPulseCampaigns(list);
+  renderSavedCreatorPulseBar();
+}
+
+function clearCreatorPulseSaved() {
+  setSavedCreatorPulseCampaigns([]);
+  renderSavedCreatorPulseBar();
+}
+
+function exportCreatorPulseCsv() {
+  const m = computeCreatorPulseMetrics();
+  const saved = getSavedCreatorPulseCampaigns();
+  const rows = saved.length ? saved : [m];
+  const headers = [
+    'Campaign Label', 'Creator Fee/Barter (INR)', 'Sample Shipments', 'AOV (INR)', 'Gross Margin (%)',
+    'Orders', 'Affiliate (%)', 'Promo Discount (%)', 'Whitelisting Spend (INR)',
+    'Total Campaign Spend (INR)', 'Effective CPA (INR)', 'Net Contribution Profit (INR)', 'Campaign MER (x)'
+  ];
+  const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [headers.map(csvEscape).join(',')];
+  rows.forEach((r) => {
+    const fee = Number(r.fee) || 0;
+    const smp = Number(r.samples) || 0;
+    const aov = Number(r.aov) || 0;
+    const gm = Number(r.grossMargin) || 0;
+    const ord = Number(r.orders) || 0;
+    const aff = Number(r.affiliatePct) || 0;
+    const disc = Number(r.discountPct) || 0;
+    const wl = Number(r.whitelistSpend) || 0;
+    const netS = ord * aov * (1 - disc / 100);
+    const cogs = ord * aov * (1 - gm / 100);
+    const affPay = netS * (aff / 100);
+    const totSpend = fee + smp * 90 + affPay + wl;
+    const netP = (netS - cogs) - totSpend;
+    const cpa = ord > 0 ? totSpend / ord : 0;
+    const mer = totSpend > 0 ? netS / totSpend : 0;
+    lines.push([
+      r.label || 'Creator Campaign', fee, smp, aov, gm, ord, aff, disc, wl,
+      Math.round(totSpend), Math.round(cpa), Math.round(netP), mer.toFixed(2)
+    ].map(csvEscape).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kitedesk-creatorpulse-campaigns.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildCreatorPulseBriefText(m) {
+  return [
+    'Influencer & UGC ROI Brief — ' + m.label + ' (CreatorPulse by KiteDesk)',
+    'Fee/Barter: ' + crpFmtInr(m.fee) + ' | Samples: ' + Math.round(m.samples) + ' (' + crpFmtInr(m.sampleShipping) + ' ship) | Whitelisting: ' + crpFmtInr(m.whitelistSpend),
+    'Orders: ' + Math.round(m.orders) + ' @ ' + crpFmtInr(m.aov) + ' AOV | ' + m.discountPct.toFixed(1) + '% Promo | ' + m.affiliatePct.toFixed(1) + '% Affiliate',
+    'Total Spend: ' + crpFmtInr(m.totalSpend) + ' | Effective CPA: ' + crpFmtInr(m.effectiveCpa) + '/order | MER: ' + m.mer.toFixed(2) + 'x',
+    'Net Contribution Profit: ' + crpFmtInr(m.netProfit) + ' | Max Safe Flat Fee: ' + crpFmtInr(m.maxSafeFlatFee) + ' (' + m.verdict + ')',
+    'Run live: https://srivastavt37-sys.github.io/kitedesk-web/creatorpulse.html'
+  ].join('\n');
+}
+
+function copyCreatorPulseBrief(btn) {
+  const m = computeCreatorPulseMetrics();
+  copyWithFallback(buildCreatorPulseBriefText(m), btn);
+}
+
+function openCreatorPulseWhatsAppBrief() {
+  const m = computeCreatorPulseMetrics();
+  const url = 'https://wa.me/?text=' + encodeURIComponent(buildCreatorPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
 }
