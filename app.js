@@ -10775,7 +10775,8 @@ function applyCreditPulsePreset(key, btnEl) {
     crMsmeSharePct: p.msmeSharePct,
     crSupplierPayDays: p.supplierPayDays,
     crFactorRate: p.factorRate ?? 8.5,
-    crOverduePct: p.overduePct ?? 25
+    crOverduePct: p.overduePct ?? 25,
+    crGstPct: p.gstPct ?? 18
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -10830,7 +10831,27 @@ function computeCreditPulseMetrics() {
   const sec16MonthlyInterest = overdueReceivables * sec16MonthlyRate;
   const sec16AnnualCompound = overdueReceivables * (Math.pow(1 + sec16MonthlyRate, 12) - 1);
 
+  const rawGstEl = document.getElementById('crGstPct');
+  const gstPct = (rawGstEl && rawGstEl.value !== '') ? Math.max(0, Math.min(28, parseFloat(rawGstEl.value) || 0)) : 18;
+  const monthlyOutputGst = creditSales * (gstPct / 100);
+  const gstAdvanceDays = Math.max(0, creditDays - 35);
+  const gstAdvanceLocked = (monthlyOutputGst * 12 * gstAdvanceDays) / 365;
+  const gstAdvanceOdMonthly = gstAdvanceLocked * (odRate / 100) / 12;
+  const monthlyInputGst = monthlyCogs * (gstPct / 100);
+  const rule37DaysLeft = Math.max(0, 180 - supplierPayDays);
+  const rule37OverdueDays = Math.max(0, supplierPayDays - 180);
+  const rule37InterestAnnual = monthlyInputGst * 0.18;
+
   return {
+    gstPct,
+    monthlyOutputGst,
+    gstAdvanceDays,
+    gstAdvanceLocked,
+    gstAdvanceOdMonthly,
+    monthlyInputGst,
+    rule37DaysLeft,
+    rule37OverdueDays,
+    rule37InterestAnnual,
     factorRate,
     overduePct,
     monthlyFactorCost,
@@ -10925,6 +10946,27 @@ function calcCreditPulse() {
     tredsEl.style.color = tredsBeatsOd ? '#1e3a8a' : '#92400e';
     tredsEl.innerHTML = `<div style="width:100%;margin-bottom:6px;"><strong>TReDS / Factoring vs Bank OD Arbitrage:</strong> ${escapeHtml(tredsText)}</div><div style="width:100%;"><strong>MSME Sec 16 Compound-Interest Guard (19.5% p.a.):</strong> ${escapeHtml(sec16Text)}</div>`;
   }
+
+  const gstEl = document.getElementById('crGstAdvanceGuard');
+  if (gstEl) {
+    const gstAdvText = m.gstPct > 0
+      ? (m.gstAdvanceDays > 0
+          ? `${crFmtInr(m.monthlyOutputGst)}/mo output GST (${m.gstPct}%) due by 20th GSTR-3B sits ${Math.round(m.gstAdvanceDays)}d ahead of buyer cash, locking ${crFmtInr(m.gstAdvanceLocked)} extra capital (+${crFmtInr(m.gstAdvanceOdMonthly)}/mo OD drag).`
+          : `${crFmtInr(m.monthlyOutputGst)}/mo output GST (${m.gstPct}%) is collected within the 35-day GSTR-3B window: ₹0 extra GST cash-advance drag.`)
+      : `0% GST slab selected: ₹0 output GST cash-advance lockup.`;
+    const r37Text = m.gstPct > 0
+      ? (m.rule37OverdueDays > 0
+          ? `RULE 37 REVERSAL (+${Math.round(m.rule37OverdueDays)}d past 180d): ${crFmtInr(m.monthlyInputGst)}/mo supplier ITC must be reversed with 18% p.a. interest (${crFmtInr(m.rule37InterestAnnual)}/yr penalty).`
+          : (m.rule37DaysLeft <= 30
+              ? `NEAR 180d LIMIT (${Math.round(m.rule37DaysLeft)}d left): Pay vendor invoices before day 180 to avoid reversing ${crFmtInr(m.monthlyInputGst)}/mo ITC + 18% p.a. interest.`
+              : `COMPLIANT (${Math.round(m.supplierPayDays)}d / 180d cap, ${Math.round(m.rule37DaysLeft)}d buffer): ${crFmtInr(m.monthlyInputGst)}/mo input GST credit stays safe.`))
+      : `0% GST slab: Rule 37 ITC reversal check not applicable.`;
+    const isWarn = m.rule37OverdueDays > 0 || (m.gstPct > 0 && m.rule37DaysLeft <= 30);
+    gstEl.style.background = isWarn ? '#fef2f2' : '#f0fdfa';
+    gstEl.style.borderColor = isWarn ? '#fecaca' : '#99f6e4';
+    gstEl.style.color = isWarn ? '#991b1b' : '#0f4c5c';
+    gstEl.innerHTML = `<div style="width:100%;margin-bottom:6px;"><strong>20th GSTR-3B GST Cash-Advance Guard:</strong> ${escapeHtml(gstAdvText)}</div><div style="width:100%;"><strong>CGST Rule 37 (180-Day ITC Reversal Guard):</strong> ${escapeHtml(r37Text)}</div>`;
+  }
 }
 
 function getSavedCreditPulseDeals() {
@@ -10976,6 +11018,7 @@ function saveCreditPulseDeal() {
     supplierPayDays: m.supplierPayDays,
     factorRate: m.factorRate,
     overduePct: m.overduePct,
+    gstPct: m.gstPct,
     netCreditPct: m.netCreditPct
   };
   const next = [entry, ...list.filter((x) => x.label !== entry.label)].slice(0, 6);
@@ -10998,7 +11041,8 @@ function loadCreditPulseDeal(idx) {
     crMsmeSharePct: d.msmeSharePct ?? 65,
     crSupplierPayDays: d.supplierPayDays ?? 52,
     crFactorRate: d.factorRate ?? 8.5,
-    crOverduePct: d.overduePct ?? 25
+    crOverduePct: d.overduePct ?? 25,
+    crGstPct: d.gstPct ?? 18
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -11072,6 +11116,7 @@ function buildCreditPulseBriefText(m) {
   return [
     'B2B Trade Credit & Sec 43B(h) Brief — ' + m.label + ' (CreditPulse by KiteDesk)',
     'Credit Sales: ' + crFmtInr(m.creditSales) + '/mo @ Net-' + Math.round(m.creditDays) + 'd | Gross Margin: ' + m.grossMargin.toFixed(1) + '%',
+    'GSTR-3B Output GST Advance (' + m.gstPct + '%): ' + crFmtInr(m.gstAdvanceLocked) + ' locked (+' + crFmtInr(m.gstAdvanceOdMonthly) + '/mo OD) | Rule 37: ' + Math.round(m.rule37DaysLeft) + 'd to 180d cap',
     'Working Cap Locked: ' + crFmtInr(m.workingCapLocked) + ' | OD Cost (' + m.odRate.toFixed(1) + '%): ' + crFmtInr(m.monthlyOdCost) + '/mo (' + m.odDragPctPts.toFixed(2) + '% pts)',
     'Net Credit-Adjusted Profit: ' + crFmtInr(m.netCreditProfit) + '/mo (' + m.netCreditPct.toFixed(1) + '%)',
     'Early-Pay Break-Even: ' + m.breakEvenEarlyPayPct.toFixed(2) + '% max discount | Net @ ' + m.earlyPayPct.toFixed(1) + '%: ' + crFmtInr(m.earlyPayNetGainMonthly) + '/mo',
