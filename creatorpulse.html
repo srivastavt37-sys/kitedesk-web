@@ -120,7 +120,7 @@
             </label>
           </div>
 
-          <h3 style="margin-top:8px;">2. Volume, Affiliate Code &amp; Whitelisting</h3>
+          <h3 style="margin-top:8px;">2. Volume, Affiliate Code, Tax &amp; Whitelisting</h3>
           <div class="form-row">
             <label>Expected Orders (#)
               <input type="number" class="mono-input" id="crpOrders" value="38" min="0" step="1" oninput="calcCreatorPulse()" />
@@ -137,7 +137,18 @@
               <input type="number" class="mono-input" id="crpWhitelistSpend" value="0" min="0" step="1000" oninput="calcCreatorPulse()" />
             </label>
           </div>
-          <p class="muted" style="margin:0;">Includes &#8377;90/parcel sample courier + mailer cost, promo discount deduction before gross margin, and affiliate commission on net sales.</p>
+          <div class="form-row">
+            <label>Creator Tax Mode (TDS / GST)
+              <select id="crpTaxMode" onchange="calcCreatorPulse()">
+                <option value="194j_nogst" selected>Sec 194J Influencer (10% TDS, 0% GST)</option>
+                <option value="194j_18gst">Sec 194J + 18% GST Reg. (10% TDS)</option>
+                <option value="194c_18gst">Sec 194C UGC Vendor (2% TDS + 18% GST)</option>
+                <option value="194r_barter">Barter &gt; &#8377;20k FY (10% Sec 194R TDS)</option>
+                <option value="exempt_sub30k">Below &#8377;30k FY Limit (0% TDS, 0% GST)</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted" style="margin:0;font-size:0.82rem;">Includes &#8377;90/parcel sample courier + mailer, promo deduction before margin, affiliate commission on net sales, and Sec 194J/194C/194R TDS on base fee.</p>
         </div>
 
         <div class="card form-card">
@@ -156,6 +167,7 @@
           </div>
 
           <div id="crpWhitelistingGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="crpTdsGstGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openCreatorPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
@@ -191,11 +203,17 @@
                 <td style="padding:10px 8px;">&#8377;300 &ndash; &#8377;460 / order</td>
                 <td style="padding:10px 8px;">Check SKU margin in <a href="marginmint.html">MarginMint</a></td>
               </tr>
-              <tr>
+              <tr style="border-bottom:1px solid var(--border);">
                 <td style="padding:10px 8px;"><strong>Macro + Paid Whitelisting</strong></td>
                 <td style="padding:10px 8px;">&#8377;50,000&ndash;&#8377;80,000 + Meta ad spend</td>
                 <td style="padding:10px 8px;">&#8377;600 &ndash; &#8377;850 / order</td>
                 <td style="padding:10px 8px;">Audit Meta ROAS in <a href="adpulse.html">AdPulse</a></td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px;"><strong>Sec 194J / 194R Tax Compliance</strong></td>
+                <td style="padding:10px 8px;">10% TDS on base fee (&gt;&#8377;30k FY) + 18% GST ITC</td>
+                <td style="padding:10px 8px;">Remit TDS by 7th of next month</td>
+                <td style="padding:10px 8px;">Verify GST &amp; ITC in <a href="taxpulse.html">TaxPulse</a></td>
               </tr>
             </tbody>
           </table>

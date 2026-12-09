@@ -11102,6 +11102,22 @@ function crpFmtInr(n) {
   return sign + '\u20b9' + Math.round(Math.abs(num)).toLocaleString('en-IN');
 }
 
+function getCreatorPulseTaxRates(taxMode) {
+  switch (taxMode) {
+    case '194j_18gst':
+      return { tdsRate: 0.10, gstRate: 0.18, section: 'Sec 194J + 18% GST', isBarter: false };
+    case '194c_18gst':
+      return { tdsRate: 0.02, gstRate: 0.18, section: 'Sec 194C + 18% GST', isBarter: false };
+    case '194r_barter':
+      return { tdsRate: 0.10, gstRate: 0, section: 'Sec 194R Barter', isBarter: true };
+    case 'exempt_sub30k':
+      return { tdsRate: 0, gstRate: 0, section: 'Exempt (< ₹30k FY)', isBarter: false };
+    case '194j_nogst':
+    default:
+      return { tdsRate: 0.10, gstRate: 0, section: 'Sec 194J (10% TDS)', isBarter: false };
+  }
+}
+
 function getCreatorPulseInputs() {
   const g = (id, def) => {
     const el = document.getElementById(id);
@@ -11110,6 +11126,7 @@ function getCreatorPulseInputs() {
     return Number.isFinite(v) ? v : def;
   };
   const labelEl = document.getElementById('crpLabel');
+  const taxEl = document.getElementById('crpTaxMode');
   return {
     label: (labelEl && labelEl.value.trim()) ? labelEl.value.trim() : 'Creator Campaign',
     fee: Math.max(0, g('crpFee', 12000)),
@@ -11119,7 +11136,8 @@ function getCreatorPulseInputs() {
     orders: Math.max(0, g('crpOrders', 38)),
     affiliatePct: Math.min(80, Math.max(0, g('crpAffiliatePct', 10))),
     discountPct: Math.min(80, Math.max(0, g('crpDiscountPct', 10))),
-    whitelistSpend: Math.max(0, g('crpWhitelistSpend', 0))
+    whitelistSpend: Math.max(0, g('crpWhitelistSpend', 0)),
+    taxMode: taxEl ? taxEl.value : '194j_nogst'
   };
 }
 
@@ -11143,6 +11161,14 @@ function computeCreatorPulseMetrics() {
   const maxSafeFlatFee = Math.max(0, (inp.orders * contribPerOrderAfterAff) - sampleShipping - inp.whitelistSpend);
   const verdict = netProfit > 0 ? 'PROFITABLE CREATOR' : 'SWITCH TO AFFILIATE-ONLY';
 
+  const taxInfo = getCreatorPulseTaxRates(inp.taxMode);
+  const creatorGst = inp.fee * taxInfo.gstRate;
+  const creatorTds = inp.fee * taxInfo.tdsRate;
+  const netBankPayout = taxInfo.isBarter
+    ? 0
+    : Math.max(0, inp.fee + creatorGst - creatorTds);
+  const grossCashOutlay = inp.fee + creatorGst;
+
   return {
     ...inp,
     sampleShipping,
@@ -11158,7 +11184,15 @@ function computeCreatorPulseMetrics() {
     contribPerOrderAfterAff,
     breakEvenOrders,
     maxSafeFlatFee,
-    verdict
+    verdict,
+    taxSection: taxInfo.section,
+    tdsRate: taxInfo.tdsRate,
+    gstRate: taxInfo.gstRate,
+    isBarter: taxInfo.isBarter,
+    creatorGst,
+    creatorTds,
+    netBankPayout,
+    grossCashOutlay
   };
 }
 
@@ -11191,21 +11225,37 @@ function calcCreatorPulse() {
       '<div style="width:100%;margin-bottom:4px;"><strong>Paid Whitelisting vs Raw Reel Break-Even Guard (' + escapeHtml(m.verdict) + '):</strong></div>' +
       '<span>' + escapeHtml(modeNote) + ' &middot; Break-Even: <strong>' + escapeHtml(beStr) + '</strong> &middot; Max Safe Flat Fee: <strong>' + escapeHtml(crpFmtInr(m.maxSafeFlatFee)) + '</strong></span>';
   }
+
+  const taxGuardEl = document.getElementById('crpTdsGstGuard');
+  if (taxGuardEl) {
+    const itcNote = m.creatorGst > 0
+      ? ' &middot; 18% GST ITC: <strong>' + escapeHtml(crpFmtInr(m.creatorGst)) + '</strong> (Total Outlay ' + escapeHtml(crpFmtInr(m.grossCashOutlay)) + ')'
+      : '';
+    const payoutLabel = m.isBarter
+      ? 'Barter Perquisite (Cash Transfer: <strong>&#8377;0</strong>)'
+      : 'Net Bank Transfer: <strong>' + escapeHtml(crpFmtInr(m.netBankPayout)) + '</strong>';
+    const tdsNote = m.creatorTds > 0
+      ? 'Challan 281 TDS (' + escapeHtml(Math.round(m.tdsRate * 100) + '%') + '): <strong>' + escapeHtml(crpFmtInr(m.creatorTds)) + '</strong>'
+      : 'TDS Payable: <strong>&#8377;0</strong>';
+    taxGuardEl.innerHTML =
+      '<div style="width:100%;margin-bottom:4px;"><strong>Creator Payout, TDS &amp; GST Guard (' + escapeHtml(m.taxSection) + '):</strong></div>' +
+      '<span>' + payoutLabel + ' &middot; ' + tdsNote + itcNote + '</span>';
+  }
 }
 
 function applyCreatorPulsePreset(presetKey, btnEl) {
   const presets = {
     micro_reel_10: {
       label: 'Micro Reel + 10% Code (₹12k)',
-      fee: 12000, samples: 2, aov: 1499, grossMargin: 62, orders: 38, affiliatePct: 10, discountPct: 10, whitelistSpend: 0
+      fee: 12000, samples: 2, aov: 1499, grossMargin: 62, orders: 38, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, taxMode: '194j_nogst'
     },
     barter_ugc_20: {
       label: '20x Barter UGC Seeding (₹450 COGS)',
-      fee: 9000, samples: 20, aov: 1299, grossMargin: 65, orders: 28, affiliatePct: 10, discountPct: 10, whitelistSpend: 0
+      fee: 9000, samples: 20, aov: 1299, grossMargin: 65, orders: 28, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, taxMode: '194r_barter'
     },
     macro_whitelist_65k: {
       label: 'Macro Creator + Whitelisting (₹65k)',
-      fee: 65000, samples: 3, aov: 1799, grossMargin: 64, orders: 140, affiliatePct: 8, discountPct: 10, whitelistSpend: 45000
+      fee: 65000, samples: 3, aov: 1799, grossMargin: 64, orders: 140, affiliatePct: 8, discountPct: 10, whitelistSpend: 45000, taxMode: '194j_18gst'
     }
   };
   const p = presets[presetKey];
@@ -11219,7 +11269,8 @@ function applyCreatorPulsePreset(presetKey, btnEl) {
     crpOrders: p.orders,
     crpAffiliatePct: p.affiliatePct,
     crpDiscountPct: p.discountPct,
-    crpWhitelistSpend: p.whitelistSpend
+    crpWhitelistSpend: p.whitelistSpend,
+    crpTaxMode: p.taxMode
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -11279,6 +11330,7 @@ function saveCreatorPulseCampaign() {
     affiliatePct: m.affiliatePct,
     discountPct: m.discountPct,
     whitelistSpend: m.whitelistSpend,
+    taxMode: m.taxMode,
     mer: m.mer
   };
   const next = [entry, ...list.filter((x) => x.label !== entry.label)].slice(0, 6);
@@ -11299,7 +11351,8 @@ function loadCreatorPulseCampaign(idx) {
     crpOrders: c.orders ?? 38,
     crpAffiliatePct: c.affiliatePct ?? 10,
     crpDiscountPct: c.discountPct ?? 10,
-    crpWhitelistSpend: c.whitelistSpend ?? 0
+    crpWhitelistSpend: c.whitelistSpend ?? 0,
+    crpTaxMode: c.taxMode || '194j_nogst'
   };
   Object.keys(map).forEach((id) => {
     const el = document.getElementById(id);
@@ -11325,9 +11378,9 @@ function exportCreatorPulseCsv() {
   const saved = getSavedCreatorPulseCampaigns();
   const rows = saved.length ? saved : [m];
   const headers = [
-    'Campaign Label', 'Creator Fee/Barter (INR)', 'Sample Shipments', 'AOV (INR)', 'Gross Margin (%)',
-    'Orders', 'Affiliate (%)', 'Promo Discount (%)', 'Whitelisting Spend (INR)',
-    'Total Campaign Spend (INR)', 'Effective CPA (INR)', 'Net Contribution Profit (INR)', 'Campaign MER (x)'
+    'Campaign Label', 'Creator Fee/Barter (INR)', 'Tax Mode', 'TDS Payable (INR)', '18% GST (INR)', 'Net Bank Transfer (INR)',
+    'Sample Shipments', 'AOV (INR)', 'Gross Margin (%)', 'Orders', 'Affiliate (%)', 'Promo Discount (%)',
+    'Whitelisting Spend (INR)', 'Total Campaign Spend (INR)', 'Effective CPA (INR)', 'Net Contribution Profit (INR)', 'Campaign MER (x)'
   ];
   const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
   const lines = [headers.map(csvEscape).join(',')];
@@ -11340,6 +11393,10 @@ function exportCreatorPulseCsv() {
     const aff = Number(r.affiliatePct) || 0;
     const disc = Number(r.discountPct) || 0;
     const wl = Number(r.whitelistSpend) || 0;
+    const taxInfo = getCreatorPulseTaxRates(r.taxMode || '194j_nogst');
+    const tds = fee * taxInfo.tdsRate;
+    const gst = fee * taxInfo.gstRate;
+    const netBank = taxInfo.isBarter ? 0 : Math.max(0, fee + gst - tds);
     const netS = ord * aov * (1 - disc / 100);
     const cogs = ord * aov * (1 - gm / 100);
     const affPay = netS * (aff / 100);
@@ -11348,7 +11405,8 @@ function exportCreatorPulseCsv() {
     const cpa = ord > 0 ? totSpend / ord : 0;
     const mer = totSpend > 0 ? netS / totSpend : 0;
     lines.push([
-      r.label || 'Creator Campaign', fee, smp, aov, gm, ord, aff, disc, wl,
+      r.label || 'Creator Campaign', fee, taxInfo.section, Math.round(tds), Math.round(gst), Math.round(netBank),
+      smp, aov, gm, ord, aff, disc, wl,
       Math.round(totSpend), Math.round(cpa), Math.round(netP), mer.toFixed(2)
     ].map(csvEscape).join(','));
   });
@@ -11366,7 +11424,8 @@ function exportCreatorPulseCsv() {
 function buildCreatorPulseBriefText(m) {
   return [
     'Influencer & UGC ROI Brief — ' + m.label + ' (CreatorPulse by KiteDesk)',
-    'Fee/Barter: ' + crpFmtInr(m.fee) + ' | Samples: ' + Math.round(m.samples) + ' (' + crpFmtInr(m.sampleShipping) + ' ship) | Whitelisting: ' + crpFmtInr(m.whitelistSpend),
+    'Fee/Barter: ' + crpFmtInr(m.fee) + ' (' + m.taxSection + ') | Net Bank Transfer: ' + crpFmtInr(m.netBankPayout) + ' | TDS: ' + crpFmtInr(m.creatorTds) + (m.creatorGst > 0 ? ' | GST ITC: ' + crpFmtInr(m.creatorGst) : ''),
+    'Samples: ' + Math.round(m.samples) + ' (' + crpFmtInr(m.sampleShipping) + ' ship) | Whitelisting: ' + crpFmtInr(m.whitelistSpend),
     'Orders: ' + Math.round(m.orders) + ' @ ' + crpFmtInr(m.aov) + ' AOV | ' + m.discountPct.toFixed(1) + '% Promo | ' + m.affiliatePct.toFixed(1) + '% Affiliate',
     'Total Spend: ' + crpFmtInr(m.totalSpend) + ' | Effective CPA: ' + crpFmtInr(m.effectiveCpa) + '/order | MER: ' + m.mer.toFixed(2) + 'x',
     'Net Contribution Profit: ' + crpFmtInr(m.netProfit) + ' | Max Safe Flat Fee: ' + crpFmtInr(m.maxSafeFlatFee) + ' (' + m.verdict + ')',
