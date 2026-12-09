@@ -159,28 +159,37 @@
               <input type="number" class="mono-input" id="ppMktClosingFee" value="75" min="0" max="500" step="5" oninput="calcPricePulse()" />
             </label>
           </div>
+          <div class="form-row" style="margin-top:10px;">
+            <label>Checkout Coupon Stack (%)
+              <input type="number" class="mono-input" id="ppCouponPct" value="10" min="0" max="50" step="1" oninput="calcPricePulse()" />
+            </label>
+            <label>Prepaid / UPI Discount (%)
+              <input type="number" class="mono-input" id="ppPrepaidPct" value="5" min="0" max="25" step="1" oninput="calcPricePulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card form-card">
           <h3>3. Profit, Charm MRP &amp; Erosion Guardrails</h3>
-          <div class="kpi-grid">
+          <div class="kpi-grid" style="overflow-wrap:anywhere;">
             <div class="kpi-box"><span>Single-Unit Net Profit</span><strong id="ppSingleProfit">&#8377;0 (0.0%)</strong></div>
             <div class="kpi-box"><span>Bundle Selling Price</span><strong id="ppBundlePrice">&#8377;0</strong></div>
             <div class="kpi-box"><span>Suggested Charm MRP</span><strong id="ppCharmMrp">&#8377;0</strong></div>
             <div class="kpi-box"><span>Bundle Net Profit</span><strong id="ppBundleProfit">&#8377;0 (0.0%)</strong></div>
           </div>
 
-          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;">
-            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Bundle Profit Lift vs Single-Unit</span><strong id="ppProfitLift" style="color:#059669;">+&#8377;0/order</strong></div>
-            <div style="width:100%;"><span>Charm MRP Net Profit (at <span id="ppCharmMrpLabel">&#8377;0</span>)</span><strong id="ppCharmProfit">&#8377;0 (0.0%)</strong></div>
-            <div style="width:100%;"><span>Free-Shipping Threshold Guardrail</span><strong id="ppFreeShipGuard" style="color:var(--brand);">&#8377;0</strong></div>
-            <div style="width:100%;"><span>+10% Extra Discount Erosion Check</span><strong id="ppErosionCheck" style="color:#b91c1c;">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Bundle Volume Break-Even Lift Guardrail</span><strong id="ppVolumeGuardrail" style="color:#059669;">0.0% extra vol needed</strong></div>
+          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;gap:8px;padding-bottom:6px;overflow-wrap:anywhere;">
+            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;flex-wrap:wrap;"><span>Bundle Profit Lift vs Single-Unit</span><strong id="ppProfitLift" style="color:#059669;">+&#8377;0/order</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>Charm MRP Net Profit (at <span id="ppCharmMrpLabel">&#8377;0</span>)</span><strong id="ppCharmProfit">&#8377;0 (0.0%)</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>Free-Shipping Threshold Guardrail</span><strong id="ppFreeShipGuard" style="color:var(--brand);">&#8377;0</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>+10% Extra Discount Erosion Check</span><strong id="ppErosionCheck" style="color:#b91c1c;">&#8377;0</strong></div>
+            <div style="width:100%;flex-wrap:wrap;"><span>Bundle Volume Break-Even Lift Guardrail</span><strong id="ppVolumeGuardrail" style="color:#059669;">0.0% extra vol needed</strong></div>
           </div>
 
           <div id="ppGuardBanner" style="padding:10px 12px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;color:#831843;font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
           <div id="ppShippingBoostGuard" style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
           <div id="ppParityGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
+          <div id="ppCouponStackGuard" style="padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="applyCharmMrpToDiscount()">Snap Discount to Charm MRP</button>

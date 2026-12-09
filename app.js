@@ -8883,7 +8883,9 @@ const PP_PRESETS = {
     addonCogs: 48,
     monthlyOrders: 400,
     mktReferralPct: 15,
-    mktClosingFee: 75
+    mktClosingFee: 75,
+    couponPct: 10,
+    prepaidPct: 5
   },
   coffee_starter: {
     label: 'Coffee Starter Pack (₹599)',
@@ -8900,7 +8902,9 @@ const PP_PRESETS = {
     addonCogs: 52,
     monthlyOrders: 600,
     mktReferralPct: 14,
-    mktClosingFee: 65
+    mktClosingFee: 65,
+    couponPct: 8,
+    prepaidPct: 5
   },
   kurta_festive: {
     label: 'Kurta Festive Combo (₹1,899)',
@@ -8917,7 +8921,9 @@ const PP_PRESETS = {
     addonCogs: 85,
     monthlyOrders: 300,
     mktReferralPct: 18,
-    mktClosingFee: 95
+    mktClosingFee: 95,
+    couponPct: 10,
+    prepaidPct: 5
   }
 };
 
@@ -8982,6 +8988,8 @@ function computePricePulseMetrics() {
   const monthlyOrders = Math.max(1, Math.round(val('ppMonthlyOrders', 400)));
   const mktReferralPct = Math.max(0, Math.min(45, val('ppMktReferralPct', 15)));
   const mktClosingFee = Math.max(0, val('ppMktClosingFee', 75));
+  const couponPct = Math.max(0, Math.min(50, val('ppCouponPct', 10)));
+  const prepaidPct = Math.max(0, Math.min(25, val('ppPrepaidPct', 5)));
 
   const single = ppCalcAtPrice(singlePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
   const bundlePrice = Math.max(1, singlePrice * bundleUnits * (1 - bundleDiscPct / 100));
@@ -9049,6 +9057,20 @@ function computePricePulseMetrics() {
   const safeMktPrice = mktContribDenom > 0.02 ? Math.ceil(mktFixedCost / mktContribDenom) : 0;
   const safeMktCharm = safeMktPrice > 0 ? ppSuggestCharmMrp(safeMktPrice) : 0;
 
+  const stackedCartPrice = Math.max(1, charmMrp * (1 - couponPct / 100) * (1 - prepaidPct / 100));
+  const stacked = ppCalcAtPrice(stackedCartPrice, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
+  const stackProfitDrop = charm.profit - stacked.profit;
+  let maxSafeCouponPct = 0;
+  for (let c = 0; c <= 50; c += 0.5) {
+    const testPrice = Math.max(1, charmMrp * (1 - c / 100) * (1 - prepaidPct / 100));
+    const testRes = ppCalcAtPrice(testPrice, bundleUnits, unitCogs, packCost, shipCost, codFeePct, gstPct);
+    if (testRes.marginPct >= targetMarginPct) {
+      maxSafeCouponPct = c;
+    } else {
+      break;
+    }
+  }
+
   return {
     label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
     bundleUnits, bundleDiscPct, targetMarginPct,
@@ -9061,6 +9083,7 @@ function computePricePulseMetrics() {
     single, bundlePrice, bundle, charmMrp, charm, profitLift,
     freeShipFloor, freeShipCharm, clearsFreeShip,
     erodedDiscPct, erodedPrice, eroded, erosionDrop,
+    couponPct, prepaidPct, stackedCartPrice, stacked, stackProfitDrop, maxSafeCouponPct,
     netDelta100, volGuardrailText, volGuardrailOk
   };
 }
@@ -9193,6 +9216,34 @@ function calcPricePulse() {
       escapeHtml(profitGapSign + ppFmtInr(m.parityProfitGap)) + '/order). Safe Marketplace Selling Price (' +
       escapeHtml(String(m.targetMarginPct)) + '% target): <strong>' + escapeHtml(safeMktText) + '</strong>.';
   }
+
+  const stackEl = document.getElementById('ppCouponStackGuard');
+  if (stackEl) {
+    if (m.stacked.profit <= 0) {
+      stackEl.style.background = '#fef2f2';
+      stackEl.style.borderColor = '#fecaca';
+      stackEl.style.color = '#991b1b';
+    } else if (m.stacked.marginPct < m.targetMarginPct) {
+      stackEl.style.background = '#fffbeb';
+      stackEl.style.borderColor = '#fde68a';
+      stackEl.style.color = '#92400e';
+    } else {
+      stackEl.style.background = '#f0fdf4';
+      stackEl.style.borderColor = '#bbf7d0';
+      stackEl.style.color = '#14532d';
+    }
+    const stackStatus = m.stacked.profit <= 0
+      ? 'Loss-making stack'
+      : (m.stacked.marginPct < m.targetMarginPct ? 'Below ' + m.targetMarginPct + '% floor' : 'Safe above ' + m.targetMarginPct + '% floor');
+    stackEl.innerHTML = '<strong>Coupon + Prepaid/UPI Stack Margin Floor Guard:</strong> Stacking <strong>' +
+      escapeHtml(String(m.couponPct)) + '%</strong> coupon + <strong>' + escapeHtml(String(m.prepaidPct)) +
+      '%</strong> UPI prepaid on ' + escapeHtml(ppFmtInr(m.charmMrp)) + ' drops realized cart to <strong>' +
+      escapeHtml(ppFmtInr(m.stackedCartPrice)) + '</strong> &rarr; <strong>' +
+      escapeHtml(ppFmtInr(m.stacked.profit)) + '/order</strong> (' + escapeHtml(m.stacked.marginPct.toFixed(1)) +
+      '% net, -' + escapeHtml(ppFmtInr(m.stackProfitDrop)) + ' vs Charm MRP &middot; ' + escapeHtml(stackStatus) +
+      '). Max safe coupon with ' + escapeHtml(String(m.prepaidPct)) + '% UPI: <strong>' +
+      escapeHtml(m.maxSafeCouponPct.toFixed(1).replace('.0', '')) + '%</strong>.';
+  }
 }
 
 function applyPricePulsePreset(key, btn) {
@@ -9217,6 +9268,8 @@ function applyPricePulsePreset(key, btn) {
   setVal('ppMonthlyOrders', p.monthlyOrders);
   setVal('ppMktReferralPct', p.mktReferralPct !== undefined ? p.mktReferralPct : 15);
   setVal('ppMktClosingFee', p.mktClosingFee !== undefined ? p.mktClosingFee : 75);
+  setVal('ppCouponPct', p.couponPct !== undefined ? p.couponPct : 10);
+  setVal('ppPrepaidPct', p.prepaidPct !== undefined ? p.prepaidPct : 5);
 
   document.querySelectorAll('.pp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -9286,6 +9339,8 @@ function savePricePulseScenario() {
     monthlyOrders: m.monthlyOrders,
     mktReferralPct: m.mktReferralPct,
     mktClosingFee: m.mktClosingFee,
+    couponPct: m.couponPct,
+    prepaidPct: m.prepaidPct,
     charmMrp: m.charmMrp
   });
   try {
@@ -9317,6 +9372,8 @@ function loadPricePulseScenario(idx) {
   setVal('ppMonthlyOrders', item.monthlyOrders !== undefined ? item.monthlyOrders : 400);
   setVal('ppMktReferralPct', item.mktReferralPct !== undefined ? item.mktReferralPct : 15);
   setVal('ppMktClosingFee', item.mktClosingFee !== undefined ? item.mktClosingFee : 75);
+  setVal('ppCouponPct', item.couponPct !== undefined ? item.couponPct : 10);
+  setVal('ppPrepaidPct', item.prepaidPct !== undefined ? item.prepaidPct : 5);
   calcPricePulse();
 }
 
