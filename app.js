@@ -10132,7 +10132,16 @@ function computeStaffPulseMetrics() {
   const otVsTempDelta = tempStaffCost - monthlyIncentiveCost;
   const otVsTempVerdict = otVsTempDelta >= 0 ? 'PAY PER-ORDER BONUS' : 'HIRE TEMP STAFF';
 
+  // 10-Staff ESIC & 20-Staff EPF Statutory Compliance Cliff
+  const esicCliffGap = Math.max(0, 10 - headcount);
+  const epfCliffGap = Math.max(0, 20 - headcount);
+  const projectedEsicAt10 = Math.max(10, headcount) * avgSalary * (esicSharePct / 100) * 0.0325;
+  const cliffEpfPerStaff = epfMode === 'full_13' ? avgSalary * 0.13 : Math.min(avgSalary, 15000) * 0.13;
+  const projectedEpfJumpAt20 = Math.max(20, headcount) * cliffEpfPerStaff;
+  const cliffRevNeeded = projectedEpfJumpAt20 / (grossMarginPct / 100);
+
   return {
+    esicCliffGap, epfCliffGap, projectedEsicAt10, projectedEpfJumpAt20, cliffRevNeeded,
     label, headcount, avgSalary, epfMode, esicSharePct,
     monthlyRev, grossMarginPct, monthlyOrders, newHireCtc,
     retainerFee, gstItc, retainerGst, retainerGross, retainerTds,
@@ -10220,6 +10229,43 @@ function calcStaffPulse() {
       escapeHtml(stpFmtInr(m.perOrderIncentiveCost)) + ' per-order @ ' + escapeHtml(stpFmtInr(m.incentivePerOrder)) + '/order + ' +
       escapeHtml(stpFmtInr(m.overtimeCost)) + ' OT @ ' + escapeHtml(String(m.overtimePct)) + '%) vs Temp/Gig Packer <strong>' +
       escapeHtml(stpFmtInr(m.tempStaffCost)) + '/mo</strong>. Temp-Staff Break-Even: <strong>' + beTxt + '</strong>. ' + saveTxt + '.';
+  }
+
+  const cliffEl = document.getElementById('spStatutoryCliffGuard');
+  if (cliffEl) {
+    let cBg = '#ecfdf5', cBd = '#a7f3d0', cCol = '#065f46', cHtml = '';
+    if (m.headcount >= 20 && m.epfMode === 'exempt_0') {
+      cBg = '#fef2f2'; cBd = '#fecaca'; cCol = '#991b1b';
+      cHtml = '<strong>10-Staff ESIC &amp; 20-Staff EPF Cliff Guard (COMPLIANCE ALERT):</strong>&nbsp;' +
+        'At <strong>' + escapeHtml(String(m.headcount)) + ' staff</strong>, 13% employer EPF is mandatory. Selecting 0% Exempt understates payroll by <strong>' +
+        escapeHtml(stpFmtInr(m.projectedEpfJumpAt20)) + '/mo</strong> (' + escapeHtml(stpFmtInr(m.projectedEpfJumpAt20 * 12)) + '/yr), requiring <strong>+' +
+        escapeHtml(stpFmtInr(m.cliffRevNeeded)) + '/mo</strong> in extra sales at ' + escapeHtml(String(m.grossMarginPct)) + '% margin.';
+    } else if (m.headcount < 10) {
+      cBg = m.esicCliffGap <= 2 ? '#fffbeb' : '#eff6ff';
+      cBd = m.esicCliffGap <= 2 ? '#fde68a' : '#bfdbfe';
+      cCol = m.esicCliffGap <= 2 ? '#92400e' : '#1e3a8a';
+      cHtml = '<strong>10-Staff ESIC &amp; 20-Staff EPF Cliff Guard (' + escapeHtml(String(m.esicCliffGap)) + ' hire' + (m.esicCliffGap === 1 ? '' : 's') + ' to ESIC):</strong>&nbsp;' +
+        'Crossing 10 staff triggers 3.25% employer ESIC (~<strong>' + escapeHtml(stpFmtInr(m.projectedEsicAt10)) + '/mo</strong> across eligible &le;&#8377;21k staff); crossing 20 staff (' +
+        escapeHtml(String(m.epfCliffGap)) + ' hires away) triggers <strong>+' + escapeHtml(stpFmtInr(m.projectedEpfJumpAt20)) + '/mo</strong> (' +
+        escapeHtml(stpFmtInr(m.projectedEpfJumpAt20 * 12)) + '/yr) EPF load.';
+    } else if (m.headcount < 20 && m.epfMode === 'exempt_0') {
+      cBg = m.epfCliffGap <= 2 ? '#fef2f2' : '#fffbeb';
+      cBd = m.epfCliffGap <= 2 ? '#fecaca' : '#fde68a';
+      cCol = m.epfCliffGap <= 2 ? '#991b1b' : '#92400e';
+      cHtml = '<strong>10-Staff ESIC &amp; 20-Staff EPF Cliff Guard (' + escapeHtml(String(m.epfCliffGap)) + ' hire' + (m.epfCliffGap === 1 ? '' : 's') + ' to EPF):</strong>&nbsp;' +
+        'Crossing 20 staff triggers mandatory 13% employer EPF across all 20 employees (<strong>+' + escapeHtml(stpFmtInr(m.projectedEpfJumpAt20)) + '/mo</strong> or ' +
+        escapeHtml(stpFmtInr(m.projectedEpfJumpAt20 * 12)) + '/yr), needing <strong>+' + escapeHtml(stpFmtInr(m.cliffRevNeeded)) + '/mo</strong> extra revenue at ' +
+        escapeHtml(String(m.grossMarginPct)) + '% margin.';
+    } else {
+      const totalStat = m.epfMonthly + m.esicMonthly;
+      cHtml = '<strong>10-Staff ESIC &amp; 20-Staff EPF Cliff Guard (STATUTORY COVERED):</strong>&nbsp;' +
+        'Employer EPF + ESIC are budgeted at <strong>' + escapeHtml(stpFmtInr(totalStat)) + '/mo</strong> (' +
+        escapeHtml(stpFmtInr(totalStat * 12)) + '/yr, or ' + escapeHtml(stpFmtInr(totalStat / m.headcount)) + '/staff/mo).';
+    }
+    cliffEl.style.background = cBg;
+    cliffEl.style.borderColor = cBd;
+    cliffEl.style.color = cCol;
+    cliffEl.innerHTML = cHtml;
   }
 }
 
@@ -10383,7 +10429,8 @@ function buildStaffPulseBriefText(m) {
     'Revenue per Employee: ' + stpFmtInr(m.revPerEmployee) + '/mo',
     'New-Hire Break-Even (' + stpFmtInr(m.newHireCtc) + '/mo CTC @ ' + m.grossMarginPct + '% GM): +' + stpFmtInr(m.extraRevNeeded) + '/mo (+' + m.extraOrdersNeeded + ' orders/mo)',
     'FT vs Retainer (Sec 194J 10% TDS / 18% GST): FT ' + stpFmtInr(m.newHireCtc) + '/mo (+~' + stpFmtInr(m.annualGratuityReserve) + '/yr Gratuity) vs Retainer ' + stpFmtInr(m.retainerNetCost) + '/mo (' + (m.gstItc ? 'GST ITC recovered' : 'no GST ITC') + ') -> ' + retDeltaTxt,
-    'Overtime / Per-Order Bonus vs Temp Packer: ' + stpFmtInr(m.monthlyIncentiveCost) + '/mo (' + stpFmtInr(m.perOrderIncentiveCost) + ' @ ' + stpFmtInr(m.incentivePerOrder) + '/order + ' + stpFmtInr(m.overtimeCost) + ' OT @ ' + m.overtimePct + '%) vs Temp ' + stpFmtInr(m.tempStaffCost) + '/mo (Break-even ' + beOrdersTxt + ') -> ' + m.otVsTempVerdict
+    'Overtime / Per-Order Bonus vs Temp Packer: ' + stpFmtInr(m.monthlyIncentiveCost) + '/mo (' + stpFmtInr(m.perOrderIncentiveCost) + ' @ ' + stpFmtInr(m.incentivePerOrder) + '/order + ' + stpFmtInr(m.overtimeCost) + ' OT @ ' + m.overtimePct + '%) vs Temp ' + stpFmtInr(m.tempStaffCost) + '/mo (Break-even ' + beOrdersTxt + ') -> ' + m.otVsTempVerdict,
+    '10-Staff ESIC / 20-Staff EPF Cliff: ' + (m.headcount < 10 ? m.esicCliffGap + ' hires to ESIC; ' + m.epfCliffGap + ' to EPF (+' + stpFmtInr(m.projectedEpfJumpAt20) + '/mo)' : (m.headcount < 20 && m.epfMode === 'exempt_0' ? m.epfCliffGap + ' hires to 20-staff EPF cliff (+' + stpFmtInr(m.projectedEpfJumpAt20) + '/mo)' : 'EPF+ESIC budgeted @ ' + stpFmtInr(m.epfMonthly + m.esicMonthly) + '/mo'))
   ].join('\n');
 }
 
