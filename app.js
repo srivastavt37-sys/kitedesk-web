@@ -5526,6 +5526,22 @@ function calcCashPulse() {
     }
   }
 
+  const msme43El = document.getElementById('cp43bhGuard');
+  if (msme43El) {
+    const msmeSpend = Math.max(0, parseFloat(document.getElementById('cpMsmeSpend')?.value) || 0);
+    const msmeTaxRisk = Math.round(msmeSpend * 0.25);
+    if (msmeSpend <= 0) {
+      msme43El.textContent = 'No MSME payables entered';
+      msme43El.style.color = 'var(--muted, #64748b)';
+    } else if (m.balance30 < msmeSpend) {
+      msme43El.textContent = 'Shortfall Risk: Day-30 (' + cpFmtInr(m.balance30) + ') < ' + cpFmtInr(msmeSpend) + ' MSME bills (>' + '45d adds ' + cpFmtInr(msmeTaxRisk) + ' Sec 43B(h) tax!)';
+      msme43El.style.color = 'var(--danger, #dc2626)';
+    } else {
+      msme43El.textContent = 'Covered (' + cpFmtInr(msmeTaxRisk) + ' 25% tax risk avoided if paid <=45d)';
+      msme43El.style.color = 'var(--success, #059669)';
+    }
+  }
+
   const b30El = document.getElementById('cpBalance30');
   if (b30El) b30El.textContent = cpFmtInr(m.balance30);
   const b60El = document.getElementById('cpBalance60');
