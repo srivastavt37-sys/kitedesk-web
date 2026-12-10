@@ -148,6 +148,11 @@
               <input type="number" class="mono-input" id="spAirFreightExtra" value="55" min="0" step="5" oninput="calcStockPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label style="grid-column: 1 / -1;">Remaining Batch Shelf Life / Season Window (Days, 0 = Non-Perishable)
+              <input type="number" class="mono-input" id="spShelfLifeDays" value="180" min="0" max="1095" step="5" oninput="calcStockPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Includes factory price, inward freight &amp; packaging. MOQ break-even weighs bulk savings against an 18% p.a. working-capital cost.</p>
         </div>
 
@@ -171,10 +176,13 @@
             <div style="width:100%;"><span>MOQ Discount vs Capital Cost</span><strong id="spMoqVerdict">--</strong></div>
           </div>
 
-          <div id="spDeadStockGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
-          <div id="spSplitPoGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;display:flex;flex-wrap:wrap;gap:4px 10px;overflow-wrap:anywhere;"></div>
-          <div id="spStockoutAirGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
-          <div id="spLeadTimeRiskGuard" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);font-size:0.84rem;line-height:1.45;"></div>
+          <div class="sp-guard-stack">
+            <div id="spExpiryWriteOffGuard" class="sp-guard-card"></div>
+            <div id="spDeadStockGuard" class="sp-guard-card"></div>
+            <div id="spSplitPoGuard" class="sp-guard-card"></div>
+            <div id="spStockoutAirGuard" class="sp-guard-card"></div>
+            <div id="spLeadTimeRiskGuard" class="sp-guard-card"></div>
+          </div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyStockPulsePoBrief(this)">Copy Supplier PO Brief</button>
@@ -276,9 +284,9 @@
 
   <script>
     const STOCKPULSE_PRESETS = {
-      skincare_serum:  { skuName: 'Hero Skincare Serum (30ml)', dailySales: 18, leadDays: 14, safetyDays: 7,  currentStock: 320, unitCost: 240, moqUnits: 600, moqDiscountPct: 8,  unitMargin: 320, airFreightExtra: 55 },
-      festive_apparel: { skuName: 'Festive Kurta Set',          dailySales: 12, leadDays: 21, safetyDays: 10, delayBufferDays: 7, currentStock: 420, unitCost: 520, moqUnits: 400, moqDiscountPct: 10, unitMargin: 640, airFreightExtra: 110 },
-      kirana_fast:     { skuName: 'Cold-Pressed Mustard Oil 1L',dailySales: 45, leadDays: 3,  safetyDays: 3, delayBufferDays: 2,  delayBufferDays: 2,  currentStock: 210, unitCost: 145, moqUnits: 500, moqDiscountPct: 5,  unitMargin: 42,  airFreightExtra: 48 }
+      skincare_serum:  { skuName: 'Hero Skincare Serum (30ml)',  dailySales: 18, leadDays: 14, safetyDays: 7,  delayBufferDays: 5, currentStock: 320, unitCost: 240, moqUnits: 600, moqDiscountPct: 8,  unitMargin: 320, airFreightExtra: 55,  shelfLifeDays: 180 },
+      festive_apparel: { skuName: 'Festive Kurta Set',           dailySales: 12, leadDays: 21, safetyDays: 10, delayBufferDays: 7, currentStock: 420, unitCost: 520, moqUnits: 400, moqDiscountPct: 10, unitMargin: 640, airFreightExtra: 110, shelfLifeDays: 90 },
+      kirana_fast:     { skuName: 'Cold-Pressed Mustard Oil 1L', dailySales: 45, leadDays: 3,  safetyDays: 3,  delayBufferDays: 2, currentStock: 210, unitCost: 145, moqUnits: 500, moqDiscountPct: 5,  unitMargin: 42,  airFreightExtra: 48,  shelfLifeDays: 60 }
     };
 
     function applyStockPulsePreset(key, btnEl) {
@@ -297,6 +305,7 @@
       if (document.getElementById('spMoqDiscountPct')) document.getElementById('spMoqDiscountPct').value = p.moqDiscountPct;
       if (document.getElementById('spUnitMargin')) document.getElementById('spUnitMargin').value = p.unitMargin;
       if (document.getElementById('spAirFreightExtra')) document.getElementById('spAirFreightExtra').value = p.airFreightExtra;
+      if (document.getElementById('spShelfLifeDays')) document.getElementById('spShelfLifeDays').value = p.shelfLifeDays ?? 180;
 
       document.querySelectorAll('.sp-preset-btn').forEach(function(b) {
         b.classList.remove('active');

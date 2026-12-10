@@ -5971,8 +5971,40 @@ function computeStockPulseMetrics() {
     leadTimeRiskVerdict = uncoveredSlipDays > 0 ? 'EXPOSED' : 'COVERED';
   }
 
+  const shelfLifeDays = spSafeNum('spShelfLifeDays', 0);
+  const receivingCutoffDays = shelfLifeDays > 0
+    ? (shelfLifeDays >= 60 ? 30 : Math.floor(shelfLifeDays * 0.25))
+    : 0;
+  const sellableDays = shelfLifeDays > 0 ? Math.max(0, shelfLifeDays - receivingCutoffDays) : 0;
+  const maxSellableUnits = shelfLifeDays > 0 ? Math.floor(dailySales * sellableDays) : 0;
+  const projectedBatchUnits = currentStock + reorderQty;
+  const expiryAtRiskUnits = shelfLifeDays > 0 ? Math.max(0, projectedBatchUnits - maxSellableUnits) : 0;
+  const expiryWriteOffInr = Math.round(expiryAtRiskUnits * unitCost);
+  const maxSafePoUnits = shelfLifeDays > 0 ? Math.max(0, maxSellableUnits - currentStock) : reorderQty;
+  const moqExpiryRiskUnits = (shelfLifeDays > 0 && moqUnits > 0)
+    ? Math.max(0, (currentStock + moqUnits) - maxSellableUnits)
+    : 0;
+  const moqExpiryWriteOffInr = Math.round(moqExpiryRiskUnits * unitCost);
+  let expiryVerdict = 'NON-PERISHABLE';
+  if (shelfLifeDays > 0) {
+    if (expiryAtRiskUnits > 0) expiryVerdict = 'EXPIRY WRITE-OFF RISK';
+    else if (moqExpiryRiskUnits > 0) expiryVerdict = 'PO SAFE · MOQ OVER-EXPOSED';
+    else expiryVerdict = 'SHELF-LIFE SAFE';
+  }
+
   return {
     skuName,
+    shelfLifeDays,
+    receivingCutoffDays,
+    sellableDays,
+    maxSellableUnits,
+    projectedBatchUnits,
+    expiryAtRiskUnits,
+    expiryWriteOffInr,
+    maxSafePoUnits,
+    moqExpiryRiskUnits,
+    moqExpiryWriteOffInr,
+    expiryVerdict,
     delayBufferDays,
     worstCaseLeadDays,
     extraBufferUnits,
@@ -6093,6 +6125,28 @@ function calcStockPulse() {
     moqEl.style.color = m.moqTone === 'good'
       ? '#059669'
       : (m.moqTone === 'warn' ? '#b45309' : '#475569');
+  }
+
+  const expiryGuardEl = document.getElementById('spExpiryWriteOffGuard');
+  if (expiryGuardEl) {
+    if (m.shelfLifeDays <= 0) {
+      expiryGuardEl.style.borderColor = '#cbd5e1';
+      expiryGuardEl.style.background = '#f8fafc';
+      expiryGuardEl.innerHTML = `<strong>Batch Shelf-Life &amp; Expiry Write-Off Guard (NON-PERISHABLE):</strong> Enter remaining shelf life or seasonal window days to check Blinkit/Amazon 30d receiving cutoff &amp; expiry write-off risk.`;
+    } else if (m.expiryAtRiskUnits > 0) {
+      expiryGuardEl.style.borderColor = '#dc2626';
+      expiryGuardEl.style.background = '#fef2f2';
+      expiryGuardEl.innerHTML = `<strong>Batch Shelf-Life &amp; Expiry Write-Off Guard (EXPIRY WRITE-OFF RISK):</strong> After a ${escapeHtml(String(m.receivingCutoffDays))}d marketplace receiving cutoff, you have <strong>${escapeHtml(String(m.sellableDays))} sellable days</strong> (max <strong>${escapeHtml(m.maxSellableUnits.toLocaleString('en-IN'))}u</strong>). On-hand + PO (<strong>${escapeHtml(m.projectedBatchUnits.toLocaleString('en-IN'))}u</strong>) leaves <strong>${escapeHtml(m.expiryAtRiskUnits.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.expiryWriteOffInr))}) at write-off risk</strong> &mdash; cap next PO at <strong>${escapeHtml(m.maxSafePoUnits.toLocaleString('en-IN'))}u</strong>.`;
+    } else if (m.moqExpiryRiskUnits > 0) {
+      expiryGuardEl.style.borderColor = '#f59e0b';
+      expiryGuardEl.style.background = '#fffbeb';
+      expiryGuardEl.innerHTML = `<strong>Batch Shelf-Life &amp; Expiry Write-Off Guard (PO SAFE &bull; MOQ OVER-EXPOSED):</strong> Your ${escapeHtml(m.reorderQty.toLocaleString('en-IN'))}u PO clears inside the <strong>${escapeHtml(String(m.sellableDays))}d</strong> sellable window, but ordering the <strong>${escapeHtml(m.moqUnits.toLocaleString('en-IN'))}u MOQ</strong> would expose <strong>${escapeHtml(m.moqExpiryRiskUnits.toLocaleString('en-IN'))}u (${escapeHtml(spFmtInr(m.moqExpiryWriteOffInr))})</strong> past cutoff &mdash; cap PO at <strong>${escapeHtml(m.maxSafePoUnits.toLocaleString('en-IN'))}u</strong>.`;
+    } else {
+      const clearDays = m.dailySales > 0 ? (m.projectedBatchUnits / m.dailySales).toFixed(1) : '0.0';
+      expiryGuardEl.style.borderColor = '#059669';
+      expiryGuardEl.style.background = '#ecfdf5';
+      expiryGuardEl.innerHTML = `<strong>Batch Shelf-Life &amp; Expiry Write-Off Guard (SHELF-LIFE SAFE):</strong> On-hand + PO (<strong>${escapeHtml(m.projectedBatchUnits.toLocaleString('en-IN'))}u</strong>) clears in <strong>${escapeHtml(clearDays)}d</strong>, safely inside your <strong>${escapeHtml(String(m.sellableDays))}d</strong> sellable window (${escapeHtml(String(m.shelfLifeDays))}d shelf life minus ${escapeHtml(String(m.receivingCutoffDays))}d marketplace cutoff).`;
+    }
   }
 
   const deadGuardEl = document.getElementById('spDeadStockGuard');
@@ -6329,6 +6383,7 @@ function saveStockPulseWatchlist() {
     moqDiscountPct: m.moqDiscountPct,
     unitMargin: m.unitMargin,
     airFreightExtra: m.airFreightExtra,
+    shelfLifeDays: m.shelfLifeDays,
     reorderPoint: m.reorderPoint,
     stockStatus: m.stockStatus,
     savedAt: Date.now()
@@ -6358,6 +6413,7 @@ function loadStockPulseWatchlistItem(idx) {
   if (document.getElementById('spMoqDiscountPct')) document.getElementById('spMoqDiscountPct').value = item.moqDiscountPct ?? 0;
   if (document.getElementById('spUnitMargin')) document.getElementById('spUnitMargin').value = item.unitMargin ?? 320;
   if (document.getElementById('spAirFreightExtra')) document.getElementById('spAirFreightExtra').value = item.airFreightExtra ?? 55;
+  if (document.getElementById('spShelfLifeDays')) document.getElementById('spShelfLifeDays').value = item.shelfLifeDays ?? 180;
   document.querySelectorAll('.sp-preset-btn').forEach(b => b.classList.remove('active'));
   calcStockPulse();
 }
@@ -6376,7 +6432,7 @@ function exportStockPulseCsv() {
   const m = computeStockPulseMetrics();
   let list = getSavedStockPulseWatchlist();
   const rows = [
-    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)', 'Surge +45% Days Left', 'Air-Rush Bridge Units', 'Lost Margin vs Air Extra (INR)', 'Air-Rush Verdict', 'Delay Buffer (Days)', 'Extra Buffer Units', 'Buffer Cash Locked (INR)', 'Net Margin Protected (INR)'].map(escapeCsvCell).join(',')
+    ['SKU Name', 'Daily Sales', 'Lead Time (Days)', 'Safety Buffer (Days)', 'Current Stock', 'Unit Cost (INR)', 'Reorder Point (Units)', 'Days Left', 'Status', '30-Day Reorder Qty', 'PO Cash Required (INR)', 'Capital Tied in Stock (INR)', 'Surge +45% Days Left', 'Air-Rush Bridge Units', 'Lost Margin vs Air Extra (INR)', 'Air-Rush Verdict', 'Delay Buffer (Days)', 'Extra Buffer Units', 'Buffer Cash Locked (INR)', 'Net Margin Protected (INR)', 'Shelf Life (Days)', 'Max Safe PO Cap (Units)', 'Expiry Write-Off Risk (INR)'].map(escapeCsvCell).join(',')
   ];
 
   const items = list.length ? list : [m];
@@ -6412,10 +6468,17 @@ function exportStockPulseCsv() {
     const exBufUnits = dSales > 0 ? Math.ceil(dSales * dBufDays) : 0;
     const bufCash = Math.round(exBufUnits * uCost);
     const netProt = Math.round(exBufUnits * uMargin) - Math.round(bufCash * (0.18 / 365) * 30);
+    const sLife = Number(item.shelfLifeDays ?? 180) || 0;
+    const rCut = sLife > 0 ? (sLife >= 60 ? 30 : Math.floor(sLife * 0.25)) : 0;
+    const sWin = sLife > 0 ? Math.max(0, sLife - rCut) : 0;
+    const maxSell = sLife > 0 ? Math.floor(dSales * sWin) : 0;
+    const expRiskU = sLife > 0 ? Math.max(0, (cStock + rQty) - maxSell) : 0;
+    const expRiskInr = Math.round(expRiskU * uCost);
+    const maxSafeU = sLife > 0 ? Math.max(0, maxSell - cStock) : rQty;
     rows.push([
       item.skuName || 'SKU', dSales, lDays, sDays, cStock, uCost, rop, dLeft, st, rQty, poCash, capTied,
       surgeSales > 0 ? surgeDLeft.toFixed(1) : (cStock > 0 ? '999+' : '0.0'), bUnits, netSav, airVerdict,
-      dBufDays, exBufUnits, bufCash, netProt
+      dBufDays, exBufUnits, bufCash, netProt, sLife, maxSafeU, expRiskInr
     ].map(escapeCsvCell).join(','));
   });
 
@@ -6445,6 +6508,7 @@ function buildStockPulsePoBriefText(m) {
     'Staggered 60/40 PO Split: ' + m.splitSummary,
     'Festive +45% Surge & Air-Rush Guard: ' + m.airRushVerdict + ' — ' + m.airRushSummary,
     'Lead-Time Variance Guard (+' + m.delayBufferDays + 'd slip -> ' + m.worstCaseLeadDays + 'd worst-case): ' + m.extraBufferUnits.toLocaleString('en-IN') + ' extra buffer units (' + spFmtInr(m.bufferCashLocked) + ' cash locked) protects ' + spFmtInr(m.netMarginProtected) + ' net margin vs unhedged stockout (' + m.leadTimeRiskVerdict + ')',
+    'Shelf-Life & Expiry Guard (' + m.shelfLifeDays + 'd shelf / ' + m.sellableDays + 'd sellable): ' + m.expiryVerdict + ' | Max Safe PO Cap: ' + m.maxSafePoUnits.toLocaleString('en-IN') + 'u | Write-Off Exposure: ' + spFmtInr(m.expiryWriteOffInr),
     'Please confirm production slot and dispatch ETA.'
   ].join('\n');
 }
