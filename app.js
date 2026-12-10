@@ -2101,6 +2101,32 @@ function renderInvoice() {
     }
   }
 
+  const irnGuardEl = document.getElementById('bfIrnGuard');
+  if (irnGuardEl) {
+    const aatoTier = document.getElementById('bfAatoTier')?.value || 'under5cr';
+    const toGstinClean = (toGstin || '').trim().toUpperCase();
+    const isB2bValid = GSTIN_REGEX.test(toGstinClean);
+    const fmtItc = taxAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (cur === '₹' && isB2bValid && aatoTier === 'over5cr') {
+      const sec122Pen = Math.max(10000, taxAmt);
+      const fmtPen = sec122Pen.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      irnGuardEl.style.display = 'block';
+      irnGuardEl.style.background = '#fef2f2';
+      irnGuardEl.style.borderColor = '#fecaca';
+      irnGuardEl.style.color = '#991b1b';
+      irnGuardEl.innerHTML = `<strong>E-Invoice IRN &amp; Rule 48(4) B2B ITC-Lock Guard (IRN MANDATORY):</strong> Buyer GSTIN <strong>${escapeHtml(toGstinClean)}</strong> is B2B and supplier AATO is <strong>&ge; &#8377;5 Cr</strong>. Stamp a 64-char IRN &amp; signed QR via IRP before dispatch. Without IRN, Rule 48(5) voids this invoice: buyer loses <strong>${safeCur}${escapeHtml(fmtItc)}</strong> ITC (Sec 16(2)(aa)) &amp; seller risks <strong>${safeCur}${escapeHtml(fmtPen)}</strong> Sec 122(1)(i) penalty.`;
+    } else if (cur === '₹' && isB2bValid) {
+      irnGuardEl.style.display = 'block';
+      irnGuardEl.style.background = '#f8fafc';
+      irnGuardEl.style.borderColor = '#cbd5e1';
+      irnGuardEl.style.color = '#334155';
+      irnGuardEl.innerHTML = `<strong>E-Invoice IRN Guard (STANDARD B2B VALID):</strong> Supplier AATO &lt; &#8377;5 Cr &mdash; IRP IRN not required. Buyer <strong>${escapeHtml(toGstinClean)}</strong> can claim <strong>${safeCur}${escapeHtml(fmtItc)}</strong> ITC once filed in GSTR-1 by the 11th.`;
+    } else {
+      irnGuardEl.style.display = 'none';
+      irnGuardEl.textContent = '';
+    }
+  }
+
   const wordsEl = document.getElementById('prevAmountWords');
   if (wordsEl) {
     wordsEl.textContent = numberToIndianWords(total, cur);
@@ -7905,7 +7931,7 @@ function computeTaxPulseMetrics() {
   const sec234cInterestSaved = annualAdvanceTax >= 10000 ? annualAdvanceTax * 0.0505 : 0;
   const sec234bInterestSaved = annualAdvanceTax >= 10000 ? annualAdvanceTax * 0.04 : 0;
   const annual234bcSaved = sec234cInterestSaved + sec234bInterestSaved;
-  const totalTaxCash = netGstCash + advanceTaxReserve;
+  const taxAmtCash = netGstCash + advanceTaxReserve;
   const itcShieldRatio = grossOutputGst > 0 ? Math.min(100, (totalAvailableCredit / grossOutputGst) * 100) : 0;
 
   let complianceBadge = 'High Cash GST Outflow';
@@ -7952,7 +7978,7 @@ function computeTaxPulseMetrics() {
     annualAdvanceTax, quarterlyAdvanceTax, dec15Cumulative, dec15Tranche, mar15Cumulative, mar15Tranche,
     sec234cInterestSaved, sec234bInterestSaved, annual234bcSaved,
     grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
-    netGstCash, closingCredit, advanceTaxReserve, totalTaxCash, itcShieldRatio,
+    netGstCash, closingCredit, advanceTaxReserve, taxAmtCash, itcShieldRatio,
     dailySec50Interest, lateFeePerDay, penalty15Days, rule88cBuffer, safeGstBuffer,
     complianceBadge, badgeColor,
     annualSales, eInvoiceTriggered, compositionCapExceeded, mktMonthlySales, sec194oTds, gstTcs, mktCashBlock,
@@ -7973,7 +7999,7 @@ function calcTaxPulse() {
   setText('txItcShieldRatio', m.itcShieldRatio.toFixed(1) + '%');
   setText('txNetGstCash', txFmtInr(m.netGstCash));
   setText('txAdvanceTaxReserve', txFmtInr(m.advanceTaxReserve));
-  setText('txTotalTaxCash', txFmtInr(m.totalTaxCash));
+  setText('txTotalTaxCash', txFmtInr(m.taxAmtCash));
   setText('txClosingCredit', txFmtInr(m.closingCredit));
   setText('txBlockedItcAmt', txFmtInr(m.blockedItcAmt));
 
@@ -8108,7 +8134,7 @@ function calcTaxPulse() {
     if (m.netGstCash <= 0.5) {
       noteEl.textContent = 'Your claimable ITC + opening ledger fully covers Output GST, leaving ' + txFmtInr(m.closingCredit) + ' carry-forward. Ring-fence ' + txFmtInr(m.advanceTaxReserve) + ' for quarterly Advance Tax.';
     } else {
-      noteEl.textContent = 'Set aside ' + txFmtInr(m.totalTaxCash) + ' this month (' + txFmtInr(m.netGstCash) + ' GSTR-3B due by the 20th + ' + txFmtInr(m.advanceTaxReserve) + ' Advance Tax reserve). Reconcile ' + txFmtInr(m.blockedItcAmt) + ' in GSTR-2B mismatches.';
+      noteEl.textContent = 'Set aside ' + txFmtInr(m.taxAmtCash) + ' this month (' + txFmtInr(m.netGstCash) + ' GSTR-3B due by the 20th + ' + txFmtInr(m.advanceTaxReserve) + ' Advance Tax reserve). Reconcile ' + txFmtInr(m.blockedItcAmt) + ' in GSTR-2B mismatches.';
     }
   }
 }
@@ -8136,7 +8162,7 @@ function renderSavedTaxPulseBar() {
   }
   container.innerHTML = list.map((item, idx) => {
     const label = escapeHtml(item.label || 'Month Estimate');
-    const total = escapeHtml(txFmtInr(item.totalTaxCash || 0));
+    const total = escapeHtml(txFmtInr(item.taxAmtCash || 0));
     return `<span class="bf-saved-chip" onclick="loadTaxPulseEstimate(${idx})" title="Click to load estimate">${label} &bull; ${total} <button type="button" class="bf-chip-del" aria-label="Delete saved estimate" onclick="deleteTaxPulseEstimate(${idx}, event)">&times;</button></span>`;
   }).join('');
 }
@@ -8149,7 +8175,7 @@ function saveTaxPulseEstimate() {
     label: m.label, sales: m.sales, outRate: m.outRate, purchases: m.purchases,
     inRate: m.inRate, blockedPct: m.blockedPct, creditBal: m.creditBal,
     profitMargin: m.profitMargin, incomeTaxRate: m.incomeTaxRate, mktShare: m.mktShare, use44ad: m.use44adRequested,
-    totalTaxCash: Math.round(m.totalTaxCash),
+    taxAmtCash: Math.round(m.taxAmtCash),
     compVerdict: m.compVerdict, compMonthlyDelta: Math.round(m.compMonthlyDelta), compAnnualDelta: Math.round(m.compAnnualDelta),
     savedAt: Date.now()
   };
@@ -8281,7 +8307,7 @@ function buildTaxPulseBriefText(m) {
     'Eligible Purchases & Ads: ' + txFmtInr(m.purchases) + ' @ ' + m.inRate + '% (Blocked GSTR-2B: ' + m.blockedPct + '%) -> Claimable ITC: ' + txFmtInr(m.claimableItc),
     'Opening Credit Ledger: ' + txFmtInr(m.creditBal) + ' | ITC Shield Ratio: ' + m.itcShieldRatio.toFixed(1) + '% (' + m.complianceBadge + ')',
     'Net GSTR-3B Cash Payable: ' + txFmtInr(m.netGstCash) + ' | Monthly Advance Tax Reserve: ' + txFmtInr(m.advanceTaxReserve),
-    'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.totalTaxCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit),
+    'Total Monthly Tax Cash Set-Aside: ' + txFmtInr(m.taxAmtCash) + ' | Closing Credit Carry-Forward: ' + txFmtInr(m.closingCredit),
     'Annualized Sec 208 Advance Tax (' + txFmtInr(annualAdv) + '): Jun 15 (15%) ' + txFmtInr(annualAdv * 0.15) + ' | Sep 15 (45%) ' + txFmtInr(annualAdv * 0.45) + ' | Dec 15 (75%) ' + txFmtInr(annualAdv * 0.75) + ' | Mar 15 (100%) ' + txFmtInr(annualAdv)
   ,
     'Sec 44AD (6% Digital) vs Regular Books: ' + (document.getElementById('tx44adVerdict')?.textContent || ''),
