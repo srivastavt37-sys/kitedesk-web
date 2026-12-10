@@ -840,6 +840,10 @@ calcTapPingCtwaMargin();
     calcCreatorPulse();
     renderSavedCreatorPulseBar();
   }
+  if (document.getElementById("mpPrice")) {
+    calcMarketPulse();
+    renderSavedMarketPulseBar();
+  }
 });
 
 /* === MarginMint Saved SKU Scenarios (localStorage, max 6) === */
@@ -11796,4 +11800,350 @@ function openCreatorPulseWhatsAppBrief() {
   const m = computeCreatorPulseMetrics();
   const url = 'https://wa.me/?text=' + encodeURIComponent(buildCreatorPulseBriefText(m));
   window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+
+/* =========================================================
+   17. MarketPulse — Marketplace Commission & Settlement Lab
+   ========================================================= */
+const MARKETPULSE_PRESETS = {
+  amazon_apparel: {
+    label: "Amazon.in (₹999 Apparel)",
+    channel: "amazon",
+    price: 999,
+    gstSlab: 12,
+    cogs: 310,
+    referralPct: 16,
+    closingFee: 45,
+    shipFee: 68,
+    returnPct: 14,
+    reverseFee: 85,
+    adSpend: 65
+  },
+  flipkart_skincare: {
+    label: "Flipkart (₹799 Skincare)",
+    channel: "flipkart",
+    price: 799,
+    gstSlab: 18,
+    cogs: 210,
+    referralPct: 14,
+    closingFee: 40,
+    shipFee: 62,
+    returnPct: 10,
+    reverseFee: 78,
+    adSpend: 55
+  },
+  meesho_home: {
+    label: "Meesho (₹499 Home)",
+    channel: "meesho",
+    price: 499,
+    gstSlab: 12,
+    cogs: 165,
+    referralPct: 0,
+    closingFee: 0,
+    shipFee: 72,
+    returnPct: 18,
+    reverseFee: 90,
+    adSpend: 25
+  },
+  qcom_snack: {
+    label: "Quick Commerce (₹599 Snack)",
+    channel: "qcom",
+    price: 599,
+    gstSlab: 12,
+    cogs: 195,
+    referralPct: 26,
+    closingFee: 25,
+    shipFee: 30,
+    returnPct: 2,
+    reverseFee: 40,
+    adSpend: 45
+  },
+  d2c_shopify: {
+    label: "Own D2C (₹999 Shopify)",
+    channel: "d2c",
+    price: 999,
+    gstSlab: 12,
+    cogs: 310,
+    referralPct: 2,
+    closingFee: 0,
+    shipFee: 75,
+    returnPct: 8,
+    reverseFee: 75,
+    adSpend: 180
+  }
+};
+
+function mpFmtInr(v) {
+  const n = Number.isFinite(v) ? v : 0;
+  const sign = n < 0 ? "-" : "";
+  return sign + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+}
+
+function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee, shipFee, returnPct, reverseFee, adSpend) {
+  const safePrice = Math.max(1, Number(price) || 0);
+  const safeGst = Math.max(0, Number(gstSlab) || 0);
+  const taxableVal = safePrice / (1 + safeGst / 100);
+  const outputGst = safePrice - taxableVal;
+
+  const refFee = safePrice * (Math.max(0, Number(referralPct) || 0) / 100);
+  const fixedFee = Math.max(0, Number(closingFee) || 0);
+  const fwdShip = Math.max(0, Number(shipFee) || 0);
+  const baseFees = refFee + fixedFee + fwdShip;
+  const feeGst = baseFees * 0.18;
+
+  const isMarketplace = channel !== "d2c";
+  const gstTcs = isMarketplace ? taxableVal * 0.005 : 0;
+  const tds194o = isMarketplace ? taxableVal * 0.001 : 0;
+
+  const bankSettlement = safePrice - baseFees - feeGst - gstTcs - tds194o;
+
+  const rRate = Math.min(90, Math.max(0, Number(returnPct) || 0)) / 100;
+  const revFee = Math.max(0, Number(reverseFee) || 0);
+  // Blended return drag per delivered order = (rRate / (1 - rRate)) * (fwdShip + revFee + fixedFee * 0.5)
+  const returnDrag = rRate > 0 ? (rRate / Math.max(0.1, 1 - rRate)) * (fwdShip + revFee) : 0;
+
+  const ads = Math.max(0, Number(adSpend) || 0);
+  const cogsVal = Math.max(0, Number(cogs) || 0);
+
+  // Note: feeGst is available as ITC for GST-registered sellers, while outputGst is payable
+  const netProfit = taxableVal - cogsVal - baseFees - returnDrag - ads;
+  const netMarginPct = (netProfit / safePrice) * 100;
+  const totalFeeLoad = baseFees + feeGst;
+
+  const varCostRatio = (Math.max(0, Number(referralPct) || 0) / 100) * 1.0 + (safeGst / (100 + safeGst));
+  const fixedCosts = cogsVal + fixedFee + fwdShip + returnDrag + ads;
+  const denom = Math.max(0.05, 1 - varCostRatio);
+  const breakEvenPrice = fixedCosts / denom;
+
+  return {
+    price: safePrice,
+    taxableVal,
+    outputGst,
+    refFee,
+    fixedFee,
+    fwdShip,
+    baseFees,
+    feeGst,
+    gstTcs,
+    tds194o,
+    bankSettlement,
+    settlementPct: (bankSettlement / safePrice) * 100,
+    returnDrag,
+    ads,
+    cogsVal,
+    netProfit,
+    netMarginPct,
+    totalFeeLoad,
+    feeLoadPct: (totalFeeLoad / safePrice) * 100,
+    breakEvenPrice
+  };
+}
+
+function getMarketPulseInputs() {
+  return {
+    label: (document.getElementById("mpLabel")?.value || "Marketplace SKU").trim(),
+    channel: document.getElementById("mpChannel")?.value || "amazon",
+    price: parseFloat(document.getElementById("mpPrice")?.value) || 0,
+    gstSlab: parseFloat(document.getElementById("mpGstSlab")?.value) || 0,
+    cogs: parseFloat(document.getElementById("mpCogs")?.value) || 0,
+    referralPct: parseFloat(document.getElementById("mpReferralPct")?.value) || 0,
+    closingFee: parseFloat(document.getElementById("mpClosingFee")?.value) || 0,
+    shipFee: parseFloat(document.getElementById("mpShipFee")?.value) || 0,
+    returnPct: parseFloat(document.getElementById("mpReturnPct")?.value) || 0,
+    reverseFee: parseFloat(document.getElementById("mpReverseFee")?.value) || 0,
+    adSpend: parseFloat(document.getElementById("mpAdSpend")?.value) || 0
+  };
+}
+
+function calcMarketPulse() {
+  const inp = getMarketPulseInputs();
+  const m = mpComputeChannel(
+    inp.price, inp.gstSlab, inp.cogs, inp.channel,
+    inp.referralPct, inp.closingFee, inp.shipFee,
+    inp.returnPct, inp.reverseFee, inp.adSpend
+  );
+
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setTxt("mpNetSettlement", mpFmtInr(m.bankSettlement));
+  setTxt("mpSettlementPct", m.settlementPct.toFixed(1) + "% of MRP");
+  setTxt("mpNetProfit", mpFmtInr(m.netProfit));
+  setTxt("mpNetMargin", m.netMarginPct.toFixed(1) + "% net margin");
+  setTxt("mpTotalFeeLoad", mpFmtInr(m.totalFeeLoad));
+  setTxt("mpFeePctSub", m.feeLoadPct.toFixed(1) + "% of selling price");
+  setTxt("mpReturnDrag", mpFmtInr(m.returnDrag));
+  setTxt("mpBreakEvenPrice", "Break-even: " + mpFmtInr(m.breakEvenPrice));
+
+  const box = document.getElementById("mpBreakdownBox");
+  if (box) {
+    box.innerHTML = [
+      `<div><span>Taxable Revenue (Excl. ${escapeHtml(String(inp.gstSlab))}% GST)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.taxableVal))}</strong></div>`,
+      `<div><span>Output GST Payable</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.outputGst))}</strong></div>`,
+      `<div><span>Referral + Closing + Forward Ship</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.baseFees))}</strong></div>`,
+      `<div><span>18% GST on Platform Fees (ITC Eligible)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.feeGst))}</strong></div>`,
+      `<div><span>0.5% GST TCS + 0.1% Sec 194-O TDS</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.gstTcs + m.tds194o))}</strong></div>`,
+      `<div><span>COGS + Ads + Return Drag</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.cogsVal + m.ads + m.returnDrag))}</strong></div>`
+    ].join("");
+  }
+
+  const verdictEl = document.getElementById("mpVerdictBox");
+  if (verdictEl) {
+    const cls = m.netProfit >= 80 ? "ok" : (m.netProfit > 0 ? "warn" : "danger");
+    const msg = m.netProfit >= 80
+      ? `Healthy Unit Economics: ${mpFmtInr(m.netProfit)} net profit (${m.netMarginPct.toFixed(1)}%) after GST, fees, return drag, and ads.`
+      : m.netProfit > 0
+        ? `Thin Margin Alert: Only ${mpFmtInr(m.netProfit)} (${m.netMarginPct.toFixed(1)}%) left per order. Raise price above ${mpFmtInr(m.breakEvenPrice * 1.15)} or trim ACoS/returns.`
+        : `Loss-Making SKU: Losing ${mpFmtInr(Math.abs(m.netProfit))} per delivered order. Minimum break-even MRP is ${mpFmtInr(m.breakEvenPrice)}.`;
+    verdictEl.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>`;
+  }
+
+  const cmpBody = document.getElementById("mpCompareBody");
+  if (cmpBody) {
+    const benchmarks = [
+      { name: "Amazon.in", ch: "amazon", ref: 16, fix: 45, ship: 68, ret: 14, rev: 85, ads: inp.adSpend },
+      { name: "Flipkart", ch: "flipkart", ref: 14, fix: 40, ship: 62, ret: 12, rev: 78, ads: inp.adSpend },
+      { name: "Meesho (0% Comm)", ch: "meesho", ref: 0, fix: 0, ship: 72, ret: 18, rev: 90, ads: inp.adSpend },
+      { name: "Quick Commerce", ch: "qcom", ref: 26, fix: 25, ship: 30, ret: 2, rev: 40, ads: inp.adSpend },
+      { name: "Own D2C Site", ch: "d2c", ref: 2, fix: 0, ship: 75, ret: 8, rev: 75, ads: inp.adSpend }
+    ];
+    cmpBody.innerHTML = benchmarks.map(b => {
+      const bm = mpComputeChannel(inp.price, inp.gstSlab, inp.cogs, b.ch, b.ref, b.fix, b.ship, b.ret, b.rev, b.ads);
+      const isCur = b.ch === inp.channel;
+      return `<tr${isCur ? ' class="row-highlight"' : ""}>
+        <td><strong>${escapeHtml(b.name)}</strong>${isCur ? ' <span class="mini-badge">Selected</span>' : ""}</td>
+        <td class="mono-text">${escapeHtml(mpFmtInr(bm.baseFees))}</td>
+        <td class="mono-text">${escapeHtml(mpFmtInr(bm.feeGst))}</td>
+        <td class="mono-text">${escapeHtml(mpFmtInr(bm.gstTcs + bm.tds194o))}</td>
+        <td class="mono-text">${escapeHtml(mpFmtInr(bm.bankSettlement))}</td>
+        <td class="mono-text"><strong>${escapeHtml(mpFmtInr(bm.netProfit))}</strong> (${bm.netMarginPct.toFixed(1)}%)</td>
+      </tr>`;
+    }).join("");
+  }
+}
+
+function applyMarketPulsePreset(key, btn) {
+  const p = MARKETPULSE_PRESETS[key];
+  if (!p) return;
+  document.querySelectorAll(".mp-preset-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+  setVal("mpLabel", p.label);
+  setVal("mpChannel", p.channel);
+  setVal("mpPrice", p.price);
+  setVal("mpGstSlab", p.gstSlab);
+  setVal("mpCogs", p.cogs);
+  setVal("mpReferralPct", p.referralPct);
+  setVal("mpClosingFee", p.closingFee);
+  setVal("mpShipFee", p.shipFee);
+  setVal("mpReturnPct", p.returnPct);
+  setVal("mpReverseFee", p.reverseFee);
+  setVal("mpAdSpend", p.adSpend);
+  calcMarketPulse();
+}
+
+function getMarketPulseSaved() {
+  try {
+    return JSON.parse(localStorage.getItem("kitedesk_marketpulse_v1") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function renderSavedMarketPulseBar() {
+  const listEl = document.getElementById("mpSavedList");
+  const clearBtn = document.getElementById("mpClearSavedBtn");
+  if (!listEl) return;
+  const saved = getMarketPulseSaved();
+  if (clearBtn) clearBtn.style.display = saved.length ? "inline-flex" : "none";
+  if (!saved.length) {
+    listEl.innerHTML = '<span class="muted" style="font-size:12px;">No saved SKUs yet.</span>';
+    return;
+  }
+  listEl.innerHTML = saved.map((s, idx) =>
+    `<button type="button" class="chip" onclick="loadMarketPulseScenario(${idx})">${escapeHtml(s.label || "SKU")} (${escapeHtml(mpFmtInr(s.price))})</button>`
+  ).join("");
+}
+
+function saveMarketPulseScenario() {
+  const inp = getMarketPulseInputs();
+  const saved = getMarketPulseSaved().filter(s => s.label !== inp.label);
+  saved.unshift(inp);
+  localStorage.setItem("kitedesk_marketpulse_v1", JSON.stringify(saved.slice(0, 6)));
+  renderSavedMarketPulseBar();
+}
+
+function loadMarketPulseScenario(idx) {
+  const saved = getMarketPulseSaved();
+  const s = saved[idx];
+  if (!s) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+  setVal("mpLabel", s.label);
+  setVal("mpChannel", s.channel);
+  setVal("mpPrice", s.price);
+  setVal("mpGstSlab", s.gstSlab);
+  setVal("mpCogs", s.cogs);
+  setVal("mpReferralPct", s.referralPct);
+  setVal("mpClosingFee", s.closingFee);
+  setVal("mpShipFee", s.shipFee);
+  setVal("mpReturnPct", s.returnPct);
+  setVal("mpReverseFee", s.reverseFee);
+  setVal("mpAdSpend", s.adSpend);
+  calcMarketPulse();
+}
+
+function clearMarketPulseSaved() {
+  localStorage.removeItem("kitedesk_marketpulse_v1");
+  renderSavedMarketPulseBar();
+}
+
+function buildMarketPulseBriefText() {
+  const inp = getMarketPulseInputs();
+  const m = mpComputeChannel(
+    inp.price, inp.gstSlab, inp.cogs, inp.channel,
+    inp.referralPct, inp.closingFee, inp.shipFee,
+    inp.returnPct, inp.reverseFee, inp.adSpend
+  );
+  return [
+    `Marketplace Settlement Brief — ${inp.label} (MarketPulse by KiteDesk)`,
+    `MRP: ${mpFmtInr(m.price)} (${inp.gstSlab}% GST) | COGS: ${mpFmtInr(m.cogsVal)} | Ads: ${mpFmtInr(m.ads)}`,
+    `Fees (Ref + Fixed + Ship): ${mpFmtInr(m.baseFees)} + 18% GST ${mpFmtInr(m.feeGst)} | TCS+194O: ${mpFmtInr(m.gstTcs + m.tds194o)}`,
+    `Net Bank Settlement: ${mpFmtInr(m.bankSettlement)} (${m.settlementPct.toFixed(1)}% of MRP)`,
+    `Blended Return Drag: ${mpFmtInr(m.returnDrag)} | True Net Profit: ${mpFmtInr(m.netProfit)} (${m.netMarginPct.toFixed(1)}%)`,
+    `Run live: https://srivastavt37-sys.github.io/kitedesk-web/marketpulse.html`
+  ].join("\n");
+}
+
+function copyMarketPulseBrief(btn) {
+  copyWithFallback(buildMarketPulseBriefText(), btn);
+}
+
+function openMarketPulseWhatsAppBrief() {
+  const url = "https://wa.me/?text=" + encodeURIComponent(buildMarketPulseBriefText());
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function exportMarketPulseCsv() {
+  const saved = getMarketPulseSaved();
+  const rows = saved.length ? saved : [getMarketPulseInputs()];
+  const headers = ["Label", "Channel", "MRP", "GST%", "COGS", "Referral%", "ClosingFee", "ForwardShip", "Return%", "ReverseFee", "Ads", "BankSettlement", "TrueNetProfit", "NetMargin%"];
+  const lines = [headers.join(",")];
+  rows.forEach(r => {
+    const m = mpComputeChannel(r.price, r.gstSlab, r.cogs, r.channel, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend);
+    lines.push([
+      r.label, r.channel, r.price, r.gstSlab, r.cogs, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend,
+      Math.round(m.bankSettlement), Math.round(m.netProfit), m.netMarginPct.toFixed(1)
+    ].map(csvEscape).join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kitedesk-marketpulse-settlement.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>MarketPulse by KiteDesk &mdash; Amazon, Flipkart, Meesho &amp; Quick-Commerce Settlement Calculator</title>
+  <meta name="description" content="Free 100% client-side Indian Marketplace Commission, 18% Fee GST, Sec 194-O TDS, Return-Reverse &amp; Net Bank Settlement Calculator for Amazon.in, Flipkart, Meesho, Quick Commerce &amp; Direct D2C." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/marketpulse.html" />
+  <meta property="og:title" content="MarketPulse by KiteDesk — Indian Marketplace Net Settlement &amp; Commission Calculator" />
+  <meta property="og:description" content="Calculate net bank settlement, 18% GST on marketplace fees, 0.5% GST TCS, 0.1% Sec 194-O TDS, return-reverse drag, and true net profit across Amazon, Flipkart, Meesho, Quick Commerce, and D2C." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/marketpulse.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MarketPulse by KiteDesk",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (Web Browser)",
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/marketpulse.html",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    },
+    "description": "100% client-side Indian marketplace settlement calculator for Amazon.in, Flipkart, Meesho, Quick Commerce, and Direct D2C including 18% GST on fees, 0.5% GST TCS, 0.1% Sec 194-O TDS, and return-reverse leakage."
+  }
+  </script>
+</head>
+<body class="sub-brand-page theme-marketpulse" data-brand="marketpulse">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="marketpulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          <span>MarketPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="marketpulse.html" class="active">MarketPulse</a>
+        <a href="tools.html">Tools (17)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div>
+            <h1>MarketPulse &mdash; Marketplace Commission &amp; Net Settlement Lab</h1>
+            <p>Model referral fees, closing fees, 18% fee GST, 0.5% TCS, 0.1% Sec 194-O TDS, and return-reverse drag in &#8377;.</p>
+          </div>
+        </div>
+        <div class="sub-hero-actions" role="group" aria-label="Indian Marketplace Presets">
+          <button type="button" class="chip mp-preset-btn active" onclick="applyMarketPulsePreset('amazon_apparel', this)">Amazon.in (&#8377;999)</button>
+          <button type="button" class="chip mp-preset-btn" onclick="applyMarketPulsePreset('flipkart_skincare', this)">Flipkart (&#8377;799)</button>
+          <button type="button" class="chip mp-preset-btn" onclick="applyMarketPulsePreset('meesho_home', this)">Meesho (&#8377;499)</button>
+          <button type="button" class="chip mp-preset-btn" onclick="applyMarketPulsePreset('qcom_snack', this)">Quick Commerce (&#8377;599)</button>
+          <button type="button" class="chip mp-preset-btn" onclick="applyMarketPulsePreset('d2c_shopify', this)">Own D2C (&#8377;999)</button>
+        </div>
+      </div>
+
+      <div class="bf-history-bar" id="mpSavedBar" aria-label="Saved Marketplace Scenarios" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved SKUs</span>
+          <div id="mpSavedList" class="bf-saved-chips"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveMarketPulseScenario()">+ Save SKU</button>
+          <button type="button" id="mpClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearMarketPulseSaved()" style="display:none;">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. SKU Pricing &amp; Channel</h3>
+          <div class="form-row">
+            <label>SKU / Channel Label
+              <input type="text" id="mpLabel" value="Amazon.in (₹999 Apparel)" maxlength="56" oninput="calcMarketPulse()" />
+            </label>
+            <label>Channel
+              <select id="mpChannel" onchange="calcMarketPulse()">
+                <option value="amazon" selected>Amazon.in (FBA / Easy Ship)</option>
+                <option value="flipkart">Flipkart (FBF / Seller Fulfilled)</option>
+                <option value="meesho">Meesho (0% Commission Model)</option>
+                <option value="qcom">Quick Commerce (Blinkit / Zepto / Instamart)</option>
+                <option value="d2c">Own D2C (Shopify / WooCommerce)</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Selling Price (&#8377;, GST Incl.)
+              <input type="number" class="mono-input" id="mpPrice" value="999" min="1" step="10" oninput="calcMarketPulse()" />
+            </label>
+            <label>Product GST Slab (%)
+              <select id="mpGstSlab" onchange="calcMarketPulse()">
+                <option value="0">0% (Exempt)</option>
+                <option value="5">5% GST</option>
+                <option value="12" selected>12% GST</option>
+                <option value="18">18% GST</option>
+                <option value="28">28% GST</option>
+              </select>
+            </label>
+            <label>Landed COGS + Pack (&#8377;)
+              <input type="number" class="mono-input" id="mpCogs" value="310" min="0" step="10" oninput="calcMarketPulse()" />
+            </label>
+          </div>
+
+          <h3 style="margin-top:8px;">2. Marketplace Fees, Reverse Drag &amp; Ads</h3>
+          <div class="form-row">
+            <label>Referral / Platform Fee (%)
+              <input type="number" class="mono-input" id="mpReferralPct" value="16" min="0" max="60" step="0.5" oninput="calcMarketPulse()" />
+            </label>
+            <label>Fixed Closing / Pick-Pack (&#8377;)
+              <input type="number" class="mono-input" id="mpClosingFee" value="45" min="0" step="5" oninput="calcMarketPulse()" />
+            </label>
+            <label>Forward Ship / Weight Fee (&#8377;)
+              <input type="number" class="mono-input" id="mpShipFee" value="68" min="0" step="5" oninput="calcMarketPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Customer Return / RTO (%)
+              <input type="number" class="mono-input" id="mpReturnPct" value="14" min="0" max="75" step="1" oninput="calcMarketPulse()" />
+            </label>
+            <label>Reverse Fee per Return (&#8377;)
+              <input type="number" class="mono-input" id="mpReverseFee" value="85" min="0" step="5" oninput="calcMarketPulse()" />
+            </label>
+            <label>Marketplace Ads / ACoS (&#8377;/order)
+              <input type="number" class="mono-input" id="mpAdSpend" value="65" min="0" step="5" oninput="calcMarketPulse()" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card preview-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h3 style="margin:0;">Net Bank Settlement &amp; True Profit</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="copyMarketPulseBrief(this)">Copy Brief</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportMarketPulseCsv()">Export CSV</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openMarketPulseWhatsAppBrief()">WhatsApp Brief</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Net Bank Settlement</span>
+              <strong class="kpi-value mono-text" id="mpNetSettlement">&#8377;0</strong>
+              <span class="kpi-sub" id="mpSettlementPct">0% of MRP</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">True Net Profit / Order</span>
+              <strong class="kpi-value mono-text" id="mpNetProfit">&#8377;0</strong>
+              <span class="kpi-sub" id="mpNetMargin">0% net margin</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Fee + 18% Fee GST Load</span>
+              <strong class="kpi-value mono-text" id="mpTotalFeeLoad">&#8377;0</strong>
+              <span class="kpi-sub" id="mpFeePctSub">0% of selling price</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Blended Return Drag</span>
+              <strong class="kpi-value mono-text" id="mpReturnDrag">&#8377;0</strong>
+              <span class="kpi-sub" id="mpBreakEvenPrice">Break-even: &#8377;0</span>
+            </div>
+          </div>
+
+          <div id="mpBreakdownBox" class="breakdown-box" style="margin-bottom:14px;"></div>
+          <div id="mpVerdictBox" class="bf-compliance-stack"></div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top:22px;">
+        <h2 style="margin-top:0;">5-Channel Side-by-Side Comparison (Same Selling Price &amp; COGS)</h2>
+        <p class="muted" style="margin-bottom:12px;">Compares your current SKU price and COGS against standard Indian marketplace fee slabs (18% GST on fees, 0.5% GST TCS + 0.1% Sec 194-O TDS on marketplaces).</p>
+        <div class="table-wrap">
+          <table class="data-table" id="mpCompareTable">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Referral + Fixed</th>
+                <th>18% Fee GST</th>
+                <th>TCS + 194-O</th>
+                <th>Bank Settlement</th>
+                <th>True Net Profit</th>
+              </tr>
+            </thead>
+            <tbody id="mpCompareBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+        <p class="muted">Zero-backend web utilities &amp; daily growth playbooks for Indian D2C sellers, creators, and freelancers.</p>
+      </div>
+      <div>
+        <h4>Core Tools</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp Links &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; COD</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; SEO &amp; Ad Copy</a></li>
+          <li><a href="marketpulse.html">MarketPulse &mdash; Marketplace Settlement</a></li>
+          <li><a href="creatorpulse.html">CreatorPulse &mdash; Influencer &amp; UGC ROI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio &amp; Legal</h4>
+        <ul>
+          <li><a href="tools.html">All 17 Tools</a></li>
+          <li><a href="journal.html">Growth Journal</a></li>
+          <li><a href="about.html">About Studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio &middot; Built by Twjas Srivastava</span>
+      <span>100% Client-Side &middot; Zero Server Tracking</span>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

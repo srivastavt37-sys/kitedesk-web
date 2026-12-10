@@ -1500,3 +1500,30 @@ input:focus, select:focus, textarea:focus {
   overflow-wrap: anywhere;
   color: var(--ink-secondary, #334155);
 }
+
+/* === MarketPulse Sub-Brand & 20-Article Mobile Refinement === */
+body.theme-marketpulse {
+  --brand-primary: #4f46e5;
+  --brand-accent: #3730a3;
+}
+body.theme-marketpulse .brand-mark {
+  background: #4f46e5;
+}
+.subbrand-card.is-marketpulse .subbrand-icon {
+  background: rgba(79, 70, 229, 0.12);
+  color: #4f46e5;
+}
+html, body {
+  overflow-x: clip;
+}
+.tool-layout > *,
+.kpi-grid > *,
+.form-row > *,
+.cards-5 > * {
+  min-width: 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
