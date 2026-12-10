@@ -6850,6 +6850,24 @@ function calcAdPulse() {
     }
   }
 
+  const gstCashEl = document.getElementById('apGstCashGuard');
+  if (gstCashEl) {
+    if (m.adSpend <= 0) {
+      gstCashEl.textContent = '18% Ad GST & RCM Cashflow Guard: Enter monthly ad spend to model upfront 18% Meta/Google GST card outflow and missing-GSTIN CPA drag.';
+      gstCashEl.style.background = '#f8fafc';
+      gstCashEl.style.borderColor = 'var(--border)';
+      gstCashEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      const adGst18 = m.adSpend * 0.18;
+      const totalCardCash = m.adSpend + adGst18;
+      const unrecoveredCpa = m.estOrders > 0 ? (totalCardCash / m.estOrders) : 0;
+      gstCashEl.innerHTML = '<strong>18% Ad GST &amp; RCM Cashflow Guard:</strong> Budget <strong>' + escapeHtml(apFmtInr(totalCardCash)) + '/mo</strong> in card/bank cash (' + escapeHtml(apFmtInr(m.adSpend)) + ' ad spend + <strong>' + escapeHtml(apFmtInr(adGst18)) + '</strong> 18% GST). Add your GSTIN in Meta/Google Billing so ITC is claimed in GSTR-3B (or pay 18% RCM cash on foreign-billed accounts) — missing GSTIN inflates true CPA from ' + escapeHtml(apFmtInr(m.blendedCpa)) + ' to <strong>' + escapeHtml(apFmtInr(unrecoveredCpa)) + '/order</strong>.';
+      gstCashEl.style.background = '#eff6ff';
+      gstCashEl.style.borderColor = '#bfdbfe';
+      gstCashEl.style.color = '#1e3a8a';
+    }
+  }
+
   const haloEl = document.getElementById('apOrganicHaloGuard');
   if (haloEl) {
     if (m.adSpend <= 0 || m.estOrders <= 0) {
