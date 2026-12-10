@@ -8057,6 +8057,26 @@ function calcTaxPulse() {
     advGuardEl.style.background = m.annualAdvanceTax >= 10000 ? '#ecfdf5' : '#f8fafc';
   }
 
+  const rule86bEl = document.getElementById('tpRule86bGuard');
+  if (rule86bEl) {
+    const rule86bApplies = m.sales > 5000000;
+    const rule86bFloor = rule86bApplies ? (m.grossOutputGst * 0.01) : 0;
+    const rule86bExtra = rule86bApplies ? Math.max(0, rule86bFloor - m.netGstCash) : 0;
+    if (!rule86bApplies) {
+      rule86bEl.textContent = 'CGST Rule 86B Guard (1% Cash GST Rule): Inactive — monthly taxable turnover (' + txFmtInr(m.sales) + ') is within the ₹50,00,000/month threshold, so 100% of output GST can be offset via valid ITC.';
+      rule86bEl.style.borderColor = 'var(--border)';
+      rule86bEl.style.background = '#f8fafc';
+    } else if (rule86bExtra > 0.5) {
+      rule86bEl.textContent = 'CGST Rule 86B Triggered (>₹50L/mo): ITC can offset max 99% of output GST (' + txFmtInr(m.grossOutputGst) + '). Keep ' + txFmtInr(rule86bFloor) + ' (1% floor) in cash — you owe ' + txFmtInr(rule86bExtra) + ' extra cash GST on the 20th despite excess ITC (unless >₹1L Income Tax/Refund exemption applies).';
+      rule86bEl.style.borderColor = '#fecaca';
+      rule86bEl.style.background = '#fef2f2';
+    } else {
+      rule86bEl.textContent = 'CGST Rule 86B Compliant (>₹50L/mo): Your net cash GST (' + txFmtInr(m.netGstCash) + ') already exceeds the 1% mandatory cash floor (' + txFmtInr(rule86bFloor) + ').';
+      rule86bEl.style.borderColor = '#a7f3d0';
+      rule86bEl.style.background = '#ecfdf5';
+    }
+  }
+
   const badgeEl = document.getElementById('txComplianceBadge');
   if (badgeEl) {
     badgeEl.textContent = m.complianceBadge;
