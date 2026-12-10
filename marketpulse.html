@@ -146,6 +146,14 @@
               <input type="number" class="mono-input" id="mpAdSpend" value="65" min="0" step="5" oninput="calcMarketPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>Seller Deal / Coupon Discount (%)
+              <input type="number" class="mono-input" id="mpDealDiscountPct" value="0" min="0" max="60" step="1" oninput="calcMarketPulse()" />
+            </label>
+            <label>Account Reserve Holdback (%)
+              <input type="number" class="mono-input" id="mpReserveHoldPct" value="0" min="0" max="50" step="1" oninput="calcMarketPulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card preview-card">

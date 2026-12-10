@@ -11880,8 +11880,10 @@ function mpFmtInr(v) {
   return sign + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
 }
 
-function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee, shipFee, returnPct, reverseFee, adSpend) {
-  const safePrice = Math.max(1, Number(price) || 0);
+function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee, shipFee, returnPct, reverseFee, adSpend, dealDiscountPct = 0, reserveHoldPct = 0) {
+  const mrp = Math.max(1, Number(price) || 0);
+  const discPct = Math.min(80, Math.max(0, Number(dealDiscountPct) || 0));
+  const safePrice = Math.max(1, mrp * (1 - discPct / 100));
   const safeGst = Math.max(0, Number(gstSlab) || 0);
   const taxableVal = safePrice / (1 + safeGst / 100);
   const outputGst = safePrice - taxableVal;
@@ -11897,27 +11899,30 @@ function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee
   const tds194o = isMarketplace ? taxableVal * 0.001 : 0;
 
   const bankSettlement = safePrice - baseFees - feeGst - gstTcs - tds194o;
+  const holdPct = isMarketplace ? Math.min(60, Math.max(0, Number(reserveHoldPct) || 0)) : 0;
+  const reserveLocked = Math.max(0, bankSettlement * (holdPct / 100));
+  const immediateCash = bankSettlement - reserveLocked;
 
   const rRate = Math.min(90, Math.max(0, Number(returnPct) || 0)) / 100;
   const revFee = Math.max(0, Number(reverseFee) || 0);
-  // Blended return drag per delivered order = (rRate / (1 - rRate)) * (fwdShip + revFee + fixedFee * 0.5)
   const returnDrag = rRate > 0 ? (rRate / Math.max(0.1, 1 - rRate)) * (fwdShip + revFee) : 0;
 
   const ads = Math.max(0, Number(adSpend) || 0);
   const cogsVal = Math.max(0, Number(cogs) || 0);
 
-  // Note: feeGst is available as ITC for GST-registered sellers, while outputGst is payable
   const netProfit = taxableVal - cogsVal - baseFees - returnDrag - ads;
   const netMarginPct = (netProfit / safePrice) * 100;
   const totalFeeLoad = baseFees + feeGst;
 
-  const varCostRatio = (Math.max(0, Number(referralPct) || 0) / 100) * 1.0 + (safeGst / (100 + safeGst));
+  const varCostRatio = (Math.max(0, Number(referralPct) || 0) / 100) + (safeGst / (100 + safeGst));
   const fixedCosts = cogsVal + fixedFee + fwdShip + returnDrag + ads;
   const denom = Math.max(0.05, 1 - varCostRatio);
   const breakEvenPrice = fixedCosts / denom;
 
   return {
+    mrp,
     price: safePrice,
+    discPct,
     taxableVal,
     outputGst,
     refFee,
@@ -11928,6 +11933,9 @@ function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee
     gstTcs,
     tds194o,
     bankSettlement,
+    reserveLocked,
+    immediateCash,
+    holdPct,
     settlementPct: (bankSettlement / safePrice) * 100,
     returnDrag,
     ads,
@@ -11952,7 +11960,9 @@ function getMarketPulseInputs() {
     shipFee: parseFloat(document.getElementById("mpShipFee")?.value) || 0,
     returnPct: parseFloat(document.getElementById("mpReturnPct")?.value) || 0,
     reverseFee: parseFloat(document.getElementById("mpReverseFee")?.value) || 0,
-    adSpend: parseFloat(document.getElementById("mpAdSpend")?.value) || 0
+    adSpend: parseFloat(document.getElementById("mpAdSpend")?.value) || 0,
+    dealDiscountPct: parseFloat(document.getElementById("mpDealDiscountPct")?.value) || 0,
+    reserveHoldPct: parseFloat(document.getElementById("mpReserveHoldPct")?.value) || 0
   };
 }
 
@@ -11961,7 +11971,8 @@ function calcMarketPulse() {
   const m = mpComputeChannel(
     inp.price, inp.gstSlab, inp.cogs, inp.channel,
     inp.referralPct, inp.closingFee, inp.shipFee,
-    inp.returnPct, inp.reverseFee, inp.adSpend
+    inp.returnPct, inp.reverseFee, inp.adSpend,
+    inp.dealDiscountPct, inp.reserveHoldPct
   );
 
   const setTxt = (id, txt) => {
@@ -11969,24 +11980,26 @@ function calcMarketPulse() {
     if (el) el.textContent = txt;
   };
   setTxt("mpNetSettlement", mpFmtInr(m.bankSettlement));
-  setTxt("mpSettlementPct", m.settlementPct.toFixed(1) + "% of MRP");
+  setTxt("mpSettlementPct", m.holdPct > 0 ? `${mpFmtInr(m.immediateCash)} cash now (${m.holdPct}% reserve)` : `${m.settlementPct.toFixed(1)}% of net price`);
   setTxt("mpNetProfit", mpFmtInr(m.netProfit));
   setTxt("mpNetMargin", m.netMarginPct.toFixed(1) + "% net margin");
   setTxt("mpTotalFeeLoad", mpFmtInr(m.totalFeeLoad));
-  setTxt("mpFeePctSub", m.feeLoadPct.toFixed(1) + "% of selling price");
+  setTxt("mpFeePctSub", m.feeLoadPct.toFixed(1) + "% of net price");
   setTxt("mpReturnDrag", mpFmtInr(m.returnDrag));
   setTxt("mpBreakEvenPrice", "Break-even: " + mpFmtInr(m.breakEvenPrice));
 
   const box = document.getElementById("mpBreakdownBox");
   if (box) {
     box.innerHTML = [
+      `<div><span>Effective Selling Price${m.discPct > 0 ? ` (After ${escapeHtml(String(m.discPct))}% Deal)` : ""}</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.price))}</strong></div>`,
       `<div><span>Taxable Revenue (Excl. ${escapeHtml(String(inp.gstSlab))}% GST)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.taxableVal))}</strong></div>`,
       `<div><span>Output GST Payable</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.outputGst))}</strong></div>`,
       `<div><span>Referral + Closing + Forward Ship</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.baseFees))}</strong></div>`,
       `<div><span>18% GST on Platform Fees (ITC Eligible)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.feeGst))}</strong></div>`,
       `<div><span>0.5% GST TCS + 0.1% Sec 194-O TDS</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.gstTcs + m.tds194o))}</strong></div>`,
+      m.holdPct > 0 ? `<div><span>Reserve Holdback (${escapeHtml(String(m.holdPct))}% Locked 14–21d)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.reserveLocked))}</strong></div>` : "",
       `<div><span>COGS + Ads + Return Drag</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.cogsVal + m.ads + m.returnDrag))}</strong></div>`
-    ].join("");
+    ].filter(Boolean).join("");
   }
 
   const verdictEl = document.getElementById("mpVerdictBox");
@@ -11995,9 +12008,12 @@ function calcMarketPulse() {
     const msg = m.netProfit >= 80
       ? `Healthy Unit Economics: ${mpFmtInr(m.netProfit)} net profit (${m.netMarginPct.toFixed(1)}%) after GST, fees, return drag, and ads.`
       : m.netProfit > 0
-        ? `Thin Margin Alert: Only ${mpFmtInr(m.netProfit)} (${m.netMarginPct.toFixed(1)}%) left per order. Raise price above ${mpFmtInr(m.breakEvenPrice * 1.15)} or trim ACoS/returns.`
-        : `Loss-Making SKU: Losing ${mpFmtInr(Math.abs(m.netProfit))} per delivered order. Minimum break-even MRP is ${mpFmtInr(m.breakEvenPrice)}.`;
-    verdictEl.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>`;
+        ? `Thin Margin Alert: Only ${mpFmtInr(m.netProfit)} (${m.netMarginPct.toFixed(1)}%) left per order. Raise price above ${mpFmtInr(m.breakEvenPrice * 1.15)} or trim deal/ACoS.`
+        : `Loss-Making SKU: Losing ${mpFmtInr(Math.abs(m.netProfit))} per delivered order. Minimum break-even net price is ${mpFmtInr(m.breakEvenPrice)}.`;
+    const holdPill = m.holdPct > 0
+      ? `<div class="bf-guard-pill warn">Reserve Holdback Guard: ${mpFmtInr(m.reserveLocked)}/order (${m.holdPct}%) is held back in marketplace reserve; immediate cash payout is ${mpFmtInr(m.immediateCash)}/order.</div>`
+      : "";
+    verdictEl.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>${holdPill}`;
   }
 
   const cmpBody = document.getElementById("mpCompareBody");
@@ -12010,7 +12026,7 @@ function calcMarketPulse() {
       { name: "Own D2C Site", ch: "d2c", ref: 2, fix: 0, ship: 75, ret: 8, rev: 75, ads: inp.adSpend }
     ];
     cmpBody.innerHTML = benchmarks.map(b => {
-      const bm = mpComputeChannel(inp.price, inp.gstSlab, inp.cogs, b.ch, b.ref, b.fix, b.ship, b.ret, b.rev, b.ads);
+      const bm = mpComputeChannel(inp.price, inp.gstSlab, inp.cogs, b.ch, b.ref, b.fix, b.ship, b.ret, b.rev, b.ads, inp.dealDiscountPct, inp.reserveHoldPct);
       const isCur = b.ch === inp.channel;
       return `<tr${isCur ? ' class="row-highlight"' : ""}>
         <td><strong>${escapeHtml(b.name)}</strong>${isCur ? ' <span class="mini-badge">Selected</span>' : ""}</td>
@@ -12041,6 +12057,8 @@ function applyMarketPulsePreset(key, btn) {
   setVal("mpReturnPct", p.returnPct);
   setVal("mpReverseFee", p.reverseFee);
   setVal("mpAdSpend", p.adSpend);
+  setVal("mpDealDiscountPct", p.dealDiscountPct || 0);
+  setVal("mpReserveHoldPct", p.reserveHoldPct || 0);
   calcMarketPulse();
 }
 
@@ -12091,6 +12109,8 @@ function loadMarketPulseScenario(idx) {
   setVal("mpReturnPct", s.returnPct);
   setVal("mpReverseFee", s.reverseFee);
   setVal("mpAdSpend", s.adSpend);
+  setVal("mpDealDiscountPct", s.dealDiscountPct || 0);
+  setVal("mpReserveHoldPct", s.reserveHoldPct || 0);
   calcMarketPulse();
 }
 
@@ -12104,13 +12124,14 @@ function buildMarketPulseBriefText() {
   const m = mpComputeChannel(
     inp.price, inp.gstSlab, inp.cogs, inp.channel,
     inp.referralPct, inp.closingFee, inp.shipFee,
-    inp.returnPct, inp.reverseFee, inp.adSpend
+    inp.returnPct, inp.reverseFee, inp.adSpend,
+    inp.dealDiscountPct, inp.reserveHoldPct
   );
   return [
     `Marketplace Settlement Brief — ${inp.label} (MarketPulse by KiteDesk)`,
-    `MRP: ${mpFmtInr(m.price)} (${inp.gstSlab}% GST) | COGS: ${mpFmtInr(m.cogsVal)} | Ads: ${mpFmtInr(m.ads)}`,
+    `Net Price: ${mpFmtInr(m.price)}${m.discPct > 0 ? ` (${m.discPct}% Deal off ${mpFmtInr(m.mrp)})` : ""} | COGS: ${mpFmtInr(m.cogsVal)} | Ads: ${mpFmtInr(m.ads)}`,
     `Fees (Ref + Fixed + Ship): ${mpFmtInr(m.baseFees)} + 18% GST ${mpFmtInr(m.feeGst)} | TCS+194O: ${mpFmtInr(m.gstTcs + m.tds194o)}`,
-    `Net Bank Settlement: ${mpFmtInr(m.bankSettlement)} (${m.settlementPct.toFixed(1)}% of MRP)`,
+    `Net Bank Settlement: ${mpFmtInr(m.bankSettlement)}${m.holdPct > 0 ? ` (${mpFmtInr(m.immediateCash)} immediate, ${mpFmtInr(m.reserveLocked)} held)` : ""}`,
     `Blended Return Drag: ${mpFmtInr(m.returnDrag)} | True Net Profit: ${mpFmtInr(m.netProfit)} (${m.netMarginPct.toFixed(1)}%)`,
     `Run live: https://srivastavt37-sys.github.io/kitedesk-web/marketpulse.html`
   ].join("\n");
@@ -12128,13 +12149,13 @@ function openMarketPulseWhatsAppBrief() {
 function exportMarketPulseCsv() {
   const saved = getMarketPulseSaved();
   const rows = saved.length ? saved : [getMarketPulseInputs()];
-  const headers = ["Label", "Channel", "MRP", "GST%", "COGS", "Referral%", "ClosingFee", "ForwardShip", "Return%", "ReverseFee", "Ads", "BankSettlement", "TrueNetProfit", "NetMargin%"];
+  const headers = ["Label", "Channel", "MRP", "Deal%", "GST%", "COGS", "Referral%", "ClosingFee", "ForwardShip", "Return%", "ReverseFee", "Ads", "Reserve%", "BankSettlement", "ImmediateCash", "TrueNetProfit", "NetMargin%"];
   const lines = [headers.join(",")];
   rows.forEach(r => {
-    const m = mpComputeChannel(r.price, r.gstSlab, r.cogs, r.channel, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend);
+    const m = mpComputeChannel(r.price, r.gstSlab, r.cogs, r.channel, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend, r.dealDiscountPct || 0, r.reserveHoldPct || 0);
     lines.push([
-      r.label, r.channel, r.price, r.gstSlab, r.cogs, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend,
-      Math.round(m.bankSettlement), Math.round(m.netProfit), m.netMarginPct.toFixed(1)
+      r.label, r.channel, r.price, r.dealDiscountPct || 0, r.gstSlab, r.cogs, r.referralPct, r.closingFee, r.shipFee, r.returnPct, r.reverseFee, r.adSpend, r.reserveHoldPct || 0,
+      Math.round(m.bankSettlement), Math.round(m.immediateCash), Math.round(m.netProfit), m.netMarginPct.toFixed(1)
     ].map(csvEscape).join(","));
   });
   const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
