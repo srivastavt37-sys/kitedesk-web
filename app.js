@@ -840,6 +840,9 @@ calcTapPingCtwaMargin();
     calcCreatorPulse();
     renderSavedCreatorPulseBar();
   }
+  if (document.getElementById("tpCodOrders")) {
+    calcTapPingCodSwitch();
+  }
   if (document.getElementById("mpPrice")) {
     calcMarketPulse();
     renderSavedMarketPulseBar();
@@ -12168,3 +12171,57 @@ function exportMarketPulseCsv() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+
+function calcTapPingCodSwitch() {
+  const ordEl = document.getElementById('tpCodOrders');
+  const rtoEl = document.getElementById('tpCodRtoPct');
+  const swEl = document.getElementById('tpCodSwitchPct');
+  const incEl = document.getElementById('tpCodIncentiveInr');
+  if (!ordEl) return;
+
+  const orders = Math.max(1, parseFloat(ordEl.value) || 0);
+  const rtoPct = Math.min(80, Math.max(0, parseFloat(rtoEl?.value) || 0));
+  const switchPct = Math.min(80, Math.max(0, parseFloat(swEl?.value) || 0));
+  const incentive = Math.max(0, parseFloat(incEl?.value) || 0);
+
+  // Meta utility/marketing confirmation message incl. 18% GST (~₹0.14 utility + ₹0.92 fallback -> ₹0.9204 blended)
+  const msgCost = Math.round(orders * 0.9204);
+  const switchedOrders = Math.round(orders * (switchPct / 100));
+  // Avoided RTOs among switched orders + ₹38 COD collection fee saved on all switched orders
+  const avoidedRtos = switchedOrders * (rtoPct / 100);
+  const rtoFreightSaved = Math.round(avoidedRtos * 145);
+  const codFeeSaved = Math.round(switchedOrders * 38);
+  const incentiveCost = Math.round(switchedOrders * incentive);
+  const netSaved = (rtoFreightSaved + codFeeSaved) - incentiveCost - msgCost;
+
+  const fmt = (n) => Math.abs(Math.round(n)).toLocaleString('en-IN');
+  const swOut = document.getElementById('tpCodSwitchedOut');
+  if (swOut) swOut.textContent = `${switchedOrders} orders`;
+  const rtoOut = document.getElementById('tpCodRtoSavedOut');
+  if (rtoOut) rtoOut.textContent = `₹${fmt(rtoFreightSaved + codFeeSaved)}`;
+  const netOut = document.getElementById('tpCodNetSavedOut');
+  if (netOut) {
+    netOut.textContent = `${netSaved >= 0 ? '+' : '-'}₹${fmt(netSaved)}`;
+    netOut.style.color = netSaved >= 0 ? '#15803d' : '#b91c1c';
+  }
+  const badge = document.getElementById('tpCodSwitchBadge');
+  if (badge) {
+    badge.textContent = netSaved >= 0 ? 'Net Positive' : 'Incentive Too High';
+    badge.style.background = netSaved >= 0 ? '#dcfce7' : '#fee2e2';
+    badge.style.color = netSaved >= 0 ? '#166534' : '#991b1b';
+  }
+  const note = document.getElementById('tpCodSwitchNote');
+  if (note) {
+    const breakEvenInc = Math.round((rtoPct / 100) * 145 + 38);
+    note.textContent = `Avoids ~${avoidedRtos.toFixed(1)} RTOs (₹145/RTO) + ₹${fmt(codFeeSaved)} COD fees minus ₹${fmt(incentiveCost)} incentives & ₹${fmt(msgCost)} WhatsApp cost. Max safe UPI incentive: ₹${breakEvenInc}/order.`;
+  }
+}
+window.calcTapPingCodSwitch = calcTapPingCodSwitch;
+
+function copyTapPingCodSwitchBrief(btn) {
+  const inc = Math.max(0, parseFloat(document.getElementById('tpCodIncentiveInr')?.value) || 50);
+  const msg = `Hi! Your COD order is confirmed. Pay via UPI right now to get an instant ₹${Math.round(inc)} discount + priority same-day dispatch. Reply YES for your UPI payment link!`;
+  copyWithFallback(msg, btn);
+}
+window.copyTapPingCodSwitchBrief = copyTapPingCodSwitchBrief;

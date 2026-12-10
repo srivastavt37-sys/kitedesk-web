@@ -317,6 +317,44 @@
                 <button type="button" id="tpCopyCartBriefBtn" class="btn btn-sm btn-outline" onclick="copyTapPingCartBrief(this)">Copy Cart Recovery Brief</button>
               </div>
             </div>
+            <div id="tpCodSwitchGuard" style="margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.84rem;color:#0f4c5c;">WhatsApp COD-to-Prepaid UPI Switch &amp; &#8377;145 RTO Guard</strong>
+                <span id="tpCodSwitchBadge" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">Net Positive</span>
+              </div>
+              <div class="tp-bc-inputs" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
+                <label style="font-size:0.74rem;margin:0;">Monthly COD Orders
+                  <input type="number" id="tpCodOrders" class="mono-input" value="400" min="1" step="10" oninput="calcTapPingCodSwitch()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">COD RTO Rate (%)
+                  <input type="number" id="tpCodRtoPct" class="mono-input" value="22" min="0" max="80" step="1" oninput="calcTapPingCodSwitch()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">UPI Switch Rate (%)
+                  <input type="number" id="tpCodSwitchPct" class="mono-input" value="18" min="0" max="80" step="1" oninput="calcTapPingCodSwitch()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+                <label style="font-size:0.74rem;margin:0;">UPI Incentive (&#8377;)
+                  <input type="number" id="tpCodIncentiveInr" class="mono-input" value="50" min="0" max="500" step="10" oninput="calcTapPingCodSwitch()" style="padding:6px 8px;font-size:0.82rem;" />
+                </label>
+              </div>
+              <div class="tp-bc-kpis" style="margin-top:8px;">
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Switched to Prepaid</div>
+                  <strong id="tpCodSwitchedOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f172a;">72 orders</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">RTO Shipping Saved</div>
+                  <strong id="tpCodRtoSavedOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#0f4c5c;">&#8377;2,297</strong>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem;">Net Monthly Impact</div>
+                  <strong id="tpCodNetSavedOut" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.84rem;color:#15803d;">-&#8377;1,671</strong>
+                </div>
+              </div>
+              <p id="tpCodSwitchNote" class="muted" style="font-size:0.74rem;margin:6px 0 0;"></p>
+              <div style="margin-top:8px;">
+                <button type="button" id="tpCopyCodSwitchBtn" class="btn btn-sm btn-outline" onclick="copyTapPingCodSwitchBrief(this)">Copy UPI Switch Message</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
