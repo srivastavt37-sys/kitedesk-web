@@ -7969,6 +7969,7 @@ function computeTaxPulseMetrics() {
   const profitMargin = Math.max(0, Math.min(100, gVal('txProfitMargin', 14)));
   const incomeTaxRate = Math.max(0, Math.min(45, gVal('txIncomeTaxRate', 25)));
   const mktShare = Math.max(0, Math.min(100, gVal('txMktShare', 35)));
+  const advPaidYtd = Math.max(0, gVal('txAdvPaidYtd', 0));
 
   const grossOutputGst = sales * (outRate / 100);
   const rawInputGst = purchases * (inRate / 100);
@@ -7989,6 +7990,8 @@ function computeTaxPulseMetrics() {
   const annualAdvanceTax = advanceTaxReserve * 12;
   const quarterlyAdvanceTax = annualAdvanceTax / 4;
   const dec15Cumulative = annualAdvanceTax * 0.75;
+  const dec15NetDueNow = Math.max(0, dec15Cumulative - advPaidYtd);
+  const q3Sec234cPenalty = annualAdvanceTax >= 10000 ? dec15NetDueNow * 0.03 : 0;
   const dec15Tranche = annualAdvanceTax * 0.30;
   const mar15Cumulative = annualAdvanceTax;
   const mar15Tranche = annualAdvanceTax * 0.25;
@@ -8039,7 +8042,7 @@ function computeTaxPulseMetrics() {
   return {
     label, sales, outRate, purchases, inRate, blockedPct, creditBal, profitMargin, incomeTaxRate, mktShare,
     use44adRequested, eligible44ad, use44adActive, effectiveMargin, regularAdvanceTaxReserve,
-    annualAdvanceTax, quarterlyAdvanceTax, dec15Cumulative, dec15Tranche, mar15Cumulative, mar15Tranche,
+    advPaidYtd, annualAdvanceTax, quarterlyAdvanceTax, dec15Cumulative, dec15NetDueNow, q3Sec234cPenalty, dec15Tranche, mar15Cumulative, mar15Tranche,
     sec234cInterestSaved, sec234bInterestSaved, annual234bcSaved,
     grossOutputGst, rawInputGst, blockedItcAmt, claimableItc, totalAvailableCredit,
     netGstCash, closingCredit, advanceTaxReserve, taxAmtCash, itcShieldRatio,
@@ -8109,7 +8112,10 @@ function calcTaxPulse() {
     const interestNote = m.annualAdvanceTax >= 10000
       ? 'Annual Sec 234B/234C interest saved: ' + txFmtInr(m.annual234bcSaved) + '/yr (' + txFmtInr(m.sec234cInterestSaved) + ' Sec 234C 5.05% + ' + txFmtInr(m.sec234bInterestSaved) + ' Sec 234B 4% Apr-Jul).'
       : 'Below ₹10,000 Sec 208 threshold — ₹0 Sec 234B/234C advance-tax interest.';
-    advGuardEl.textContent = 'Advance Tax (Sec 234B/234C) Reserve Guard [' + modeLabel + ']: Ring-fence ' + txFmtInr(m.advanceTaxReserve) + '/mo (' + txFmtInr(m.quarterlyAdvanceTax) + '/qtr). Dec 15 (75% cum.): ' + txFmtInr(m.dec15Cumulative) + ' (Q3 tranche ' + txFmtInr(m.dec15Tranche) + ') | Mar 15 (100%): ' + txFmtInr(m.mar15Cumulative) + ' (Q4 tranche ' + txFmtInr(m.mar15Tranche) + '). ' + interestNote;
+    const dec15DueNote = m.advPaidYtd > 0
+      ? 'Net Due by Dec 15 (after ' + txFmtInr(m.advPaidYtd) + ' YTD paid): ' + txFmtInr(m.dec15NetDueNow) + (m.q3Sec234cPenalty > 0 ? ' (avoids ' + txFmtInr(m.q3Sec234cPenalty) + ' Q3 Sec 234C @ 3%).' : ' (Q3 75% target met!).')
+      : 'Net Due by Dec 15: ' + txFmtInr(m.dec15NetDueNow) + (m.q3Sec234cPenalty > 0 ? ' (avoids ' + txFmtInr(m.q3Sec234cPenalty) + ' Q3 Sec 234C 1%/mo × 3 mos).' : '.');
+    advGuardEl.textContent = 'Advance Tax (Sec 234B/234C) Reserve Guard [' + modeLabel + ']: Ring-fence ' + txFmtInr(m.advanceTaxReserve) + '/mo (' + txFmtInr(m.quarterlyAdvanceTax) + '/qtr). Dec 15 (75% cum.): ' + txFmtInr(m.dec15Cumulative) + ' | ' + dec15DueNote + ' Mar 15 (100%): ' + txFmtInr(m.mar15Cumulative) + '. ' + interestNote;
     advGuardEl.style.borderColor = m.annualAdvanceTax >= 10000 ? '#a7f3d0' : 'var(--border)';
     advGuardEl.style.background = m.annualAdvanceTax >= 10000 ? '#ecfdf5' : '#f8fafc';
   }

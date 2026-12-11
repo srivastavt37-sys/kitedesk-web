@@ -62,7 +62,7 @@
         <a href="marginmint.html">MarginMint</a>
         <a href="copycraft.html">CopyCraft</a>
         <a href="taxpulse.html" class="active">TaxPulse</a>
-        <a href="tools.html">Tools (17)</a>
+        <a href="tools.html">Tools (18)</a>
         <a href="journal.html">Journal</a>
       </nav>
     </div>
@@ -143,6 +143,11 @@
             <input type="checkbox" id="txUse44ad" onchange="calcTaxPulse()" />
             <span>Model Advance Tax using Sec 44AD 6% Digital Deemed Profit (eligible up to &#8377;3 Cr/yr)</span>
           </label>
+          <div class="form-row" style="margin-top:8px;">
+            <label>Advance Tax Paid YTD (Jun + Sep, &#8377;)
+              <input type="number" class="mono-input" id="txAdvPaidYtd" value="0" min="0" step="5000" oninput="calcTaxPulse()" />
+            </label>
+          </div>
           <p class="muted" style="margin:0;">Claimable ITC reflects only GSTR-2B matched vendor &amp; Meta/Google ad invoices after your blocked/mismatched haircut. Ring-fence the total monthly tax cash before deploying into inventory or ads.</p>
         </div>
 
