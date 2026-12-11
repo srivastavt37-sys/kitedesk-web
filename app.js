@@ -855,7 +855,7 @@ const MM_FIELD_IDS = [
   'mmCur', 'mmSell', 'mmCogs', 'mmQty', 'mmShip', 'mmPack',
   'mmDeadWt', 'mmLen', 'mmWid', 'mmHgt', 'mmSlabRate',
   'mmFee', 'mmMktFee', 'mmGst', 'mmRto', 'mmRevShip', 'mmCpa',
-  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward', 'mmPromoCouponPct', 'mmPromoPrepaidPct', 'mmCodFee', 'mmCodSharePct'
+  'mmPrepaidShare', 'mmPrepaidDisc', 'mmMonthlyOrders', 'mmQcomComm', 'mmQcomInward', 'mmPromoCouponPct', 'mmPromoPrepaidPct', 'mmGiftCogs', 'mmGiftGstPct', 'mmCodFee', 'mmCodSharePct'
 ];
 
 function getSavedMarginScenarios() {
@@ -4749,6 +4749,29 @@ function calcMargin() {
     }
   }
 
+
+  const giftCogsRaw = Number(document.getElementById('mmGiftCogs')?.value);
+  const giftCogs = Number.isFinite(giftCogsRaw) ? Math.max(0, giftCogsRaw) : 0;
+  const giftGstRaw = Number(document.getElementById('mmGiftGstPct')?.value);
+  const giftGstPct = Number.isFinite(giftGstRaw) ? Math.min(28, Math.max(0, giftGstRaw)) : 18;
+  const giftItcBlocked = giftCogs * (giftGstPct / 100);
+  const giftTotalCost = giftCogs + giftItcBlocked;
+  const gwpNetProfit = promoNetUnit - giftTotalCost;
+  const gwpMonthlyItcLoss = Math.round(giftItcBlocked * monthlyOrders);
+  const gwpEl = document.getElementById('mmGwpItcGuard');
+  if (gwpEl) {
+    if (giftCogs <= 0) {
+      gwpEl.style.color = '#475569';
+      gwpEl.innerHTML = '<strong>Sec 17(5)(h) Free-Gift ITC Guard:</strong> &#8377;0 freebie COGS. Giving a &#8377;120 free gift blocks &#8377;21.60 ITC/order; billing it as a &#8377;19+ BOGO combo preserves full ITC.';
+    } else {
+      const gSign = gwpNetProfit < 0 ? '-' : '';
+      gwpEl.style.color = gwpNetProfit >= 0 ? '#92400e' : '#b91c1c';
+      gwpEl.innerHTML = '<strong>Sec 17(5)(h) Free-Gift ITC Guard:</strong> ' +
+        escapeHtml(cur + giftCogs.toFixed(0)) + ' freebie blocks <strong>' + escapeHtml(cur + giftItcBlocked.toFixed(2)) + '/order</strong> ITC (' +
+        escapeHtml(cur + gwpMonthlyItcLoss.toLocaleString('en-IN')) + '/mo) &rarr; Post-GWP net: <strong>' +
+        escapeHtml(gSign + cur + Math.abs(gwpNetProfit).toFixed(2)) + '/order</strong>. Price as a &#8377;19+ BOGO combo to keep ITC.';
+    }
+  }
   // UPI (0%) vs Card TDR (2.36% incl. GST) vs COD Collection-Fee & +25% UPI-Shift Guard
   const codFeeRaw = Number(document.getElementById('mmCodFee')?.value);
   const codFee = Number.isFinite(codFeeRaw) && codFeeRaw >= 0 ? codFeeRaw : 40;
