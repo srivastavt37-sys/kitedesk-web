@@ -167,6 +167,22 @@
               <input type="number" class="mono-input" id="ppPrepaidPct" value="5" min="0" max="25" step="1" oninput="calcPricePulse()" />
             </label>
           </div>
+          <div class="form-row" style="margin-top:10px;">
+            <label>No-Cost EMI / BNPL Fee (% + 18% GST)
+              <input type="number" class="mono-input" id="ppEmiSubventionPct" value="6.5" min="0" max="25" step="0.5" oninput="calcPricePulse()" />
+            </label>
+            <label>EMI / BNPL Min Order Floor (&#8377;)
+              <input type="number" class="mono-input" id="ppEmiMinOrder" value="999" min="0" max="50000" step="100" oninput="calcPricePulse()" />
+            </label>
+          </div>
+          <div class="form-row" style="margin-top:10px;">
+            <label>No-Cost EMI / BNPL Fee (% + 18% GST)
+              <input type="number" class="mono-input" id="ppEmiSubventionPct" value="6.5" min="0" max="25" step="0.5" oninput="calcPricePulse()" />
+            </label>
+            <label>EMI / BNPL Min Order Floor (&#8377;)
+              <input type="number" class="mono-input" id="ppEmiMinOrder" value="999" min="0" max="50000" step="100" oninput="calcPricePulse()" />
+            </label>
+          </div>
         </div>
 
         <div class="card form-card">
@@ -190,6 +206,8 @@
           <div id="ppShippingBoostGuard" style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
           <div id="ppParityGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
           <div id="ppCouponStackGuard" style="padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
+          <div id="ppEmiBnplGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
+          <div id="ppEmiBnplGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="applyCharmMrpToDiscount()">Snap Discount to Charm MRP</button>

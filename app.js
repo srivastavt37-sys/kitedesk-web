@@ -9036,7 +9036,9 @@ const PP_PRESETS = {
     mktReferralPct: 15,
     mktClosingFee: 75,
     couponPct: 10,
-    prepaidPct: 5
+    prepaidPct: 5,
+    emiSubventionPct: 6.5,
+    emiMinOrder: 999
   },
   coffee_starter: {
     label: 'Coffee Starter Pack (₹599)',
@@ -9055,7 +9057,9 @@ const PP_PRESETS = {
     mktReferralPct: 14,
     mktClosingFee: 65,
     couponPct: 8,
-    prepaidPct: 5
+    prepaidPct: 5,
+    emiSubventionPct: 4.0,
+    emiMinOrder: 999
   },
   kurta_festive: {
     label: 'Kurta Festive Combo (₹1,899)',
@@ -9074,7 +9078,9 @@ const PP_PRESETS = {
     mktReferralPct: 18,
     mktClosingFee: 95,
     couponPct: 10,
-    prepaidPct: 5
+    prepaidPct: 5,
+    emiSubventionPct: 7.5,
+    emiMinOrder: 1499
   }
 };
 
@@ -9141,6 +9147,8 @@ function computePricePulseMetrics() {
   const mktClosingFee = Math.max(0, val('ppMktClosingFee', 75));
   const couponPct = Math.max(0, Math.min(50, val('ppCouponPct', 10)));
   const prepaidPct = Math.max(0, Math.min(25, val('ppPrepaidPct', 5)));
+  const emiSubventionPct = Math.max(0, Math.min(25, val('ppEmiSubventionPct', 6.5)));
+  const emiMinOrder = Math.max(0, val('ppEmiMinOrder', 999));
 
   const single = ppCalcAtPrice(singlePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
   const bundlePrice = Math.max(1, singlePrice * bundleUnits * (1 - bundleDiscPct / 100));
@@ -9222,6 +9230,13 @@ function computePricePulseMetrics() {
     }
   }
 
+  const emiEffPct = emiSubventionPct * 1.18;
+  const emiEligible = bundlePrice >= emiMinOrder;
+  const emiFeeInr = Math.round(bundlePrice * (emiEffPct / 100));
+  const emiNetProfit = bundle.profit - emiFeeInr;
+  const emiNetMarginPct = bundlePrice > 0 ? (emiNetProfit / bundlePrice) * 100 : 0;
+  const emiSafeFloor = Math.max(1499, Math.ceil((Math.max(bundlePrice, 1200) * 1.35) / 500) * 500 - 1);
+
   return {
     label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
     bundleUnits, bundleDiscPct, targetMarginPct,
@@ -9235,6 +9250,7 @@ function computePricePulseMetrics() {
     freeShipFloor, freeShipCharm, clearsFreeShip,
     erodedDiscPct, erodedPrice, eroded, erosionDrop,
     couponPct, prepaidPct, stackedCartPrice, stacked, stackProfitDrop, maxSafeCouponPct,
+    emiSubventionPct, emiMinOrder, emiEffPct, emiEligible, emiFeeInr, emiNetProfit, emiNetMarginPct, emiSafeFloor,
     netDelta100, volGuardrailText, volGuardrailOk
   };
 }
@@ -9395,6 +9411,41 @@ function calcPricePulse() {
       '). Max safe coupon with ' + escapeHtml(String(m.prepaidPct)) + '% UPI: <strong>' +
       escapeHtml(m.maxSafeCouponPct.toFixed(1).replace('.0', '')) + '%</strong>.';
   }
+
+  const emiEl = document.getElementById('ppEmiBnplGuard');
+  if (emiEl) {
+    if (m.emiSubventionPct <= 0) {
+      emiEl.style.background = '#f0fdf4';
+      emiEl.style.borderColor = '#bbf7d0';
+      emiEl.style.color = '#14532d';
+      emiEl.innerHTML = '<strong>No-Cost EMI &amp; BNPL Subvention Guard (0% FEE):</strong> No EMI/BNPL subvention entered. Bundle keeps full <strong>' + escapeHtml(ppFmtInr(m.bundle.profit)) + '/order (' + escapeHtml(m.bundle.marginPct.toFixed(1)) + '% net)</strong>.';
+    } else if (!m.emiEligible) {
+      emiEl.style.background = '#f0fdf4';
+      emiEl.style.borderColor = '#bbf7d0';
+      emiEl.style.color = '#14532d';
+      emiEl.innerHTML = '<strong>No-Cost EMI &amp; BNPL Subvention Guard (GATED BELOW FLOOR):</strong> Bundle (' + escapeHtml(ppFmtInr(m.bundlePrice)) + ') sits below your <strong>' + escapeHtml(ppFmtInr(m.emiMinOrder)) + '</strong> EMI/BNPL minimum floor, shielding <strong>' + escapeHtml(ppFmtInr(m.emiFeeInr)) + '/order</strong> (' + escapeHtml(m.emiEffPct.toFixed(2)) + '% incl. 18% GST) from settlement erosion.';
+    } else {
+      if (m.emiNetProfit <= 0) {
+        emiEl.style.background = '#fef2f2';
+        emiEl.style.borderColor = '#fecaca';
+        emiEl.style.color = '#991b1b';
+      } else if (m.emiNetMarginPct < m.targetMarginPct) {
+        emiEl.style.background = '#fffbeb';
+        emiEl.style.borderColor = '#fde68a';
+        emiEl.style.color = '#92400e';
+      } else {
+        emiEl.style.background = '#eff6ff';
+        emiEl.style.borderColor = '#bfdbfe';
+        emiEl.style.color = '#1e3a8a';
+      }
+      const statusTxt = m.emiNetMarginPct >= m.targetMarginPct
+        ? 'Clears ' + m.targetMarginPct + '% target'
+        : 'Drops below ' + m.targetMarginPct + '% target — raise EMI floor to ' + ppFmtInr(m.emiSafeFloor) + '+';
+      emiEl.innerHTML = '<strong>No-Cost EMI &amp; BNPL Subvention Guard (' + escapeHtml(m.emiEffPct.toFixed(2)) + '% EFF. FEE):</strong> ' +
+        escapeHtml(String(m.emiSubventionPct)) + '% subvention + 18% GST deducts <strong>' + escapeHtml(ppFmtInr(m.emiFeeInr)) + '/order</strong> from settlement, leaving <strong>' +
+        escapeHtml(ppFmtInr(m.emiNetProfit)) + '/order (' + escapeHtml(m.emiNetMarginPct.toFixed(1)) + '% net)</strong> &mdash; ' + escapeHtml(statusTxt) + '.';
+    }
+  }
 }
 
 function applyPricePulsePreset(key, btn) {
@@ -9421,6 +9472,8 @@ function applyPricePulsePreset(key, btn) {
   setVal('ppMktClosingFee', p.mktClosingFee !== undefined ? p.mktClosingFee : 75);
   setVal('ppCouponPct', p.couponPct !== undefined ? p.couponPct : 10);
   setVal('ppPrepaidPct', p.prepaidPct !== undefined ? p.prepaidPct : 5);
+  setVal('ppEmiSubventionPct', p.emiSubventionPct !== undefined ? p.emiSubventionPct : 6.5);
+  setVal('ppEmiMinOrder', p.emiMinOrder !== undefined ? p.emiMinOrder : 999);
 
   document.querySelectorAll('.pp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -9492,6 +9545,8 @@ function savePricePulseScenario() {
     mktClosingFee: m.mktClosingFee,
     couponPct: m.couponPct,
     prepaidPct: m.prepaidPct,
+    emiSubventionPct: m.emiSubventionPct,
+    emiMinOrder: m.emiMinOrder,
     charmMrp: m.charmMrp
   });
   try {
@@ -9525,6 +9580,8 @@ function loadPricePulseScenario(idx) {
   setVal('ppMktClosingFee', item.mktClosingFee !== undefined ? item.mktClosingFee : 75);
   setVal('ppCouponPct', item.couponPct !== undefined ? item.couponPct : 10);
   setVal('ppPrepaidPct', item.prepaidPct !== undefined ? item.prepaidPct : 5);
+  setVal('ppEmiSubventionPct', item.emiSubventionPct !== undefined ? item.emiSubventionPct : 6.5);
+  setVal('ppEmiMinOrder', item.emiMinOrder !== undefined ? item.emiMinOrder : 999);
   calcPricePulse();
 }
 
@@ -9635,6 +9692,7 @@ function buildPricePulseBriefText(m) {
       ppFmtInr(m.mktUnitProfit) + '/unit (' + m.mktMarginPct.toFixed(1) + '%) | Gap: ' +
       (m.parityMarginGapPct >= 0 ? '+' : '') + m.parityMarginGapPct.toFixed(1) + ' pp | Safe Mkt Price: ' +
       (m.safeMktPrice > 0 ? ppFmtInr(m.safeMktPrice) : 'N/A')
+    ,'No-Cost EMI / BNPL Guard (' + m.emiEffPct.toFixed(2) + '% eff. on >= ' + ppFmtInr(m.emiMinOrder) + '): -' + ppFmtInr(m.emiFeeInr) + '/order -> ' + ppFmtInr(m.emiNetProfit) + '/order (' + m.emiNetMarginPct.toFixed(1) + '% net)'
   ].join('\n');
 }
 
