@@ -176,11 +176,11 @@
             </label>
           </div>
           <div class="form-row" style="margin-top:10px;">
-            <label>No-Cost EMI / BNPL Fee (% + 18% GST)
-              <input type="number" class="mono-input" id="ppEmiSubventionPct" value="6.5" min="0" max="25" step="0.5" oninput="calcPricePulse()" />
+            <label>EOSS / Clearance Markdown (%)
+              <input type="number" class="mono-input" id="ppClearanceDiscPct" value="35" min="0" max="80" step="1" oninput="calcPricePulse()" />
             </label>
-            <label>EMI / BNPL Min Order Floor (&#8377;)
-              <input type="number" class="mono-input" id="ppEmiMinOrder" value="999" min="0" max="50000" step="100" oninput="calcPricePulse()" />
+            <label>Clearance Retargeting Ad Spend (&#8377;/order)
+              <input type="number" class="mono-input" id="ppClearanceAdCost" value="65" min="0" max="2000" step="5" oninput="calcPricePulse()" />
             </label>
           </div>
         </div>
@@ -207,6 +207,7 @@
           <div id="ppParityGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;"></div>
           <div id="ppCouponStackGuard" style="padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
           <div id="ppEmiBnplGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
+          <div id="ppClearanceFloorGuard" style="padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
           <div id="ppEmiBnplGuard" style="padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">

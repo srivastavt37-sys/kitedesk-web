@@ -9108,7 +9108,9 @@ const PP_PRESETS = {
     couponPct: 10,
     prepaidPct: 5,
     emiSubventionPct: 6.5,
-    emiMinOrder: 999
+    emiMinOrder: 999,
+    clearanceDiscPct: 35,
+    clearanceAdCost: 65
   },
   coffee_starter: {
     label: 'Coffee Starter Pack (₹599)',
@@ -9129,7 +9131,9 @@ const PP_PRESETS = {
     couponPct: 8,
     prepaidPct: 5,
     emiSubventionPct: 4.0,
-    emiMinOrder: 999
+    emiMinOrder: 999,
+    clearanceDiscPct: 30,
+    clearanceAdCost: 45
   },
   kurta_festive: {
     label: 'Kurta Festive Combo (₹1,899)',
@@ -9219,6 +9223,8 @@ function computePricePulseMetrics() {
   const prepaidPct = Math.max(0, Math.min(25, val('ppPrepaidPct', 5)));
   const emiSubventionPct = Math.max(0, Math.min(25, val('ppEmiSubventionPct', 6.5)));
   const emiMinOrder = Math.max(0, val('ppEmiMinOrder', 999));
+  const clearanceDiscPct = Math.max(0, Math.min(80, val('ppClearanceDiscPct', 35)));
+  const clearanceAdCost = Math.max(0, val('ppClearanceAdCost', 65));
 
   const single = ppCalcAtPrice(singlePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
   const bundlePrice = Math.max(1, singlePrice * bundleUnits * (1 - bundleDiscPct / 100));
@@ -9307,6 +9313,16 @@ function computePricePulseMetrics() {
   const emiNetMarginPct = bundlePrice > 0 ? (emiNetProfit / bundlePrice) * 100 : 0;
   const emiSafeFloor = Math.max(1499, Math.ceil((Math.max(bundlePrice, 1200) * 1.35) / 500) * 500 - 1);
 
+  const clearancePrice = Math.max(1, singlePrice * (1 - clearanceDiscPct / 100));
+  const clearanceBase = ppCalcAtPrice(clearancePrice, 1, unitCogs, packCost, shipCost, codFeePct, gstPct);
+  const clearanceNetProfit = clearanceBase.profit - clearanceAdCost;
+  const clearanceMarginPct = clearancePrice > 0 ? (clearanceNetProfit / clearancePrice) * 100 : 0;
+  const netSharePerRupee = (1 / (1 + gstPct / 100)) - (codFeePct / 100);
+  const clearanceFixedNeed = unitCogs + packCost + shipCost + clearanceAdCost;
+  const clearanceBreakEvenPrice = netSharePerRupee > 0.05 ? (clearanceFixedNeed / netSharePerRupee) : singlePrice;
+  const clearanceBreakEvenPct = Math.max(0, Math.min(80, (1 - (clearanceBreakEvenPrice / singlePrice)) * 100));
+  const bundleUnitNet = bundleUnits > 0 ? (bundle.profit / bundleUnits) : bundle.profit;
+
   return {
     label, singlePrice, unitCogs, packCost, shipCost, codFeePct, gstPct,
     bundleUnits, bundleDiscPct, targetMarginPct,
@@ -9321,6 +9337,7 @@ function computePricePulseMetrics() {
     erodedDiscPct, erodedPrice, eroded, erosionDrop,
     couponPct, prepaidPct, stackedCartPrice, stacked, stackProfitDrop, maxSafeCouponPct,
     emiSubventionPct, emiMinOrder, emiEffPct, emiEligible, emiFeeInr, emiNetProfit, emiNetMarginPct, emiSafeFloor,
+    clearanceDiscPct, clearanceAdCost, clearancePrice, clearanceNetProfit, clearanceMarginPct, clearanceBreakEvenPct, bundleUnitNet,
     netDelta100, volGuardrailText, volGuardrailOk
   };
 }
@@ -9516,6 +9533,25 @@ function calcPricePulse() {
         escapeHtml(ppFmtInr(m.emiNetProfit)) + '/order (' + escapeHtml(m.emiNetMarginPct.toFixed(1)) + '% net)</strong> &mdash; ' + escapeHtml(statusTxt) + '.';
     }
   }
+  const clEl = document.getElementById('ppClearanceFloorGuard');
+  if (clEl) {
+    if (m.clearanceNetProfit < 0) {
+      clEl.style.background = '#fef2f2';
+      clEl.style.borderColor = '#fecaca';
+      clEl.style.color = '#991b1b';
+      clEl.innerHTML = '<strong>EOSS Clearance Markdown Floor (LOSS ALERT):</strong> At <strong>' + escapeHtml(String(m.clearanceDiscPct)) + '% off (' + escapeHtml(ppFmtInr(m.clearancePrice)) + ')</strong> + ' + escapeHtml(ppFmtInr(m.clearanceAdCost)) + ' ad spend, each single-unit order <strong>loses ' + escapeHtml(ppFmtInr(Math.abs(m.clearanceNetProfit))) + ' (' + escapeHtml(m.clearanceMarginPct.toFixed(1)) + '%)</strong>. Max break-even markdown is <strong>' + escapeHtml(m.clearanceBreakEvenPct.toFixed(1)) + '% off</strong>; 2-unit bundle liquidation instead nets <strong>' + escapeHtml(ppFmtInr(m.bundleUnitNet)) + '/unit</strong>.';
+    } else if (m.clearanceNetProfit < m.bundleUnitNet) {
+      clEl.style.background = '#fffbeb';
+      clEl.style.borderColor = '#fde68a';
+      clEl.style.color = '#92400e';
+      clEl.innerHTML = '<strong>EOSS Clearance Markdown Floor (BUNDLE WINS):</strong> Single-unit <strong>' + escapeHtml(String(m.clearanceDiscPct)) + '% off (' + escapeHtml(ppFmtInr(m.clearancePrice)) + ')</strong> nets only <strong>' + escapeHtml(ppFmtInr(m.clearanceNetProfit)) + '/unit (' + escapeHtml(m.clearanceMarginPct.toFixed(1)) + '%)</strong> after ' + escapeHtml(ppFmtInr(m.clearanceAdCost)) + ' ads (break-even: <strong>' + escapeHtml(m.clearanceBreakEvenPct.toFixed(1)) + '% off</strong>). A ' + escapeHtml(String(m.bundleUnits)) + '-unit bundle at ' + escapeHtml(String(m.bundleDiscPct)) + '% off recovers <strong>' + escapeHtml(ppFmtInr(m.bundleUnitNet)) + '/unit</strong>.';
+    } else {
+      clEl.style.background = '#f0fdf4';
+      clEl.style.borderColor = '#bbf7d0';
+      clEl.style.color = '#14532d';
+      clEl.innerHTML = '<strong>EOSS Clearance Markdown Floor (SAFE CLEARANCE):</strong> At <strong>' + escapeHtml(String(m.clearanceDiscPct)) + '% off (' + escapeHtml(ppFmtInr(m.clearancePrice)) + ')</strong> + ' + escapeHtml(ppFmtInr(m.clearanceAdCost)) + ' ads, you net <strong>' + escapeHtml(ppFmtInr(m.clearanceNetProfit)) + '/order (' + escapeHtml(m.clearanceMarginPct.toFixed(1)) + '%)</strong>, staying inside your <strong>' + escapeHtml(m.clearanceBreakEvenPct.toFixed(1)) + '%</strong> break-even markdown ceiling.';
+    }
+  }
 }
 
 function applyPricePulsePreset(key, btn) {
@@ -9544,6 +9580,8 @@ function applyPricePulsePreset(key, btn) {
   setVal('ppPrepaidPct', p.prepaidPct !== undefined ? p.prepaidPct : 5);
   setVal('ppEmiSubventionPct', p.emiSubventionPct !== undefined ? p.emiSubventionPct : 6.5);
   setVal('ppEmiMinOrder', p.emiMinOrder !== undefined ? p.emiMinOrder : 999);
+  setVal('ppClearanceDiscPct', p.clearanceDiscPct !== undefined ? p.clearanceDiscPct : 35);
+  setVal('ppClearanceAdCost', p.clearanceAdCost !== undefined ? p.clearanceAdCost : 65);
 
   document.querySelectorAll('.pp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -9617,6 +9655,8 @@ function savePricePulseScenario() {
     prepaidPct: m.prepaidPct,
     emiSubventionPct: m.emiSubventionPct,
     emiMinOrder: m.emiMinOrder,
+    clearanceDiscPct: m.clearanceDiscPct,
+    clearanceAdCost: m.clearanceAdCost,
     charmMrp: m.charmMrp
   });
   try {
@@ -9652,6 +9692,8 @@ function loadPricePulseScenario(idx) {
   setVal('ppPrepaidPct', item.prepaidPct !== undefined ? item.prepaidPct : 5);
   setVal('ppEmiSubventionPct', item.emiSubventionPct !== undefined ? item.emiSubventionPct : 6.5);
   setVal('ppEmiMinOrder', item.emiMinOrder !== undefined ? item.emiMinOrder : 999);
+  setVal('ppClearanceDiscPct', item.clearanceDiscPct !== undefined ? item.clearanceDiscPct : 35);
+  setVal('ppClearanceAdCost', item.clearanceAdCost !== undefined ? item.clearanceAdCost : 65);
   calcPricePulse();
 }
 
