@@ -8481,7 +8481,9 @@ const RP_PRESETS = {
     referralReward: 200,
     subSharePct: 25,
     subMonthlyChurnPct: 12,
-    subPerkInr: 100
+    subPerkInr: 100,
+    dormantPool: 1200,
+    winbackVoucher: 150
   },
   specialty_coffee: {
     label: 'Specialty Coffee (30d)',
@@ -8498,7 +8500,9 @@ const RP_PRESETS = {
     referralReward: 150,
     subSharePct: 35,
     subMonthlyChurnPct: 10,
-    subPerkInr: 60
+    subPerkInr: 60,
+    dormantPool: 1800,
+    winbackVoucher: 100
   },
   apparel_footwear: {
     label: 'Apparel / Footwear (90d)',
@@ -8515,7 +8519,9 @@ const RP_PRESETS = {
     referralReward: 250,
     subSharePct: 8,
     subMonthlyChurnPct: 18,
-    subPerkInr: 150
+    subPerkInr: 150,
+    dormantPool: 900,
+    winbackVoucher: 200
   }
 };
 
@@ -8538,6 +8544,8 @@ function applyRetainPulsePreset(key, btn) {
   setVal('rpSubSharePct', p.subSharePct !== undefined ? p.subSharePct : 25);
   setVal('rpSubMonthlyChurnPct', p.subMonthlyChurnPct !== undefined ? p.subMonthlyChurnPct : 12);
   setVal('rpSubPerkInr', p.subPerkInr !== undefined ? p.subPerkInr : 100);
+  setVal('rpDormantPool', p.dormantPool !== undefined ? p.dormantPool : 1200);
+  setVal('rpWinbackVoucher', p.winbackVoucher !== undefined ? p.winbackVoucher : 150);
   document.querySelectorAll('.rp-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   calcRetainPulse();
@@ -8572,6 +8580,10 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
   const subMonthlyChurnPct = Math.max(1, Math.min(50, Number.isFinite(rawSubChurn) ? rawSubChurn : 12));
   const rawSubPerk = parseFloat(document.getElementById('rpSubPerkInr')?.value);
   const subPerkInr = Math.max(0, Math.min(2000, Number.isFinite(rawSubPerk) ? rawSubPerk : 100));
+  const rawDormant = parseFloat(document.getElementById('rpDormantPool')?.value);
+  const dormantPool = Math.max(0, Number.isFinite(rawDormant) ? rawDormant : 1200);
+  const rawWinbackV = parseFloat(document.getElementById('rpWinbackVoucher')?.value);
+  const winbackVoucher = Math.max(0, Math.min(2000, Number.isFinite(rawWinbackV) ? rawWinbackV : 150));
 
   const mFrac = marginPct / 100;
   const rFrac = repeatRate / 100;
@@ -8677,6 +8689,13 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
       ? 'PERK > MARGIN'
       : (subMonthlyChurnPct > 18 ? 'CHURN WATCH' : 'AUTOPAY LOCKED'));
 
+  const waWinbackMsgCost = Math.round(dormantPool * 2 * 0.9204);
+  const winbackOrders = Math.round(dormantPool * 0.06);
+  const winbackContribPerOrder = (repeatAov * mFrac) - winbackVoucher;
+  const winbackNetProfit = Math.round((winbackOrders * winbackContribPerOrder) - waWinbackMsgCost);
+  const winbackCpa = winbackOrders > 0 ? Math.round((waWinbackMsgCost + (winbackOrders * winbackVoucher)) / winbackOrders) : 0;
+  const metaRetargetCpa = Math.round(cac * 0.55);
+
   return {
     label, newBuyers, order1Aov, marginPct, repeatRate, repeatOrders, repeatAov, cac, retentionSpend,
     waMsgsPerMonth, activeRepeatBase, waMonthlyCost, optOutFatiguePct, fatigueLossMonthly,
@@ -8684,7 +8703,8 @@ function computeRetainPulseMetrics(overrideRepeatRate) {
     referralSharePct, referralReward, referredNewBuyers, totalAcquiredBuyers,
     referralRewardCost, blendedCac, blendedCacDropInr, blendedCacDropPct,
     referredOrder1NetProfit, netMonthlyProfitAfterReferrals, referralGuardStatus,
-    subSharePct, subMonthlyChurnPct, subPerkInr, activeSubscribers, sub12mOrders,
+    subSharePct, subMonthlyChurnPct, subPerkInr,
+    dormantPool, winbackVoucher, waWinbackMsgCost, winbackOrders, winbackContribPerOrder, winbackNetProfit, winbackCpa, metaRetargetCpa, activeSubscribers, sub12mOrders,
     subUnitContrib, monthlyRecurringContrib, oneTimeBuyerLtv, sub12mLtv,
     annualRecurringCashLift, subGuardStatus,
     grossLtv12m, netLtv12m, ltvCacRatio, order1NetProfit, repeatContribProfit, netCohortProfit,
@@ -8794,6 +8814,26 @@ function calcRetainPulse() {
   const noteEl = document.getElementById('rpActionNote');
   if (noteEl) {
     noteEl.textContent = 'Each cohort of ' + m.newBuyers + ' buyers generates ' + rpFmtInr(m.netCohortProfit) + ' 12-month net profit (' + rpFmtInr(m.netLtv12m) + ' net LTV/buyer). Lifting repeat rate by +5% adds ' + rpFmtInr(m.upliftMonthlyProfit) + '/mo.';
+  }
+
+  const wbEl = document.getElementById('rpWinbackGuard');
+  if (wbEl) {
+    if (m.dormantPool <= 0) {
+      wbEl.style.background = '#f8fafc';
+      wbEl.style.borderColor = '#cbd5e1';
+      wbEl.style.color = '#334155';
+      wbEl.innerHTML = '<strong>Dormant-Buyer Win-Back vs Meta Retargeting Guard:</strong> Enter your 90-day dormant buyer count to compare 2-step WhatsApp win-back CPA against Meta retargeting.';
+    } else {
+      const ok = m.winbackNetProfit > 0;
+      wbEl.style.background = ok ? '#eff6ff' : '#fef2f2';
+      wbEl.style.borderColor = ok ? '#bfdbfe' : '#fecaca';
+      wbEl.style.color = ok ? '#1e3a8a' : '#991b1b';
+      wbEl.innerHTML = '<strong>Dormant-Buyer Win-Back vs Meta Retargeting Guard (6% RECOVERY):</strong> 2-msg WhatsApp flow to <strong>' +
+        escapeHtml(m.dormantPool.toLocaleString('en-IN')) + '</strong> buyers costs <strong>' + escapeHtml(rpFmtInr(m.waWinbackMsgCost)) +
+        '</strong> &rarr; ~<strong>' + escapeHtml(String(m.winbackOrders)) + ' orders</strong> @ <strong>' + escapeHtml(rpFmtInr(m.winbackCpa)) +
+        ' all-in CPA</strong> (vs ~' + escapeHtml(rpFmtInr(m.metaRetargetCpa)) + ' Meta retargeting) &rarr; Net Profit: <strong>' +
+        escapeHtml(rpFmtInr(m.winbackNetProfit)) + '</strong>.';
+    }
   }
 }
 
@@ -8977,6 +9017,7 @@ function buildRetainPulseBriefText(m) {
     'WA Cadence & Churn Guard (' + m.waCadenceStatus + '): ' + m.waMsgsPerMonth + ' msgs/mo @ ₹0.9204/msg = ' + rpFmtInr(m.waMonthlyCost) + '/mo | Fatigue ' + m.optOutFatiguePct.toFixed(1) + '% -> Net Repeat Margin: ' + rpFmtInr(m.netIncrementalRepeatMonthly) + '/mo (' + rpFmtInr(m.netIncrementalRepeatAnnual) + '/yr)',
     'Referral Loop & Blended CAC-Offset (' + m.referralGuardStatus + '): ' + m.referredNewBuyers.toFixed(1) + ' referred buyers/mo @ ' + rpFmtInr(m.referralReward) + ' reward -> Blended CAC ' + rpFmtInr(m.blendedCac) + ' (-' + rpFmtInr(m.blendedCacDropInr) + ' / -' + m.blendedCacDropPct.toFixed(1) + '%) | Net Monthly Profit After Referrals: ' + rpFmtInr(m.netMonthlyProfitAfterReferrals) + '/mo',
     'UPI AutoPay Cohort Guard (' + m.subGuardStatus + '): ' + m.activeSubscribers.toFixed(1) + ' active subscribers (' + m.subSharePct.toFixed(0) + '% share @ ' + m.subMonthlyChurnPct.toFixed(1) + '% churn, ' + rpFmtInr(m.subPerkInr) + ' perk) -> ' + rpFmtInr(m.monthlyRecurringContrib) + '/mo recurring | 12m Subscriber LTV ' + rpFmtInr(m.sub12mLtv) + ' vs One-Time LTV ' + rpFmtInr(m.oneTimeBuyerLtv) + ' | Annual Recurring Cash Lift: ' + rpFmtInr(m.annualRecurringCashLift) + '/yr'
+    ,'Dormant Win-Back (' + m.dormantPool + ' buyers @ 6%): ' + m.winbackOrders + ' orders | CPA ' + rpFmtInr(m.winbackCpa) + ' vs Meta ' + rpFmtInr(m.metaRetargetCpa) + ' -> Net ' + rpFmtInr(m.winbackNetProfit)
   ].join('\n');
 }
 
