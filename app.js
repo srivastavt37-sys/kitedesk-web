@@ -12430,3 +12430,333 @@ function copyTapPingCodSwitchBrief(btn) {
   copyWithFallback(msg, btn);
 }
 window.copyTapPingCodSwitchBrief = copyTapPingCodSwitchBrief;
+
+
+/* ================= BUNDLEPULSE (18TH SUB-BRAND: D2C COMBO & CGST SEC 8 MARGIN) ================= */
+const BP_SAVED_KEY = 'kitedesk_bundlepulse_saved_v1';
+const BP_PRESETS = {
+  skincare_3step: {
+    label: 'Skincare 3-Step (₹1,199)',
+    comboPrice: 1199,
+    supplyMode: 'mixed_single_sku',
+    packCost: 32,
+    ship500: 68,
+    shipExtra500: 34,
+    feePct: 2.5,
+    mrpA: 349, cogsA: 95, gstA: 18, wtA: 180,
+    mrpB: 599, cogsB: 155, gstB: 18, wtB: 120,
+    mrpC: 249, cogsC: 60, gstC: 18, wtC: 80
+  },
+  coffee_mug_box: {
+    label: 'Coffee + Mug Box (₹899)',
+    comboPrice: 899,
+    supplyMode: 'mixed_single_sku',
+    packCost: 48,
+    ship500: 68,
+    shipExtra500: 34,
+    feePct: 2.5,
+    mrpA: 549, cogsA: 195, gstA: 5, wtA: 280,
+    mrpB: 449, cogsB: 135, gstB: 18, wtB: 380,
+    mrpC: 0, cogsC: 0, gstC: 0, wtC: 0
+  },
+  kurta_dupatta: {
+    label: 'Kurta + Dupatta (₹1,899)',
+    comboPrice: 1899,
+    supplyMode: 'mixed_single_sku',
+    packCost: 36,
+    ship500: 72,
+    shipExtra500: 36,
+    feePct: 2.8,
+    mrpA: 1499, cogsA: 520, gstA: 12, wtA: 350,
+    mrpB: 599, cogsB: 185, gstB: 5, wtB: 180,
+    mrpC: 0, cogsC: 0, gstC: 0, wtC: 0
+  },
+  b2g1_serum: {
+    label: 'Buy 2 Get 1 Serum (₹1,198)',
+    comboPrice: 1198,
+    supplyMode: 'separate_line_items',
+    packCost: 30,
+    ship500: 68,
+    shipExtra500: 34,
+    feePct: 2.5,
+    mrpA: 599, cogsA: 145, gstA: 18, wtA: 120,
+    mrpB: 599, cogsB: 145, gstB: 18, wtB: 120,
+    mrpC: 599, cogsC: 145, gstC: 18, wtC: 120
+  }
+};
+
+function bpFmtInr(n) {
+  const r = Math.round(n);
+  const sign = r < 0 ? '-' : '';
+  return sign + '\u20b9' + Math.abs(r).toLocaleString('en-IN');
+}
+
+function applyBundlePulsePreset(key, btn) {
+  const p = BP_PRESETS[key];
+  if (!p) return;
+  document.querySelectorAll('.bp-preset-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setVal('bpLabel', p.label);
+  setVal('bpComboPrice', p.comboPrice);
+  setVal('bpSupplyMode', p.supplyMode);
+  setVal('bpPackCost', p.packCost);
+  setVal('bpShip500', p.ship500);
+  setVal('bpShipExtra500', p.shipExtra500);
+  setVal('bpFeePct', p.feePct);
+  setVal('bpMrpA', p.mrpA); setVal('bpCogsA', p.cogsA); setVal('bpGstA', p.gstA); setVal('bpWtA', p.wtA);
+  setVal('bpMrpB', p.mrpB); setVal('bpCogsB', p.cogsB); setVal('bpGstB', p.gstB); setVal('bpWtB', p.wtB);
+  setVal('bpMrpC', p.mrpC); setVal('bpCogsC', p.cogsC); setVal('bpGstC', p.gstC); setVal('bpWtC', p.wtC);
+  calcBundlePulse();
+}
+window.applyBundlePulsePreset = applyBundlePulsePreset;
+
+function computeBundlePulseMetrics() {
+  const num = (id, fb) => {
+    const el = document.getElementById(id);
+    const v = el ? parseFloat(el.value) : NaN;
+    return Number.isFinite(v) && v >= 0 ? v : fb;
+  };
+  const label = (document.getElementById('bpLabel')?.value || 'Custom Combo').trim();
+  const comboPrice = Math.max(1, num('bpComboPrice', 1199));
+  const supplyMode = document.getElementById('bpSupplyMode')?.value || 'mixed_single_sku';
+  const packCost = num('bpPackCost', 32);
+  const ship500 = num('bpShip500', 68);
+  const shipExtra500 = num('bpShipExtra500', 34);
+  const feePct = Math.min(25, num('bpFeePct', 2.5));
+
+  const items = [
+    { mrp: num('bpMrpA', 349), cogs: num('bpCogsA', 95), gst: num('bpGstA', 18), wt: num('bpWtA', 180) },
+    { mrp: num('bpMrpB', 599), cogs: num('bpCogsB', 155), gst: num('bpGstB', 18), wt: num('bpWtB', 120) },
+    { mrp: num('bpMrpC', 249), cogs: num('bpCogsC', 60), gst: num('bpGstC', 18), wt: num('bpWtC', 80) }
+  ];
+
+  const totalMrp = items.reduce((s, x) => s + x.mrp, 0);
+  const totalCogs = items.reduce((s, x) => s + x.cogs, 0);
+  const tareWeight = 70;
+  const totalWeight = items.reduce((s, x) => s + x.wt, 0) + tareWeight;
+  const slabs = Math.max(1, Math.ceil(totalWeight / 500));
+  const courierCost = ship500 + (slabs - 1) * shipExtra500;
+  const gatewayFee = comboPrice * (feePct / 100);
+
+  const activeRates = items.filter(x => x.mrp > 0 || x.cogs > 0).map(x => x.gst);
+  const maxGstRate = activeRates.length ? Math.max(...activeRates) : 18;
+  const minGstRate = activeRates.length ? Math.min(...activeRates) : maxGstRate;
+  const hasMixedRates = maxGstRate > minGstRate;
+
+  const mixedGstPayable = comboPrice * (maxGstRate / (100 + maxGstRate));
+  let splitGstPayable = 0;
+  if (totalMrp > 0) {
+    items.forEach(x => {
+      if (x.mrp > 0) {
+        const allocPrice = comboPrice * (x.mrp / totalMrp);
+        splitGstPayable += allocPrice * (x.gst / (100 + x.gst));
+      }
+    });
+  } else {
+    splitGstPayable = mixedGstPayable;
+  }
+
+  const gstPayable = supplyMode === 'mixed_single_sku' ? mixedGstPayable : splitGstPayable;
+  const gstDelta = Math.max(0, mixedGstPayable - splitGstPayable);
+  const effectiveGstRate = gstPayable > 0 && (comboPrice - gstPayable) > 0
+    ? (gstPayable / (comboPrice - gstPayable)) * 100
+    : 0;
+
+  const netProfit = comboPrice - gstPayable - totalCogs - packCost - courierCost - gatewayFee;
+  const marginPct = (netProfit / comboPrice) * 100;
+  const discountPct = totalMrp > comboPrice ? ((totalMrp - comboPrice) / totalMrp) * 100 : 0;
+
+  // Minimum price to keep 20% net margin after inclusive GST + feePct
+  const effGstFrac = effectiveGstRate / (100 + effectiveGstRate);
+  const denom = Math.max(0.1, 1 - effGstFrac - (feePct / 100) - 0.20);
+  const minSafePrice = (totalCogs + packCost + courierCost) / denom;
+
+  return {
+    label, comboPrice, supplyMode, packCost, ship500, shipExtra500, feePct,
+    totalMrp, totalCogs, totalWeight, slabs, courierCost, gatewayFee,
+    maxGstRate, hasMixedRates, gstPayable, mixedGstPayable, splitGstPayable, gstDelta,
+    netProfit, marginPct, discountPct, minSafePrice
+  };
+}
+
+function calcBundlePulse() {
+  if (!document.getElementById('bpComboPrice')) return;
+  const m = computeBundlePulseMetrics();
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setText('bpNetProfit', bpFmtInr(m.netProfit));
+  setText('bpMarginPct', m.marginPct.toFixed(1) + '%');
+  setText('bpGstPayable', bpFmtInr(m.gstPayable));
+  setText('bpCourierCost', Math.round(m.totalWeight) + 'g · ' + bpFmtInr(m.courierCost));
+  setText('bpDiscountLine', bpFmtInr(m.totalMrp) + ' MRP · ' + m.discountPct.toFixed(1) + '% off');
+  setText('bpCostLine', bpFmtInr(m.totalCogs) + ' COGS · ' + bpFmtInr(m.packCost) + ' pack · ' + bpFmtInr(m.gatewayFee) + ' fee');
+  setText('bpMinPrice', bpFmtInr(m.minSafePrice));
+
+  const gstEl = document.getElementById('bpGstGuard');
+  if (gstEl) {
+    const isTrap = m.hasMixedRates && m.supplyMode === 'mixed_single_sku' && m.gstDelta >= 5;
+    gstEl.style.background = isTrap ? '#fef2f2' : '#ecfdf5';
+    gstEl.style.borderColor = isTrap ? '#fecaca' : '#a7f3d0';
+    gstEl.style.color = isTrap ? '#991b1b' : '#065f46';
+    if (m.hasMixedRates && m.supplyMode === 'mixed_single_sku') {
+      gstEl.innerHTML =
+        '<div style="width:100%;margin-bottom:3px;"><strong>CGST Sec 8 Mixed-Supply Trap (' + m.maxGstRate + '% Applied to All):</strong></div>' +
+        '<span>Single-SKU billing costs <strong>' + escapeHtml(bpFmtInr(m.gstDelta)) + '/order</strong> extra GST (<strong>' + escapeHtml(bpFmtInr(m.gstDelta * 200)) + '/mo</strong> on 200 combos). Switch to Separate Invoice Line Items.</span>';
+    } else if (m.hasMixedRates) {
+      gstEl.innerHTML =
+        '<div style="width:100%;margin-bottom:3px;"><strong>Separate Line-Item GST Split Active:</strong></div>' +
+        '<span>Saving <strong>' + escapeHtml(bpFmtInr(m.gstDelta)) + '/order</strong> (<strong>' + escapeHtml(bpFmtInr(m.gstDelta * 200)) + '/mo</strong> on 200 combos) vs single-SKU mixed supply.</span>';
+    } else {
+      gstEl.innerHTML =
+        '<div style="width:100%;margin-bottom:3px;"><strong>Uniform GST Slab (' + m.maxGstRate + '%):</strong></div>' +
+        '<span>All SKUs share the same ' + m.maxGstRate + '% GST rate &mdash; zero CGST Sec 8 mixed-supply tax leakage.</span>';
+    }
+  }
+
+  const wtEl = document.getElementById('bpWeightGuard');
+  if (wtEl) {
+    const jumped = m.slabs > 1;
+    wtEl.style.background = jumped ? '#fffbeb' : '#eff6ff';
+    wtEl.style.borderColor = jumped ? '#fde68a' : '#bfdbfe';
+    wtEl.style.color = jumped ? '#92400e' : '#1e3a8a';
+    if (jumped) {
+      const overBy = Math.round(m.totalWeight - 500);
+      wtEl.innerHTML =
+        '<div style="width:100%;margin-bottom:3px;"><strong>Courier Slab Jump (' + m.slabs + ' &times; 500g Slabs):</strong></div>' +
+        '<span>Parcel is <strong>' + overBy + 'g</strong> over 500g, adding <strong>' + escapeHtml(bpFmtInr((m.slabs - 1) * m.shipExtra500)) + '/order</strong> extra freight. Min 20% margin floor: <strong>' + escapeHtml(bpFmtInr(m.minSafePrice)) + '</strong>.</span>';
+    } else {
+      wtEl.innerHTML =
+        '<div style="width:100%;margin-bottom:3px;"><strong>Single 500g Slab Clear (' + Math.round(m.totalWeight) + 'g):</strong></div>' +
+        '<span>Fits inside 500g base courier (' + escapeHtml(bpFmtInr(m.ship500)) + '). Headroom: <strong>' + Math.round(500 - m.totalWeight) + 'g</strong>.</span>';
+    }
+  }
+}
+window.calcBundlePulse = calcBundlePulse;
+
+function buildBundlePulseBriefText() {
+  const m = computeBundlePulseMetrics();
+  return [
+    'BundlePulse Combo Audit — ' + m.label,
+    'Combo Price: ' + bpFmtInr(m.comboPrice) + ' (Combined MRP: ' + bpFmtInr(m.totalMrp) + ', ' + m.discountPct.toFixed(1) + '% off)',
+    'GST Mode: ' + (m.supplyMode === 'mixed_single_sku' ? 'Single Combo SKU (Mixed Supply)' : 'Separate Line Items') + ' -> GST ' + bpFmtInr(m.gstPayable),
+    'Parcel Weight: ' + Math.round(m.totalWeight) + 'g (' + m.slabs + 'x 500g slab) -> Courier ' + bpFmtInr(m.courierCost),
+    'Net Combo Profit: ' + bpFmtInr(m.netProfit) + ' (' + m.marginPct.toFixed(1) + '% margin) | Min 20% Floor: ' + bpFmtInr(m.minSafePrice)
+  ].join('\n');
+}
+
+function copyBundlePulseBrief(btn) {
+  copyWithFallback(buildBundlePulseBriefText(), btn);
+}
+window.copyBundlePulseBrief = copyBundlePulseBrief;
+
+function loadBundlePulseSaved() {
+  try {
+    const raw = localStorage.getItem(BP_SAVED_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+
+function renderBundlePulseSaved() {
+  const listEl = document.getElementById('bpSavedList');
+  const clearBtn = document.getElementById('bpClearSavedBtn');
+  if (!listEl) return;
+  const saved = loadBundlePulseSaved();
+  if (clearBtn) clearBtn.style.display = saved.length ? 'inline-flex' : 'none';
+  if (!saved.length) {
+    listEl.innerHTML = '<span class="muted" style="font-size:0.82rem;">No saved combos yet.</span>';
+    return;
+  }
+  listEl.innerHTML = saved.map((s, idx) =>
+    '<button type="button" class="chip" onclick="loadBundlePulseScenario(' + idx + ')">' +
+    escapeHtml(s.label) + ' (' + escapeHtml(bpFmtInr(s.netProfit)) + ')</button>'
+  ).join('');
+}
+
+function saveBundlePulseScenario() {
+  const m = computeBundlePulseMetrics();
+  const saved = loadBundlePulseSaved();
+  saved.unshift({
+    label: m.label,
+    comboPrice: m.comboPrice,
+    supplyMode: m.supplyMode,
+    packCost: m.packCost,
+    ship500: m.ship500,
+    shipExtra500: m.shipExtra500,
+    feePct: m.feePct,
+    mrpA: parseFloat(document.getElementById('bpMrpA')?.value) || 0,
+    cogsA: parseFloat(document.getElementById('bpCogsA')?.value) || 0,
+    gstA: parseFloat(document.getElementById('bpGstA')?.value) || 0,
+    wtA: parseFloat(document.getElementById('bpWtA')?.value) || 0,
+    mrpB: parseFloat(document.getElementById('bpMrpB')?.value) || 0,
+    cogsB: parseFloat(document.getElementById('bpCogsB')?.value) || 0,
+    gstB: parseFloat(document.getElementById('bpGstB')?.value) || 0,
+    wtB: parseFloat(document.getElementById('bpWtB')?.value) || 0,
+    mrpC: parseFloat(document.getElementById('bpMrpC')?.value) || 0,
+    cogsC: parseFloat(document.getElementById('bpCogsC')?.value) || 0,
+    gstC: parseFloat(document.getElementById('bpGstC')?.value) || 0,
+    wtC: parseFloat(document.getElementById('bpWtC')?.value) || 0,
+    netProfit: Math.round(m.netProfit)
+  });
+  try { localStorage.setItem(BP_SAVED_KEY, JSON.stringify(saved.slice(0, 8))); } catch (e) {}
+  renderBundlePulseSaved();
+}
+window.saveBundlePulseScenario = saveBundlePulseScenario;
+
+function loadBundlePulseScenario(idx) {
+  const saved = loadBundlePulseSaved();
+  const s = saved[idx];
+  if (!s) return;
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  setVal('bpLabel', s.label);
+  setVal('bpComboPrice', s.comboPrice);
+  setVal('bpSupplyMode', s.supplyMode);
+  setVal('bpPackCost', s.packCost);
+  setVal('bpShip500', s.ship500);
+  setVal('bpShipExtra500', s.shipExtra500);
+  setVal('bpFeePct', s.feePct);
+  setVal('bpMrpA', s.mrpA); setVal('bpCogsA', s.cogsA); setVal('bpGstA', s.gstA); setVal('bpWtA', s.wtA);
+  setVal('bpMrpB', s.mrpB); setVal('bpCogsB', s.cogsB); setVal('bpGstB', s.gstB); setVal('bpWtB', s.wtB);
+  setVal('bpMrpC', s.mrpC); setVal('bpCogsC', s.cogsC); setVal('bpGstC', s.gstC); setVal('bpWtC', s.wtC);
+  calcBundlePulse();
+}
+window.loadBundlePulseScenario = loadBundlePulseScenario;
+
+function clearBundlePulseSaved() {
+  try { localStorage.removeItem(BP_SAVED_KEY); } catch (e) {}
+  renderBundlePulseSaved();
+}
+window.clearBundlePulseSaved = clearBundlePulseSaved;
+
+function exportBundlePulseCsv() {
+  const m = computeBundlePulseMetrics();
+  const rows = [
+    ['Combo', 'Price_INR', 'MRP_INR', 'GST_Mode', 'GST_INR', 'Weight_g', 'Courier_INR', 'Net_Profit_INR', 'Margin_Pct', 'Min_20Pct_Floor_INR'],
+    [m.label, Math.round(m.comboPrice), Math.round(m.totalMrp), m.supplyMode, Math.round(m.gstPayable), Math.round(m.totalWeight), Math.round(m.courierCost), Math.round(m.netProfit), m.marginPct.toFixed(1), Math.round(m.minSafePrice)]
+  ];
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bundlepulse-combo-audit.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+window.exportBundlePulseCsv = exportBundlePulseCsv;
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('bpComboPrice')) {
+      renderBundlePulseSaved();
+      calcBundlePulse();
+    }
+  });
+}
