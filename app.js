@@ -11610,6 +11610,8 @@ function getCreatorPulseInputs() {
     affiliatePct: Math.min(80, Math.max(0, g('crpAffiliatePct', 10))),
     discountPct: Math.min(80, Math.max(0, g('crpDiscountPct', 10))),
     whitelistSpend: Math.max(0, g('crpWhitelistSpend', 0)),
+    usageFeePct: Math.min(200, Math.max(0, g('crpUsageFeePct', 0))),
+    usageMonths: Math.min(12, Math.max(1, Math.round(g('crpUsageMonths', 3)))),
     taxMode: taxEl ? taxEl.value : '194j_nogst'
   };
 }
@@ -11623,24 +11625,27 @@ function computeCreatorPulseMetrics() {
   const totalCogs = inp.orders * unitCogs;
   const grossContrib = netSales - totalCogs;
   const affiliatePayout = netSales * (inp.affiliatePct / 100);
-  const totalSpend = inp.fee + sampleShipping + affiliatePayout + inp.whitelistSpend;
+  const usageRightsFee = Math.round(inp.fee * (inp.usageFeePct / 100));
+  const usageCostPerMonth = inp.usageMonths > 0 ? Math.round(usageRightsFee / inp.usageMonths) : usageRightsFee;
+  const totalSpend = inp.fee + usageRightsFee + sampleShipping + affiliatePayout + inp.whitelistSpend;
   const netProfit = grossContrib - totalSpend;
   const effectiveCpa = inp.orders > 0 ? totalSpend / inp.orders : 0;
   const mer = totalSpend > 0 ? netSales / totalSpend : 0;
 
   const contribPerOrderAfterAff = (inp.aov * (1 - inp.discountPct / 100) * (1 - inp.affiliatePct / 100)) - unitCogs;
-  const fixedSpend = inp.fee + sampleShipping + inp.whitelistSpend;
+  const fixedSpend = inp.fee + usageRightsFee + sampleShipping + inp.whitelistSpend;
   const breakEvenOrders = contribPerOrderAfterAff > 0 ? Math.ceil(fixedSpend / contribPerOrderAfterAff) : 999999;
-  const maxSafeFlatFee = Math.max(0, (inp.orders * contribPerOrderAfterAff) - sampleShipping - inp.whitelistSpend);
+  const maxSafeFlatFee = Math.max(0, (inp.orders * contribPerOrderAfterAff) - usageRightsFee - sampleShipping - inp.whitelistSpend);
   const verdict = netProfit > 0 ? 'PROFITABLE CREATOR' : 'SWITCH TO AFFILIATE-ONLY';
 
   const taxInfo = getCreatorPulseTaxRates(inp.taxMode);
-  const creatorGst = inp.fee * taxInfo.gstRate;
-  const creatorTds = inp.fee * taxInfo.tdsRate;
+  const taxableCreatorFee = inp.fee + usageRightsFee;
+  const creatorGst = taxableCreatorFee * taxInfo.gstRate;
+  const creatorTds = taxableCreatorFee * taxInfo.tdsRate;
   const netBankPayout = taxInfo.isBarter
     ? 0
-    : Math.max(0, inp.fee + creatorGst - creatorTds);
-  const grossCashOutlay = inp.fee + creatorGst;
+    : Math.max(0, taxableCreatorFee + creatorGst - creatorTds);
+  const grossCashOutlay = taxableCreatorFee + creatorGst;
 
   return {
     ...inp,
@@ -11662,6 +11667,8 @@ function computeCreatorPulseMetrics() {
     tdsRate: taxInfo.tdsRate,
     gstRate: taxInfo.gstRate,
     isBarter: taxInfo.isBarter,
+    usageRightsFee,
+    usageCostPerMonth,
     creatorGst,
     creatorTds,
     netBankPayout,
@@ -11714,21 +11721,41 @@ function calcCreatorPulse() {
       '<div style="width:100%;margin-bottom:4px;"><strong>Creator Payout, TDS &amp; GST Guard (' + escapeHtml(m.taxSection) + '):</strong></div>' +
       '<span>' + payoutLabel + ' &middot; ' + tdsNote + itcNote + '</span>';
   }
+
+  const usageEl = document.getElementById('crpUsageRightsGuard');
+  if (usageEl) {
+    if (m.usageRightsFee <= 0) {
+      usageEl.style.background = '#f8fafc';
+      usageEl.style.borderColor = '#cbd5e1';
+      usageEl.style.color = '#334155';
+      usageEl.innerHTML = '<strong>Usage Rights &amp; Whitelisting License Guard (ORGANIC ONLY):</strong> 0% paid usage license entered. Before running Meta Partnership Ads, cap 90-day usage rights at <strong>&le; 30% (' + escapeHtml(crpFmtInr(Math.round(m.fee * 0.3))) + ')</strong>.';
+    } else {
+      const paidTotal = m.whitelistSpend + m.usageRightsFee;
+      const paidRoas = paidTotal > 0 ? (m.netSales / paidTotal) : 0;
+      const isSafe = m.netProfit > 0;
+      usageEl.style.background = isSafe ? '#f5f3ff' : '#fef2f2';
+      usageEl.style.borderColor = isSafe ? '#ddd6fe' : '#fecaca';
+      usageEl.style.color = isSafe ? '#4c1d95' : '#991b1b';
+      usageEl.innerHTML = '<strong>Usage Rights &amp; Whitelisting License Guard (' + escapeHtml(String(m.usageFeePct)) + '% / ' + escapeHtml(String(m.usageMonths)) + ' MO):</strong> License adds <strong>' +
+        escapeHtml(crpFmtInr(m.usageRightsFee)) + '</strong> (' + escapeHtml(crpFmtInr(m.usageCostPerMonth)) + '/mo) to creator payout &mdash; All-in Paid Ad + License ROAS: <strong>' +
+        escapeHtml(paidRoas.toFixed(2)) + '&times;</strong> &middot; Net Profit: <strong>' + escapeHtml(crpFmtInr(m.netProfit)) + '</strong>.';
+    }
+  }
 }
 
 function applyCreatorPulsePreset(presetKey, btnEl) {
   const presets = {
     micro_reel_10: {
       label: 'Micro Reel + 10% Code (₹12k)',
-      fee: 12000, samples: 2, aov: 1499, grossMargin: 62, orders: 38, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, taxMode: '194j_nogst'
+      fee: 12000, samples: 2, aov: 1499, grossMargin: 62, orders: 38, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, usageFeePct: 0, usageMonths: 3, taxMode: '194j_nogst'
     },
     barter_ugc_20: {
       label: '20x Barter UGC Seeding (₹450 COGS)',
-      fee: 9000, samples: 20, aov: 1299, grossMargin: 65, orders: 28, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, taxMode: '194r_barter'
+      fee: 9000, samples: 20, aov: 1299, grossMargin: 65, orders: 28, affiliatePct: 10, discountPct: 10, whitelistSpend: 0, usageFeePct: 0, usageMonths: 3, taxMode: '194r_barter'
     },
     macro_whitelist_65k: {
       label: 'Macro Creator + Whitelisting (₹65k)',
-      fee: 65000, samples: 3, aov: 1799, grossMargin: 64, orders: 140, affiliatePct: 8, discountPct: 10, whitelistSpend: 45000, taxMode: '194j_18gst'
+      fee: 65000, samples: 3, aov: 1799, grossMargin: 64, orders: 140, affiliatePct: 8, discountPct: 10, whitelistSpend: 45000, usageFeePct: 30, usageMonths: 3, taxMode: '194j_18gst'
     }
   };
   const p = presets[presetKey];
@@ -11743,6 +11770,8 @@ function applyCreatorPulsePreset(presetKey, btnEl) {
     crpAffiliatePct: p.affiliatePct,
     crpDiscountPct: p.discountPct,
     crpWhitelistSpend: p.whitelistSpend,
+    crpUsageFeePct: p.usageFeePct !== undefined ? p.usageFeePct : 0,
+    crpUsageMonths: p.usageMonths !== undefined ? p.usageMonths : 3,
     crpTaxMode: p.taxMode
   };
   Object.keys(map).forEach((id) => {
@@ -11898,7 +11927,7 @@ function buildCreatorPulseBriefText(m) {
   return [
     'Influencer & UGC ROI Brief — ' + m.label + ' (CreatorPulse by KiteDesk)',
     'Fee/Barter: ' + crpFmtInr(m.fee) + ' (' + m.taxSection + ') | Net Bank Transfer: ' + crpFmtInr(m.netBankPayout) + ' | TDS: ' + crpFmtInr(m.creatorTds) + (m.creatorGst > 0 ? ' | GST ITC: ' + crpFmtInr(m.creatorGst) : ''),
-    'Samples: ' + Math.round(m.samples) + ' (' + crpFmtInr(m.sampleShipping) + ' ship) | Whitelisting: ' + crpFmtInr(m.whitelistSpend),
+    'Samples: ' + Math.round(m.samples) + ' (' + crpFmtInr(m.sampleShipping) + ' ship) | Usage License: ' + crpFmtInr(m.usageRightsFee) + ' (' + m.usageFeePct + '% / ' + m.usageMonths + 'mo) | Whitelisting: ' + crpFmtInr(m.whitelistSpend),
     'Orders: ' + Math.round(m.orders) + ' @ ' + crpFmtInr(m.aov) + ' AOV | ' + m.discountPct.toFixed(1) + '% Promo | ' + m.affiliatePct.toFixed(1) + '% Affiliate',
     'Total Spend: ' + crpFmtInr(m.totalSpend) + ' | Effective CPA: ' + crpFmtInr(m.effectiveCpa) + '/order | MER: ' + m.mer.toFixed(2) + 'x',
     'Net Contribution Profit: ' + crpFmtInr(m.netProfit) + ' | Max Safe Flat Fee: ' + crpFmtInr(m.maxSafeFlatFee) + ' (' + m.verdict + ')',

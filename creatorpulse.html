@@ -138,6 +138,14 @@
             </label>
           </div>
           <div class="form-row">
+            <label>Usage Rights / Whitelisting License (% of Fee)
+              <input type="number" class="mono-input" id="crpUsageFeePct" value="0" min="0" max="200" step="5" oninput="calcCreatorPulse()" />
+            </label>
+            <label>Usage Rights Term (Months)
+              <input type="number" class="mono-input" id="crpUsageMonths" value="3" min="1" max="12" step="1" oninput="calcCreatorPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
             <label>Creator Tax Mode (TDS / GST)
               <select id="crpTaxMode" onchange="calcCreatorPulse()">
                 <option value="194j_nogst" selected>Sec 194J Influencer (10% TDS, 0% GST)</option>
@@ -168,6 +176,7 @@
 
           <div id="crpWhitelistingGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
           <div id="crpTdsGstGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
+          <div id="crpUsageRightsGuard" style="display:flex;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f5f3ff;border:1px solid #ddd6fe;color:#4c1d95;font-size:0.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;"></div>
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="openCreatorPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
