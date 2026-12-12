@@ -12913,3 +12913,189 @@ if (typeof document !== 'undefined') {
     }
   });
 }
+
+
+/* === RentPulse Commercial Lease & Deposit Lockup Engine === */
+const RENTPULSE_STORAGE_KEY = "kitedesk_rentpulse_saved_v1";
+const RENTPULSE_PRESETS = {
+  warehouse: { label: "D2C Dark Store / Warehouse (1,200 sq ft)", baseRent: 45000, gstMode: "itc", cam: 6500, depositMonths: 6, capitalRate: 12, escalation: 7, revenue: 650000, contribPct: 38, aov: 999 },
+  kitchen: { label: "Cloud Kitchen (350 sq ft)", baseRent: 65000, gstMode: "sunk", cam: 9500, depositMonths: 6, capitalRate: 14, escalation: 8, revenue: 520000, contribPct: 48, aov: 449 },
+  retail: { label: "Boutique / Salon High-Street", baseRent: 85000, gstMode: "itc", cam: 12000, depositMonths: 8, capitalRate: 12, escalation: 7, revenue: 780000, contribPct: 52, aov: 1799 },
+  studio: { label: "Co-Working / Creator Studio", baseRent: 28000, gstMode: "itc", cam: 3500, depositMonths: 3, capitalRate: 10, escalation: 5, revenue: 450000, contribPct: 60, aov: 1499 }
+};
+
+function rpFmtInr(n) {
+  return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+}
+
+function loadRentPulsePreset(key, btnEl) {
+  const p = RENTPULSE_PRESETS[key];
+  if (!p) return;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV("rpLabel", p.label);
+  setV("rpBaseRent", p.baseRent);
+  setV("rpGstMode", p.gstMode);
+  setV("rpCam", p.cam);
+  setV("rpDepositMonths", p.depositMonths);
+  setV("rpCapitalRate", p.capitalRate);
+  setV("rpEscalation", p.escalation);
+  setV("rpRevenue", p.revenue);
+  setV("rpContribPct", p.contribPct);
+  setV("rpAov", p.aov);
+  calcRentPulse();
+}
+
+function getRentPulseData() {
+  const label = (document.getElementById("rpLabel")?.value || "Commercial Space").trim();
+  const baseRent = Math.max(0, parseFloat(document.getElementById("rpBaseRent")?.value) || 0);
+  const gstMode = document.getElementById("rpGstMode")?.value || "itc";
+  const cam = Math.max(0, parseFloat(document.getElementById("rpCam")?.value) || 0);
+  const depositMonths = Math.max(0, parseFloat(document.getElementById("rpDepositMonths")?.value) || 0);
+  const capitalRate = Math.max(0, parseFloat(document.getElementById("rpCapitalRate")?.value) || 0);
+  const escalation = Math.max(0, parseFloat(document.getElementById("rpEscalation")?.value) || 0);
+  const revenue = Math.max(0, parseFloat(document.getElementById("rpRevenue")?.value) || 0);
+  const contribPct = Math.min(95, Math.max(1, parseFloat(document.getElementById("rpContribPct")?.value) || 35));
+  const aov = Math.max(1, parseFloat(document.getElementById("rpAov")?.value) || 999);
+
+  const gstAmt = gstMode === "none" ? 0 : baseRent * 0.18;
+  const sunkGst = gstMode === "sunk" ? gstAmt : 0;
+  const cashOutflow = baseRent + gstAmt + cam;
+  const depositLocked = baseRent * depositMonths;
+  const depositDrag = (depositLocked * (capitalRate / 100)) / 12;
+  const trueCost = baseRent + sunkGst + cam + depositDrag;
+  const tds194i = baseRent > 50000 ? baseRent * 0.10 : 0;
+  const rentRatio = revenue > 0 ? (trueCost / revenue) * 100 : 0;
+  const year3Rent = baseRent * Math.pow(1 + escalation / 100, 2);
+  const contribPerOrder = aov * (contribPct / 100);
+  const ordersMonth = contribPerOrder > 0 ? trueCost / contribPerOrder : 0;
+  const ordersDay = ordersMonth / 30;
+  const breakEvenRev = trueCost / (contribPct / 100);
+
+  return {
+    label, baseRent, gstMode, cam, depositMonths, capitalRate, escalation, revenue, contribPct, aov,
+    gstAmt, sunkGst, cashOutflow, depositLocked, depositDrag, trueCost, tds194i,
+    rentRatio, year3Rent, ordersDay, breakEvenRev
+  };
+}
+
+function calcRentPulse() {
+  if (!document.getElementById("rpTrueCost")) return;
+  const d = getRentPulseData();
+  const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setT("rpTrueCost", rpFmtInr(d.trueCost));
+  setT("rpCashOutflowSub", `Cash outflow: ${rpFmtInr(d.cashOutflow)}/mo`);
+  setT("rpRentRatio", d.rentRatio.toFixed(1) + "%");
+  setT("rpRatioSub", d.rentRatio <= 8 ? "Healthy (<=8%)" : (d.rentRatio <= 12 ? "Watch Zone (8-12%)" : "High Rent Burden (>12%)"));
+  setT("rpDepositLocked", rpFmtInr(d.depositLocked));
+  setT("rpDepositDragSub", `Interest drag: ${rpFmtInr(d.depositDrag)}/mo`);
+  setT("rpOrdersPerDay", d.ordersDay.toFixed(1) + " / day");
+  setT("rpYear3Sub", `Year-3 Base: ${rpFmtInr(d.year3Rent)}/mo`);
+
+  const box = document.getElementById("rpBreakdownBox");
+  if (box) {
+    box.innerHTML = [
+      `<div><span>Monthly Base Rent</span><strong class="mono-text">${escapeHtml(rpFmtInr(d.baseRent))}</strong></div>`,
+      `<div><span>18% Commercial Rent GST (${d.gstMode === "itc" ? "ITC Claimable" : (d.gstMode === "sunk" ? "Sunk Cost" : "0% Unregistered")})</span><strong class="mono-text">${escapeHtml(rpFmtInr(d.gstAmt))}</strong></div>`,
+      `<div><span>CAM / Maintenance + Fixed Power</span><strong class="mono-text">${escapeHtml(rpFmtInr(d.cam))}</strong></div>`,
+      `<div><span>Security Deposit Drag (${escapeHtml(String(d.depositMonths))}m @ ${escapeHtml(String(d.capitalRate))}%)</span><strong class="mono-text">${escapeHtml(rpFmtInr(d.depositDrag))}</strong></div>`,
+      `<div><span>Sec 194-I TDS Check (&gt;₹50k/mo @ 10%)</span><strong class="mono-text">${d.tds194i > 0 ? escapeHtml(rpFmtInr(d.tds194i)) + "/mo deduct" : "Exempt (<=₹50k)"}</strong></div>`,
+      `<div><span>Monthly Sales Needed Just for Rent</span><strong class="mono-text">${escapeHtml(rpFmtInr(d.breakEvenRev))}</strong></div>`
+    ].join("");
+  }
+
+  const verdict = document.getElementById("rpVerdictBox");
+  if (verdict) {
+    const cls = d.rentRatio <= 8 ? "ok" : (d.rentRatio <= 12 ? "warn" : "danger");
+    const msg = d.rentRatio <= 8
+      ? `Healthy Lease Ratio (${d.rentRatio.toFixed(1)}%): True occupancy cost is ${rpFmtInr(d.trueCost)}/mo (${d.ordersDay.toFixed(1)} orders/day to cover rent).`
+      : d.rentRatio <= 12
+        ? `Watch Zone (${d.rentRatio.toFixed(1)}%): Rent + deposit drag absorbs ${rpFmtInr(d.trueCost)}/mo. Cap escalation at 5% or negotiate 3-month deposit.`
+        : `Over-Leased Alert (${d.rentRatio.toFixed(1)}%): True rent exceeds 12% of revenue. You need ${rpFmtInr(d.breakEvenRev)}/mo in sales just to break even on space.`;
+    const escPill = `<div class="bf-guard-pill warn">Year-3 Escalation Check (${d.escalation}%/yr): Base rent rises from ${rpFmtInr(d.baseRent)} to ${rpFmtInr(d.year3Rent)}/mo (+${rpFmtInr(d.year3Rent - d.baseRent)}/mo).</div>`;
+    verdict.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>${escPill}`;
+  }
+}
+
+function getSavedRentPulse() {
+  try { return JSON.parse(localStorage.getItem(RENTPULSE_STORAGE_KEY) || "[]"); } catch { return []; }
+}
+
+function renderSavedRentPulse() {
+  const wrap = document.getElementById("rpSavedList");
+  const cnt = document.getElementById("rpSavedCount");
+  if (!wrap || !cnt) return;
+  const list = getSavedRentPulse();
+  cnt.textContent = list.length ? `${list.length} saved lease(s)` : "No saved leases yet.";
+  wrap.innerHTML = list.map((item, idx) =>
+    `<span class="saved-pill"><button type="button" class="saved-pill-load" onclick="loadSavedRentPulse(${idx})">${escapeHtml(item.label)} (${escapeHtml(rpFmtInr(item.baseRent))})</button><button type="button" class="saved-pill-del" onclick="deleteSavedRentPulse(${idx})" aria-label="Delete">&times;</button></span>`
+  ).join("");
+}
+
+function saveRentPulseScenario() {
+  const d = getRentPulseData();
+  const list = getSavedRentPulse();
+  list.unshift({ label: d.label, baseRent: d.baseRent, gstMode: d.gstMode, cam: d.cam, depositMonths: d.depositMonths, capitalRate: d.capitalRate, escalation: d.escalation, revenue: d.revenue, contribPct: d.contribPct, aov: d.aov });
+  localStorage.setItem(RENTPULSE_STORAGE_KEY, JSON.stringify(list.slice(0, 8)));
+  renderSavedRentPulse();
+}
+
+function loadSavedRentPulse(idx) {
+  const item = getSavedRentPulse()[idx];
+  if (!item) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV("rpLabel", item.label); setV("rpBaseRent", item.baseRent); setV("rpGstMode", item.gstMode);
+  setV("rpCam", item.cam); setV("rpDepositMonths", item.depositMonths); setV("rpCapitalRate", item.capitalRate);
+  setV("rpEscalation", item.escalation); setV("rpRevenue", item.revenue); setV("rpContribPct", item.contribPct); setV("rpAov", item.aov);
+  calcRentPulse();
+}
+
+function deleteSavedRentPulse(idx) {
+  const list = getSavedRentPulse();
+  list.splice(idx, 1);
+  localStorage.setItem(RENTPULSE_STORAGE_KEY, JSON.stringify(list));
+  renderSavedRentPulse();
+}
+
+function copyRentPulseBrief(btn) {
+  const d = getRentPulseData();
+  const txt = `RentPulse Brief — ${d.label}\nBase Rent: ${rpFmtInr(d.baseRent)} | 18% GST: ${rpFmtInr(d.gstAmt)} | CAM: ${rpFmtInr(d.cam)}\nDeposit Locked: ${rpFmtInr(d.depositLocked)} (Drag: ${rpFmtInr(d.depositDrag)}/mo)\nTrue Monthly Cost: ${rpFmtInr(d.trueCost)} (${d.rentRatio.toFixed(1)}% of revenue) | Orders/Day for Rent: ${d.ordersDay.toFixed(1)}`;
+  navigator.clipboard?.writeText(txt);
+  if (btn) { const old = btn.textContent; btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = old; }, 1400); }
+}
+
+function exportRentPulseCsv() {
+  const d = getRentPulseData();
+  const rows = [
+    ["Metric", "Value"],
+    ["Space", d.label],
+    ["Base Rent", Math.round(d.baseRent)],
+    ["18% GST", Math.round(d.gstAmt)],
+    ["CAM + Power", Math.round(d.cam)],
+    ["Deposit Locked", Math.round(d.depositLocked)],
+    ["Deposit Opportunity Cost/mo", Math.round(d.depositDrag)],
+    ["True Monthly Cost", Math.round(d.trueCost)],
+    ["Rent-to-Revenue %", d.rentRatio.toFixed(1) + "%"],
+    ["Orders/Day for Rent", d.ordersDay.toFixed(1)],
+    ["Year-3 Base Rent", Math.round(d.year3Rent)]
+  ];
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "rentpulse-lease-audit.csv";
+  a.click();
+}
+
+function openRentPulseWhatsApp() {
+  const d = getRentPulseData();
+  const txt = `RentPulse Lease Audit (${d.label}): True Cost ${rpFmtInr(d.trueCost)}/mo (${d.rentRatio.toFixed(1)}% of rev) | Deposit Locked ${rpFmtInr(d.depositLocked)} | Year-3 Base ${rpFmtInr(d.year3Rent)}/mo`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("rpTrueCost")) {
+    calcRentPulse();
+    renderSavedRentPulse();
+  }
+});

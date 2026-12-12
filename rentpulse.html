@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>RentPulse by KiteDesk &mdash; Commercial Rent, 18% GST, Security Deposit &amp; Revenue Guardrail Lab</title>
+  <meta name="description" content="Free 100% client-side Indian Commercial Lease, 18% Rent GST (ITC vs Non-ITC), Security Deposit Opportunity Cost, 5%-10% Annual Escalation &amp; Rent-to-Revenue Guardrail Calculator." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/rentpulse.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RentPulse &mdash; Commercial Lease, 18% GST &amp; Deposit Lockup Lab" />
+  <meta property="og:description" content="Calculate true monthly lease cost after 18% GST, CAM charges, 6-month security deposit interest drag, and daily break-even orders in INR." />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RentPulse by KiteDesk",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "description": "Free 100% client-side Indian commercial rent, 18% GST, security deposit opportunity cost, and rent-to-revenue guardrail calculator.",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/rentpulse.html"
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" style="background:#0f766e;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+        <span>RentPulse</span>
+        <span class="studio-pill">BY KITEDESK</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="rentpulse.html" class="active">RentPulse</a>
+        <a href="tools.html">Tools (19)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="tool-header">
+        <div class="tool-header-left">
+          <div class="brand-mark" style="width:44px;height:44px;border-radius:12px;background:#0f766e;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></div>
+          <div>
+            <h1>RentPulse &mdash; Commercial Lease, 18% GST &amp; Deposit Lockup Lab</h1>
+            <p class="muted" style="margin:0;">Model true monthly lease cost after 18% GST, CAM charges, 6-month deposit capital drag, and rent-to-revenue % in &#8377;.</p>
+          </div>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="preset-btn active" onclick="loadRentPulsePreset('warehouse', this)">Dark Store (&#8377;45k)</button>
+          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('kitchen', this)">Cloud Kitchen (&#8377;65k)</button>
+          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('retail', this)">Boutique / Salon (&#8377;85k)</button>
+          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('studio', this)">Office / Studio (&#8377;28k)</button>
+        </div>
+      </section>
+
+      <section class="saved-bar">
+        <div class="saved-bar-head">
+          <span class="saved-badge">Saved Leases</span>
+          <span class="muted" style="font-size:0.84rem;" id="rpSavedCount">No saved leases yet.</span>
+        </div>
+        <div class="saved-bar-actions">
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveRentPulseScenario()">+ Save Lease</button>
+        </div>
+      </section>
+      <div id="rpSavedList" class="saved-pills-wrap" style="margin-bottom:14px;"></div>
+
+      <div class="tool-layout">
+        <div class="card">
+          <h3 style="margin-top:0;">1. Lease Terms, 18% GST &amp; Security Deposit</h3>
+          <div class="form-row">
+            <label>Property / Space Label
+              <input type="text" id="rpLabel" value="D2C Dark Store / Warehouse (1,200 sq ft)" oninput="calcRentPulse()" />
+            </label>
+            <label>Monthly Base Rent (&#8377;)
+              <input type="number" class="mono-input" id="rpBaseRent" value="45000" min="0" step="1000" oninput="calcRentPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>18% Commercial Rent GST
+              <select id="rpGstMode" onchange="calcRentPulse()">
+                <option value="itc">18% GST Charged &mdash; Claimable ITC</option>
+                <option value="sunk">18% GST Charged &mdash; Non-ITC (Sunk Cost)</option>
+                <option value="none">Unregistered Landlord (0% GST)</option>
+              </select>
+            </label>
+            <label>CAM / Maintenance + Fixed Power (&#8377;/mo)
+              <input type="number" class="mono-input" id="rpCam" value="6500" min="0" step="500" oninput="calcRentPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Security Deposit (Months of Rent)
+              <input type="number" class="mono-input" id="rpDepositMonths" value="6" min="0" max="24" step="1" oninput="calcRentPulse()" />
+            </label>
+            <label>Capital Cost / OD Rate (% p.a.)
+              <input type="number" class="mono-input" id="rpCapitalRate" value="12" min="0" max="36" step="0.5" oninput="calcRentPulse()" />
+            </label>
+            <label>Annual Escalation (% / yr)
+              <input type="number" class="mono-input" id="rpEscalation" value="7" min="0" max="25" step="1" oninput="calcRentPulse()" />
+            </label>
+          </div>
+
+          <h3>2. Store Revenue &amp; Break-Even Context</h3>
+          <div class="form-row">
+            <label>Monthly Gross Revenue (&#8377;)
+              <input type="number" class="mono-input" id="rpRevenue" value="650000" min="0" step="10000" oninput="calcRentPulse()" />
+            </label>
+            <label>Contribution Margin (% after COGS &amp; Ship)
+              <input type="number" class="mono-input" id="rpContribPct" value="38" min="5" max="90" step="1" oninput="calcRentPulse()" />
+            </label>
+            <label>Avg Order / Ticket Value (&#8377;)
+              <input type="number" class="mono-input" id="rpAov" value="999" min="50" step="50" oninput="calcRentPulse()" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h3 style="margin:0;">True Monthly Occupancy &amp; Guardrail</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="copyRentPulseBrief(this)">Copy Brief</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportRentPulseCsv()">Export CSV</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openRentPulseWhatsApp()">WhatsApp Brief</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">True Monthly Lease Cost</span>
+              <strong class="kpi-value mono-text" id="rpTrueCost">&#8377;0</strong>
+              <span class="kpi-sub" id="rpCashOutflowSub">Cash outflow: &#8377;0/mo</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Rent-to-Revenue Ratio</span>
+              <strong class="kpi-value mono-text" id="rpRentRatio">0%</strong>
+              <span class="kpi-sub" id="rpRatioSub">Target: &le;8% D2C / &le;12% Retail</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Deposit Cash Locked</span>
+              <strong class="kpi-value mono-text" id="rpDepositLocked">&#8377;0</strong>
+              <span class="kpi-sub" id="rpDepositDragSub">Interest drag: &#8377;0/mo</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Orders / Day Just for Rent</span>
+              <strong class="kpi-value mono-text" id="rpOrdersPerDay">0 / day</strong>
+              <span class="kpi-sub" id="rpYear3Sub">Year-3 Rent: &#8377;0/mo</span>
+            </div>
+          </div>
+
+          <div id="rpBreakdownBox" class="breakdown-box" style="margin-bottom:14px;"></div>
+          <div id="rpVerdictBox" class="bf-compliance-stack"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+        <p class="muted">Zero-backend web utilities &amp; daily growth playbooks for Indian D2C sellers, creators, and freelancers.</p>
+      </div>
+      <div>
+        <h4>Core Tools</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp Links &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; COD</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; SEO &amp; Ad Copy</a></li>
+          <li><a href="marketpulse.html">MarketPulse &mdash; Marketplace Settlement</a></li>
+          <li><a href="rentpulse.html">RentPulse &mdash; Commercial Lease Lab</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio &amp; Legal</h4>
+        <ul>
+          <li><a href="tools.html">All 19 Tools</a></li>
+          <li><a href="journal.html">Growth Journal</a></li>
+          <li><a href="about.html">About Studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio &middot; Built by Twjas Srivastava</span>
+      <span>100% Client-Side &middot; Zero Server Tracking</span>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
