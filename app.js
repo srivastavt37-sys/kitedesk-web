@@ -6694,6 +6694,15 @@ function computeAdPulseMetrics() {
   const allInCpa = estOrders > 0 ? (allInAdSpend / estOrders) : 0;
   const allInMer = allInAdSpend > 0 ? (deliveredRevenue / allInAdSpend) : 0;
   const allInFirstOrderProfit = firstOrderContrib - allInAdSpend;
+  const allInLtvProfit = (firstOrderContrib * repeatMult) - allInAdSpend;
+  let allInPaybackStatus = 'Negative Unit Economics';
+  if (estOrders > 0 && allInAdSpend > 0) {
+    if (allInFirstOrderProfit >= 0) {
+      allInPaybackStatus = 'Profitable Day 1';
+    } else if (allInLtvProfit >= 0) {
+      allInPaybackStatus = 'Breaks Even via Repeat';
+    }
+  }
   const retainerPctOfMedia = adSpend > 0 ? (agencyRetainer / adSpend) * 100 : 0;
   const minScaleSpendFor15PctCap = agencyRetainer > 0 ? Math.round(agencyRetainer / 0.15) : 0;
 
@@ -6743,7 +6752,7 @@ function computeAdPulseMetrics() {
     paidDependencyPct,
     organicDropRev,
     stressedTotalStoreMer,
-    agencyRetainer, allInAdSpend, allInCpa, allInMer, allInFirstOrderProfit, retainerPctOfMedia, minScaleSpendFor15PctCap,
+    agencyRetainer, allInAdSpend, allInCpa, allInMer, allInFirstOrderProfit, allInLtvProfit, allInPaybackStatus, retainerPctOfMedia, minScaleSpendFor15PctCap,
     safeMonthlyAdSpendCap
   };
 }
@@ -6766,21 +6775,21 @@ function calcAdPulse() {
   const verdictEl = document.getElementById('apPaybackVerdict');
 
   if (ordersEl) ordersEl.textContent = m.estOrders.toLocaleString('en-IN') + ' orders';
-  if (cpaEl) cpaEl.textContent = m.estOrders > 0 ? apFmtInr(m.blendedCpa) : '₹0';
-  if (merEl) merEl.textContent = m.blendedMer.toFixed(2) + '×';
+  if (cpaEl) cpaEl.textContent = m.estOrders > 0 ? apFmtInr(m.allInCpa) : '₹0';
+  if (merEl) merEl.textContent = m.allInMer.toFixed(2) + '×';
   if (statusEl) {
-    statusEl.textContent = m.paybackStatus;
-    statusEl.style.color = m.paybackStatus === 'Profitable Day 1'
+    statusEl.textContent = m.allInPaybackStatus;
+    statusEl.style.color = m.allInPaybackStatus === 'Profitable Day 1'
       ? '#059669'
-      : (m.paybackStatus === 'Breaks Even via Repeat' ? '#b45309' : '#b91c1c');
+      : (m.allInPaybackStatus === 'Breaks Even via Repeat' ? '#b45309' : '#b91c1c');
   }
   if (firstEl) {
-    firstEl.textContent = apFmtInr(m.firstOrderNetProfit);
-    firstEl.style.color = m.firstOrderNetProfit >= 0 ? '#059669' : '#b91c1c';
+    firstEl.textContent = apFmtInr(m.allInFirstOrderProfit);
+    firstEl.style.color = m.allInFirstOrderProfit >= 0 ? '#059669' : '#b91c1c';
   }
   if (ltvEl) {
-    ltvEl.textContent = apFmtInr(m.ltvNetProfit);
-    ltvEl.style.color = m.ltvNetProfit >= 0 ? '#059669' : '#b91c1c';
+    ltvEl.textContent = apFmtInr(m.allInLtvProfit);
+    ltvEl.style.color = m.allInLtvProfit >= 0 ? '#059669' : '#b91c1c';
   }
   if (delRevEl) delRevEl.textContent = apFmtInr(m.deliveredRevenue);
   const totalStoreMerEl = document.getElementById('apTotalStoreMer');
