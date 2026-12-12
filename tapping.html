@@ -222,6 +222,13 @@
               <span id="tpBcStatusBadge" style="font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">+ROI Safe</span>
             </div>
             <div class="tp-bc-inputs">
+              <label style="font-size:0.74rem;margin:0;">Meta Template Type
+                <select id="tpBcTemplateType" class="mono-input" onchange="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.80rem;">
+                  <option value="0.78">Marketing (&#8377;0.78 + GST)</option>
+                  <option value="0.115">Utility (&#8377;0.115 + GST)</option>
+                  <option value="0">Service Free (&#8377;0.00)</option>
+                </select>
+              </label>
               <label style="font-size:0.74rem;margin:0;">List Size (Msgs)
                 <input type="number" id="tpBcListSize" class="mono-input" value="2500" min="1" step="50" oninput="calcTapPingBroadcastRoi()" style="padding:6px 8px;font-size:0.82rem;" />
               </label>

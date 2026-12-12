@@ -2578,7 +2578,9 @@ function calcTapPingBroadcastRoi() {
   const aov = Math.max(1, parseFloat(aovEl?.value) || 0);
   const marginPct = Math.min(100, Math.max(1, parseFloat(marginEl?.value) || 0));
   const convPct = Math.min(100, Math.max(0, parseFloat(convEl?.value) || 0));
-  const feePerMsg = 0.78 * 1.18; // ₹0.9204 incl. 18% GST
+  const tplEl = document.getElementById('tpBcTemplateType');
+  const baseRate = tplEl ? Math.max(0, parseFloat(tplEl.value) || 0) : 0.78;
+  const feePerMsg = baseRate * 1.18; // incl. 18% GST
   const fee = Math.round(listSize * feePerMsg);
   const contributionPerOrder = Math.max(1, aov * (marginPct / 100));
   const breakEvenOrders = Math.ceil(fee / contributionPerOrder);
