@@ -7325,6 +7325,8 @@ function computeShipPulseMetrics() {
   const zoneSharePct = Math.max(0, Math.min(100, gVal('shpZoneSharePct', 55)));
   const zoneDiff = Math.max(0, gVal('shpZoneDiff', 26));
   const splitFixedCost = Math.max(0, gVal('shpSplitFixedCost', 9500));
+  const odaSharePct = Math.max(0, Math.min(100, gVal('shpOdaSharePct', 8)));
+  const odaFee = Math.max(0, gVal('shpOdaFee', 220));
 
   const volWeight = (length * width * height) / divisor;
   const chargeableWeight = Math.max(deadWeight, volWeight);
@@ -7406,6 +7408,10 @@ function computeShipPulseMetrics() {
   const perOrderSplitBenefit = zoneDiff + (codShare / 100) * 0.04 * (forwardCost * 2 + codFee);
   const breakEvenSplitOrders = perOrderSplitBenefit > 0 ? Math.ceil(splitFixedCost / perOrderSplitBenefit) : 0;
   const breakEvenTotalOrders = (zoneSharePct > 0 && breakEvenSplitOrders > 0) ? Math.ceil(breakEvenSplitOrders / (zoneSharePct / 100)) : 0;
+  const odaOrders = Math.round(orders * (odaSharePct / 100));
+  const odaMonthlyDrain = Math.round(odaOrders * odaFee * 1.18);
+  const odaBlendedPerOrder = orders > 0 ? odaMonthlyDrain / orders : 0;
+  const odaSwitchNetSavings = Math.max(0, Math.round(odaMonthlyDrain - (odaOrders * 68 * 1.18)));
 
   return {
     name, length, width, height, deadWeight, divisor, baseRate, addonRate,
@@ -7421,7 +7427,7 @@ function computeShipPulseMetrics() {
     disputeOrders, monthlyDisputeLeakage, ndrOrdersSaved, ndrReverseFreightSaved, netTrueFreightPerDelivered,
     airExtra, airRtoDropPct, airForwardCost, airRtoRate, airBlendedLogistics, airMonthlySpend,
     surfaceNetPerDelivered, airNetPerDelivered, airDeltaPerDelivered, airMonthlyDelta, airVerdict,
-    zoneSharePct, zoneDiff, splitFixedCost, splitEligibleOrders, zoneFreightSavings,
+    zoneSharePct, zoneDiff, splitFixedCost, odaSharePct, odaFee, odaOrders, odaMonthlyDrain, odaBlendedPerOrder, odaSwitchNetSavings, splitEligibleOrders, zoneFreightSavings,
     zoneRtoSavings, grossSplitSavings, netSplitMonthly, breakEvenTotalOrders
   };
 }
@@ -7622,6 +7628,27 @@ function calcShipPulse() {
       noteEl.textContent = 'Box dimensions are dead-weight optimal. Focus on shifting COD (' + m.codShare.toFixed(0) + '%) to prepaid UPI to cut RTO drag.';
     }
   }
+  const odaGuardEl = document.getElementById('spOdaSurchargeGuard');
+  if (odaGuardEl) {
+    if (m.orders <= 0 || m.odaSharePct <= 0 || m.odaFee <= 0) {
+      odaGuardEl.innerHTML = '<strong>ODA Pin-Code Surcharge &amp; India Post Switch Guard:</strong> Enter ODA share % and courier ODA fee to track hidden Tier-3/4 pin-code surcharges (incl. 18% GST).';
+      odaGuardEl.style.background = '#f8fafc';
+      odaGuardEl.style.borderColor = 'var(--border)';
+      odaGuardEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      odaGuardEl.innerHTML =
+        '<span><strong>ODA Pin-Code Surcharge Guard [ROUTE VIA INDIA POST]:</strong> ' + escapeHtml(m.odaOrders.toLocaleString('en-IN')) +
+        ' ODA orders (' + escapeHtml(m.odaSharePct.toFixed(0)) + '%) @ ' + escapeHtml(shpFmtInr(m.odaFee)) +
+        ' + 18% GST drain <strong>' + escapeHtml(shpFmtInr(m.odaMonthlyDrain)) + '/mo (' + escapeHtml(shpFmtInr(m.odaMonthlyDrain * 12)) +
+        '/yr)</strong> &mdash; adding <strong>' + escapeHtml(shpFmtInr(m.odaBlendedPerOrder)) +
+        '/order</strong> across all shipments. Routing ODA pin codes via Speed Post (&#8377;68 + GST, &#8377;0 ODA) saves <strong>' +
+        escapeHtml(shpFmtInr(m.odaSwitchNetSavings)) + '/mo</strong>.</span>';
+      odaGuardEl.style.background = '#fffbeb';
+      odaGuardEl.style.borderColor = '#fde68a';
+      odaGuardEl.style.color = '#92400e';
+    }
+  }
+
 }
 
 function getSavedShipPulseBoxes() {
@@ -7660,7 +7687,7 @@ function saveShipPulseBox() {
   const entry = {
     name: m.name, length: m.length, width: m.width, height: m.height,
     deadWeight: m.deadWeight, divisor: m.divisor, baseRate: m.baseRate, addonRate: m.addonRate,
-    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop, weightDisputePct: m.weightDisputePct, disputeSurcharge: m.disputeSurcharge, ndrRecoveryPct: m.ndrRecoveryPct, airExtra: m.airExtra, airRtoDropPct: m.airRtoDropPct,
+    codShare: m.codShare, codFee: m.codFee, rtoRate: m.rtoRate, orders: m.orders, tokenDeposit: m.tokenDeposit, tokenRtoDrop: m.tokenRtoDrop, weightDisputePct: m.weightDisputePct, disputeSurcharge: m.disputeSurcharge, ndrRecoveryPct: m.ndrRecoveryPct, airExtra: m.airExtra, airRtoDropPct: m.airRtoDropPct, odaSharePct: m.odaSharePct, odaFee: m.odaFee,
     slabGrams: m.slabGrams, blendedLogistics: Math.round(m.blendedLogistics),
     savedAt: Date.now()
   };
