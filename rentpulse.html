@@ -51,38 +51,38 @@
     </div>
   </header>
 
-  <main>
+  <main class="section">
     <div class="container">
-      <section class="tool-header">
-        <div class="tool-header-left">
-          <div class="brand-mark" style="width:44px;height:44px;border-radius:12px;background:#0f766e;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></div>
+      <div class="sub-hero-banner">
+        <div class="sub-hero-left">
+          <div class="brand-mark" style="background:#0f766e;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></div>
           <div>
             <h1>RentPulse &mdash; Commercial Lease, 18% GST &amp; Deposit Lockup Lab</h1>
-            <p class="muted" style="margin:0;">Model true monthly lease cost after 18% GST, CAM charges, 6-month deposit capital drag, and rent-to-revenue % in &#8377;.</p>
+            <p>Model true monthly lease cost after 18% GST, CAM charges, 6-month deposit capital drag, and rent-to-revenue % in &#8377;.</p>
           </div>
         </div>
-        <div class="preset-bar">
-          <button type="button" class="preset-btn active" onclick="loadRentPulsePreset('warehouse', this)">Dark Store (&#8377;45k)</button>
-          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('kitchen', this)">Cloud Kitchen (&#8377;65k)</button>
-          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('retail', this)">Boutique / Salon (&#8377;85k)</button>
-          <button type="button" class="preset-btn" onclick="loadRentPulsePreset('studio', this)">Office / Studio (&#8377;28k)</button>
+        <div class="sub-hero-actions" role="group" aria-label="Commercial Lease Presets">
+          <button type="button" class="chip rp-preset-btn active" onclick="loadRentPulsePreset('warehouse', this)">Dark Store (&#8377;45k)</button>
+          <button type="button" class="chip rp-preset-btn" onclick="loadRentPulsePreset('kitchen', this)">Cloud Kitchen (&#8377;65k)</button>
+          <button type="button" class="chip rp-preset-btn" onclick="loadRentPulsePreset('retail', this)">Boutique / Salon (&#8377;85k)</button>
+          <button type="button" class="chip rp-preset-btn" onclick="loadRentPulsePreset('studio', this)">Office / Studio (&#8377;28k)</button>
         </div>
-      </section>
+      </div>
 
-      <section class="saved-bar">
-        <div class="saved-bar-head">
-          <span class="saved-badge">Saved Leases</span>
-          <span class="muted" style="font-size:0.84rem;" id="rpSavedCount">No saved leases yet.</span>
+      <div class="bf-history-bar" aria-label="Saved Commercial Leases" style="margin-bottom: 14px; padding: 8px 12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
+          <span class="mini-badge" style="flex-shrink:0;">Saved Leases</span>
+          <span class="muted" style="font-size:0.82rem;" id="rpSavedCount">No saved leases yet.</span>
+          <div id="rpSavedList" class="bf-saved-chips"></div>
         </div>
-        <div class="saved-bar-actions">
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-outline" onclick="saveRentPulseScenario()">+ Save Lease</button>
         </div>
-      </section>
-      <div id="rpSavedList" class="saved-pills-wrap" style="margin-bottom:14px;"></div>
+      </div>
 
       <div class="tool-layout">
-        <div class="card">
-          <h3 style="margin-top:0;">1. Lease Terms, 18% GST &amp; Security Deposit</h3>
+        <div class="card form-card">
+          <h3>1. Lease Terms, 18% GST &amp; Security Deposit</h3>
           <div class="form-row">
             <label>Property / Space Label
               <input type="text" id="rpLabel" value="D2C Dark Store / Warehouse (1,200 sq ft)" oninput="calcRentPulse()" />

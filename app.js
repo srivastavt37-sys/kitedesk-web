@@ -12931,7 +12931,7 @@ function rpFmtInr(n) {
 function loadRentPulsePreset(key, btnEl) {
   const p = RENTPULSE_PRESETS[key];
   if (!p) return;
-  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".rp-preset-btn").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setV("rpLabel", p.label);
