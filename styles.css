@@ -919,7 +919,7 @@ input:focus, select:focus, textarea:focus {
   color: var(--brand);
   margin-bottom: 8px;
 }
-.post-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); margin-top: 12px; }
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); margin-top: 12px; }
 .article-body { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 34px; margin-top: 16px; box-shadow: var(--shadow-sm); }
 
 /* Subtle Native Sponsor Bar */
