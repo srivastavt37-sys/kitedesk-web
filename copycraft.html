@@ -157,7 +157,7 @@
             <input type="text" id="serpKeyword" placeholder="Target keyword (optional, e.g. leather jootis)" oninput="updateFormatter()" style="flex:1;min-width:180px;padding:6px 10px;font-size:0.8rem;" aria-label="Target keyword for SERP match check" />
             <span id="serpKeywordStatus" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:var(--muted);white-space:nowrap;">Optional keyword check</span>
           </div>
-          <div class="char-meters" style="margin-top:10px;">
+          <div class="char-meters" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
             <div class="meter"><span>Indian Buyer SERP Hook</span><strong id="serpIndiaHookStatus">Checking &#8377; / UPI / COD</strong></div>
             <div class="meter"><span>Mobile 50-Char Hook</span><strong id="serpMobileHookStatus">Checking first 50 chars</strong></div>
             <div class="meter"><span>WhatsApp OG Share</span><strong id="serpOgStatus">Checking OG tags</strong></div>

@@ -6622,6 +6622,7 @@ function computeAdPulseMetrics() {
   const rtoRatePct = Math.max(0, Math.min(100, num('apRtoRate', 0)));
   const repeatMult = Math.max(1, num('apRepeatMult', 1.35));
   const organicRev = Math.max(0, num('apOrganicRev', 120000));
+  const agencyRetainer = Math.max(0, num('apAgencyRetainer', 35000));
 
   const clicks = cpc > 0 ? Math.floor(adSpend / cpc) : 0;
   const estOrders = Math.round(clicks * (cvr / 100));
@@ -6689,6 +6690,13 @@ function computeAdPulseMetrics() {
       ? adSpend
       : (organicContrib85 > 0 ? Math.min(adSpend, organicContrib85 / paidDeficitRatio) : 0));
 
+  const allInAdSpend = adSpend + agencyRetainer;
+  const allInCpa = estOrders > 0 ? (allInAdSpend / estOrders) : 0;
+  const allInMer = allInAdSpend > 0 ? (deliveredRevenue / allInAdSpend) : 0;
+  const allInFirstOrderProfit = firstOrderContrib - allInAdSpend;
+  const retainerPctOfMedia = adSpend > 0 ? (agencyRetainer / adSpend) * 100 : 0;
+  const minScaleSpendFor15PctCap = agencyRetainer > 0 ? Math.round(agencyRetainer / 0.15) : 0;
+
   return {
     campaignName,
     adSpend,
@@ -6735,6 +6743,7 @@ function computeAdPulseMetrics() {
     paidDependencyPct,
     organicDropRev,
     stressedTotalStoreMer,
+    agencyRetainer, allInAdSpend, allInCpa, allInMer, allInFirstOrderProfit, retainerPctOfMedia, minScaleSpendFor15PctCap,
     safeMonthlyAdSpendCap
   };
 }
@@ -6943,6 +6952,21 @@ function calcAdPulse() {
       }
     }
   }
+  const agEl = document.getElementById('apAgencyBlendedGuard');
+  if (agEl) {
+    if (m.agencyRetainer <= 0 || m.adSpend <= 0) {
+      agEl.textContent = 'Agency Retainer & All-In MER Guard: Add your monthly agency or UGC creative retainer (₹/mo) to see true All-In CPA, All-In MER, and the minimum ad scale needed to keep retainer fees under 15%.';
+      agEl.style.background = '#f8fafc';
+      agEl.style.borderColor = 'var(--border)';
+      agEl.style.color = 'var(--ink-secondary, #334155)';
+    } else {
+      const ok = m.retainerPctOfMedia <= 15 && m.allInFirstOrderProfit >= 0;
+      agEl.innerHTML = '<strong>Agency Retainer &amp; All-In MER Guard (' + escapeHtml(m.retainerPctOfMedia.toFixed(1) + '% OVERHEAD') + '):</strong> Adding ' + escapeHtml(apFmtInr(m.agencyRetainer)) + '/mo retainer lifts true CPA from ' + escapeHtml(apFmtInr(m.blendedCpa)) + ' to <strong>' + escapeHtml(apFmtInr(m.allInCpa)) + '</strong> and drops MER from ' + escapeHtml(m.blendedMer.toFixed(2) + '×') + ' to <strong>' + escapeHtml(m.allInMer.toFixed(2) + '×') + '</strong> (All-In Day-1 Net: <strong>' + escapeHtml(apFmtInr(m.allInFirstOrderProfit)) + '/mo</strong>). Scale media spend to <strong>' + escapeHtml(apFmtInr(m.minScaleSpendFor15PctCap)) + '+/mo</strong> to cap retainer overhead at 15%.';
+      agEl.style.background = ok ? '#f0fdf4' : (m.allInFirstOrderProfit >= 0 ? '#fffbeb' : '#fef2f2');
+      agEl.style.borderColor = ok ? '#bbf7d0' : (m.allInFirstOrderProfit >= 0 ? '#fde68a' : '#fecaca');
+      agEl.style.color = ok ? '#166534' : (m.allInFirstOrderProfit >= 0 ? '#92400e' : '#991b1b');
+    }
+  }
 }
 
 function getSavedAdPulseCampaigns() {
@@ -6990,6 +7014,7 @@ function saveAdPulseCampaign() {
     rtoRate: m.rtoRatePct,
     repeatMult: m.repeatMult,
     organicRev: m.organicRev,
+    agencyRetainer: m.agencyRetainer,
     paybackStatus: m.paybackStatus,
     maxSafeCpa: Math.round(m.maxSafeCpa),
     killSwitchBudget48h: Math.round(m.killSwitchBudget48h),
@@ -7022,6 +7047,7 @@ function loadAdPulseCampaign(idx) {
   setVal('apRtoRate', item.rtoRate);
   setVal('apRepeatMult', item.repeatMult);
   setVal('apOrganicRev', item.organicRev !== undefined ? item.organicRev : 120000);
+  setVal('apAgencyRetainer', item.agencyRetainer !== undefined ? item.agencyRetainer : 35000);
   document.querySelectorAll('.ap-preset-btn').forEach(b => b.classList.remove('active'));
   calcAdPulse();
 }

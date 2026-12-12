@@ -139,6 +139,9 @@
             <label>Organic / Repeat Revenue (&#8377;/mo)
               <input type="number" class="mono-input" id="apOrganicRev" value="120000" min="0" step="5000" oninput="calcAdPulse()" />
             </label>
+            <label>Agency / Creative Retainer (&#8377;/mo)
+              <input type="number" class="mono-input" id="apAgencyRetainer" value="35000" min="0" step="5000" oninput="calcAdPulse()" />
+            </label>
           </div>
           <p class="muted" style="margin:0;">Paid MER uses <strong>delivered revenue</strong> net of RTO. Total Store MER adds Organic &amp; Repeat revenue to expose paid-spend dependency.</p>
         </div>
@@ -180,6 +183,7 @@
           <div id="apKillSwitchGuard" class="ap-guard-box"></div>
           <div id="apOrganicHaloGuard" class="ap-guard-box"></div>
           <div id="apGstCashGuard" class="ap-guard-box"></div>
+          <div id="apAgencyBlendedGuard" class="ap-guard-box"></div>
         </div>
       </div>
 
