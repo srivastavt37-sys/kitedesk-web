@@ -9828,21 +9828,21 @@ const RET_PRESETS = {
     orders: 1200, asp: 1499, marginPct: 62, returnPct: 22, revCost: 165,
     restockPct: 82, creditPct: 25, bonusPct: 10,
     fitToolCost: 2500, fitDropPts: 4.0, refurbCost: 55, liquidRecoveryPct: 35,
-    codSharePct: 62, codMultiplier: 2.4, qcRejectPct: 12, qcFee: 199
+    codSharePct: 62, codMultiplier: 2.4, qcRejectPct: 12, qcFee: 199, refundFee: 79
   },
   footwear_swap: {
     label: 'Footwear Size-Swap (18% Return)',
     orders: 900, asp: 2199, marginPct: 58, returnPct: 18, revCost: 190,
     restockPct: 88, creditPct: 40, bonusPct: 10,
     fitToolCost: 3500, fitDropPts: 3.5, refurbCost: 85, liquidRecoveryPct: 40,
-    codSharePct: 55, codMultiplier: 2.2, qcRejectPct: 10, qcFee: 249
+    codSharePct: 55, codMultiplier: 2.2, qcRejectPct: 10, qcFee: 249, refundFee: 99
   },
   skincare_wellness: {
     label: 'Skincare & Wellness (6% Return)',
     orders: 2000, asp: 799, marginPct: 72, returnPct: 6, revCost: 135,
     restockPct: 35, creditPct: 45, bonusPct: 15,
     fitToolCost: 1500, fitDropPts: 1.5, refurbCost: 40, liquidRecoveryPct: 20,
-    codSharePct: 48, codMultiplier: 1.8, qcRejectPct: 18, qcFee: 149
+    codSharePct: 48, codMultiplier: 1.8, qcRejectPct: 18, qcFee: 149, refundFee: 49
   }
 };
 
@@ -9870,6 +9870,7 @@ function computeReturnPulseMetrics() {
   const restockPct = Math.max(0, Math.min(100, getNum('retRestockPct', 82)));
   const creditPct = Math.max(0, Math.min(100, getNum('retCreditPct', 25)));
   const bonusPct = Math.max(0, Math.min(50, getNum('retBonusPct', 10)));
+  const refundFee = Math.max(0, Math.min(500, getNum('retRefundFee', 79)));
 
   const grossRev = orders * asp;
   const returnedUnits = orders * (returnPct / 100);
@@ -9953,6 +9954,11 @@ function computeReturnPulseMetrics() {
   const netDrainAfterQc = Math.max(0, netDrain - qcMonthlyRecovery);
   const qcDrainCutPct = netDrain > 0 ? Math.min(100, (qcMonthlyRecovery / netDrain) * 100) : 0;
 
+  const refundFeeMonthlyRecovery = refundUnits * refundFee;
+  const refundFeeAnnualRecovery = refundFeeMonthlyRecovery * 12;
+  const netDrainAfterRefundFee = Math.max(0, netDrain - refundFeeMonthlyRecovery);
+  const refundFeeDrainCutPct = netDrain > 0 ? Math.min(100, (refundFeeMonthlyRecovery / netDrain) * 100) : 0;
+
   return {
     label, orders, asp, marginPct, returnPct, revCost, restockPct, creditPct, bonusPct,
     fitToolCost, fitDropPts, fitOrdersSaved, fitGrossRecovery, fitNetGain, fitRoiPct, fitPaybackDays,
@@ -9961,6 +9967,7 @@ function computeReturnPulseMetrics() {
     codSharePct, codMultiplier, prepaidReturnPct, codReturnPct, codReturnedUnits, prepaidReturnedUnits,
     codDrain, prepaidDrain, codDrainSharePct, codShiftPts, upiShiftReturnsAvoided, upiShiftMonthlySavings, upiShiftAnnualSavings,
     qcRejectPct, qcFee, qcFlaggedUnits, qcMonthlyRecovery, qcAnnualRecovery, netDrainAfterQc, qcDrainCutPct,
+    refundFee, refundFeeMonthlyRecovery, refundFeeAnnualRecovery, netDrainAfterRefundFee, refundFeeDrainCutPct,
     grossRev, returnedUnits, grossReturnVal, creditUnits, refundUnits,
     netDrain, netDrainPctOfRev, cashSaved, damageLoss, breakEvenCeiling,
     shiftedCreditPct, shiftMonthlyUplift, shiftAnnualUplift
@@ -10080,6 +10087,20 @@ function calcReturnPulse() {
         'Deducting ' + escapeHtml(retFmtInr(m.qcFee)) + '/unit across <strong>' + escapeHtml(String(Math.round(m.qcFlaggedUnits))) + ' tampered/tagless returns/mo</strong> recovers <strong>' + escapeHtml('+' + retFmtInr(m.qcMonthlyRecovery) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.qcAnnualRecovery) + '/yr') + '), cutting net return drain by <strong>' + escapeHtml(m.qcDrainCutPct.toFixed(1) + '%') + '</strong> to ' + escapeHtml(retFmtInr(m.netDrainAfterQc)) + '/mo.';
     }
   }
+  const rfEl = document.getElementById('rpRefundFeeGuard');
+  if (rfEl) {
+    if (m.refundFee <= 0 || m.refundUnits <= 0) {
+      rfEl.style.background = '#fffbeb';
+      rfEl.style.borderColor = '#fde68a';
+      rfEl.style.color = '#92400e';
+      rfEl.innerHTML = '<strong>Cash-Refund Handling Fee vs Free Exchange Guard (₹0 FEE):</strong> Free cash refunds absorb 100% of reverse-pickup cost (' + escapeHtml(retFmtInr(m.revCost)) + '/return). Adding a ₹79 cash-refund fee while keeping size exchanges ₹0 cuts refund drain immediately.';
+    } else {
+      rfEl.style.background = '#ecfdf5';
+      rfEl.style.borderColor = '#a7f3d0';
+      rfEl.style.color = '#065f46';
+      rfEl.innerHTML = '<strong>Cash-Refund Handling Fee vs Free Exchange Guard (' + escapeHtml(retFmtInr(m.refundFee)) + '/REFUND):</strong> Charging ' + escapeHtml(retFmtInr(m.refundFee)) + ' on <strong>' + escapeHtml(Math.round(m.refundUnits).toLocaleString('en-IN')) + ' cash refunds/mo</strong> (while keeping exchanges ₹0) recovers <strong>' + escapeHtml('+' + retFmtInr(m.refundFeeMonthlyRecovery) + '/mo') + '</strong> (' + escapeHtml('+' + retFmtInr(m.refundFeeAnnualRecovery) + '/yr') + '), cutting net return drain by <strong>' + escapeHtml(m.refundFeeDrainCutPct.toFixed(1) + '%') + '</strong> to ' + escapeHtml(retFmtInr(m.netDrainAfterRefundFee)) + '/mo.';
+    }
+  }
 }
 
 function applyReturnPulsePreset(key, btn) {
@@ -10106,6 +10127,7 @@ function applyReturnPulsePreset(key, btn) {
   setVal('retCodMultiplier', p.codMultiplier !== undefined ? p.codMultiplier : 2.4);
   setVal('retQcRejectPct', p.qcRejectPct !== undefined ? p.qcRejectPct : 12);
   setVal('retQcFee', p.qcFee !== undefined ? p.qcFee : 199);
+  setVal('retRefundFee', p.refundFee !== undefined ? p.refundFee : 79);
 
   document.querySelectorAll('.ret-preset-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -10163,6 +10185,7 @@ function saveReturnPulseScenario() {
     codMultiplier: m.codMultiplier,
     qcRejectPct: m.qcRejectPct,
     qcFee: m.qcFee,
+    refundFee: m.refundFee,
     netDrain: m.netDrain
   });
   try {
@@ -10196,6 +10219,7 @@ function loadReturnPulseScenario(idx) {
   setVal('retCodMultiplier', item.codMultiplier !== undefined ? item.codMultiplier : 2.4);
   setVal('retQcRejectPct', item.qcRejectPct !== undefined ? item.qcRejectPct : 12);
   setVal('retQcFee', item.qcFee !== undefined ? item.qcFee : 199);
+  setVal('retRefundFee', item.refundFee !== undefined ? item.refundFee : 79);
   calcReturnPulse();
 }
 
