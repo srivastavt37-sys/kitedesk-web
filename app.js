@@ -12229,7 +12229,7 @@ function mpFmtInr(v) {
   return sign + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
 }
 
-function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee, shipFee, returnPct, reverseFee, adSpend, dealDiscountPct = 0, reserveHoldPct = 0, storageFee = 0) {
+function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee, shipFee, returnPct, reverseFee, adSpend, dealDiscountPct = 0, reserveHoldPct = 0, storageFee = 0, itcClaim = true) {
   const mrp = Math.max(1, Number(price) || 0);
   const discPct = Math.min(80, Math.max(0, Number(dealDiscountPct) || 0));
   const safePrice = Math.max(1, mrp * (1 - discPct / 100));
@@ -12260,12 +12260,14 @@ function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee
   const ads = Math.max(0, Number(adSpend) || 0);
   const cogsVal = Math.max(0, Number(cogs) || 0);
 
-  const netProfit = taxableVal - cogsVal - baseFees - returnDrag - ads;
+  const sunkFeeGst = itcClaim ? 0 : feeGst;
+  const netProfit = taxableVal - cogsVal - baseFees - sunkFeeGst - returnDrag - ads;
   const netMarginPct = (netProfit / safePrice) * 100;
   const totalFeeLoad = baseFees + feeGst;
 
-  const varCostRatio = (Math.max(0, Number(referralPct) || 0) / 100) + (safeGst / (100 + safeGst));
-  const fixedCosts = cogsVal + fixedFee + fwdShip + storFee + returnDrag + ads;
+  const feeMult = itcClaim ? 1 : 1.18;
+  const varCostRatio = ((Math.max(0, Number(referralPct) || 0) / 100) * feeMult) + (safeGst / (100 + safeGst));
+  const fixedCosts = cogsVal + ((fixedFee + fwdShip + storFee) * feeMult) + returnDrag + ads;
   const denom = Math.max(0.05, 1 - varCostRatio);
   const breakEvenPrice = fixedCosts / denom;
 
@@ -12281,6 +12283,8 @@ function mpComputeChannel(price, gstSlab, cogs, channel, referralPct, closingFee
     storFee,
     baseFees,
     feeGst,
+    sunkFeeGst,
+    itcClaim,
     gstTcs,
     tds194o,
     bankSettlement,
@@ -12314,7 +12318,8 @@ function getMarketPulseInputs() {
     adSpend: parseFloat(document.getElementById("mpAdSpend")?.value) || 0,
     dealDiscountPct: parseFloat(document.getElementById("mpDealDiscountPct")?.value) || 0,
     reserveHoldPct: parseFloat(document.getElementById("mpReserveHoldPct")?.value) || 0,
-    storageFee: parseFloat(document.getElementById("mpStorageFee")?.value) || 0
+    storageFee: parseFloat(document.getElementById("mpStorageFee")?.value) || 0,
+    itcClaim: (document.getElementById("mpItcMode")?.value || "regular") === "regular"
   };
 }
 
@@ -12324,7 +12329,7 @@ function calcMarketPulse() {
     inp.price, inp.gstSlab, inp.cogs, inp.channel,
     inp.referralPct, inp.closingFee, inp.shipFee,
     inp.returnPct, inp.reverseFee, inp.adSpend,
-    inp.dealDiscountPct, inp.reserveHoldPct, inp.storageFee
+    inp.dealDiscountPct, inp.reserveHoldPct, inp.storageFee, inp.itcClaim
   );
 
   const setTxt = (id, txt) => {
@@ -12347,7 +12352,7 @@ function calcMarketPulse() {
       `<div><span>Taxable Revenue (Excl. ${escapeHtml(String(inp.gstSlab))}% GST)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.taxableVal))}</strong></div>`,
       `<div><span>Output GST Payable</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.outputGst))}</strong></div>`,
       `<div><span>Referral + Closing + Ship${m.storFee > 0 ? ` + Storage (${escapeHtml(mpFmtInr(m.storFee))})` : ""}</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.baseFees))}</strong></div>`,
-      `<div><span>18% GST on Platform Fees (ITC Eligible)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.feeGst))}</strong></div>`,
+      `<div><span>18% GST on Platform Fees (${m.itcClaim ? "ITC Eligible" : "Sunk Cost — Non-ITC"})</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.feeGst))}</strong></div>`,
       `<div><span>0.5% GST TCS + 0.1% Sec 194-O TDS</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.gstTcs + m.tds194o))}</strong></div>`,
       m.holdPct > 0 ? `<div><span>Reserve Holdback (${escapeHtml(String(m.holdPct))}% Locked 14–21d)</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.reserveLocked))}</strong></div>` : "",
       `<div><span>COGS + Ads + Return Drag</span><strong class="mono-text">${escapeHtml(mpFmtInr(m.cogsVal + m.ads + m.returnDrag))}</strong></div>`
@@ -12365,7 +12370,10 @@ function calcMarketPulse() {
     const holdPill = m.holdPct > 0
       ? `<div class="bf-guard-pill warn">Reserve Holdback Guard: ${mpFmtInr(m.reserveLocked)}/order (${m.holdPct}%) is held back in marketplace reserve; immediate cash payout is ${mpFmtInr(m.immediateCash)}/order.</div>`
       : "";
-    verdictEl.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>${holdPill}`;
+    const itcPill = m.feeGst > 0
+      ? `<div class="bf-guard-pill ${m.itcClaim ? "ok" : "warn"}">${m.itcClaim ? `ITC Shield: ${mpFmtInr(m.feeGst)}/order (18% GST on fees) is recoverable against Output GST—${mpFmtInr(m.feeGst * 500)}/mo across 500 orders.` : `Non-ITC Sunk Drag: Without GST ITC, ${mpFmtInr(m.feeGst)}/order (18% fee GST) comes straight out of profit—${mpFmtInr(m.feeGst * 500)}/mo across 500 orders.`}</div>`
+      : "";
+    verdictEl.innerHTML = `<div class="bf-guard-pill ${cls}">${escapeHtml(msg)}</div>${holdPill}${itcPill}`;
   }
 
   const cmpBody = document.getElementById("mpCompareBody");

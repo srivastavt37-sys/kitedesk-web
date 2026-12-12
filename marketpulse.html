@@ -122,6 +122,14 @@
               <input type="number" class="mono-input" id="mpCogs" value="310" min="0" step="10" oninput="calcMarketPulse()" />
             </label>
           </div>
+          <div class="form-row">
+            <label>18% Fee GST ITC Mode
+              <select id="mpItcMode" onchange="calcMarketPulse()">
+                <option value="regular">Regular GST (Claim 18% Fee ITC)</option>
+                <option value="sunk">Composition / Non-ITC (Fee GST = Sunk Cost)</option>
+              </select>
+            </label>
+          </div>
 
           <h3 style="margin-top:8px;">2. Marketplace Fees, Reverse Drag &amp; Ads</h3>
           <div class="form-row">
