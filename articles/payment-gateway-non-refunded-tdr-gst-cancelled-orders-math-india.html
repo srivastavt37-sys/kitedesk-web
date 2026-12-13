@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="../" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math &mdash; KiteDesk Studio</title>
+  <meta name="description" content="When an Indian customer cancels a ₹1,799 prepaid card or wallet order before dispatch, Razorpay or Cashfree refunds ₹1,799—but keeps the 2% TDR (₹35.98) plus 18% GST (₹6.48). Across 180 monthly cancellations, that burns ₹91,714/year." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/articles/payment-gateway-non-refunded-tdr-gst-cancelled-orders-math-india.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math" />
+  <meta property="og:description" content="When an Indian customer cancels a ₹1,799 prepaid card or wallet order before dispatch, Razorpay or Cashfree refunds ₹1,799—but keeps the 2% TDR (₹35.98) plus 18% GST (₹6.48). Across 180 monthly cancellations, that burns ₹91,714/year." />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/articles/payment-gateway-non-refunded-tdr-gst-cancelled-orders-math-india.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="₹79 Cash-Refund Reverse-Pickup Fee vs Free Size Exchanges: How Indian D2C Brands Recover ₹1,87,704/Year" />
+  <meta name="twitter:description" content="Selling a ₹599 snack on Quick Commerce (26% platform margin + ₹25 closing + ₹30 shipping + ₹22 dark-store inwarding + 18% fee GST + ₹45 ads) settles just ₹321 to your bank and leaves ₹61 net profit (10.1%)—showing why 50%+ gross margin is mandatory before onboarding dark stores." />
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math",
+  "description": "When an Indian customer cancels a ₹1,799 prepaid card or wallet order before dispatch, Razorpay or Cashfree refunds ₹1,799—but keeps the 2% TDR (₹35.98) plus 18% GST (₹6.48). Across 180 monthly cancellations, that burns ₹91,714/year.",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "author": {
+    "@type": "Organization",
+    "name": "KiteDesk Studio"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "KiteDesk Studio",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://srivastavt37-sys.github.io/kitedesk-web/images/logo.jpg"
+    }
+  },
+  "image": "https://srivastavt37-sys.github.io/kitedesk-web/images/marginmint-preview.jpg",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://srivastavt37-sys.github.io/kitedesk-web/articles/payment-gateway-non-refunded-tdr-gst-cancelled-orders-math-india.html"
+  }
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="index.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="tools.html">Tools (19)</a>
+        <a href="journal.html" class="active">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container article-wrap">
+      <div class="post-meta" style="margin-bottom:10px;">
+        <span>Margins &amp; Payments</span><span>&middot;</span><span>December 13, 2026</span><span>&middot;</span><span>10 min read</span>
+      </div>
+      <h1 style="margin:0 0 16px;">Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math</h1>
+      <img src="images/marginmint-preview.jpg" alt="Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;border:1px solid var(--border);margin-bottom:20px;" />
+      <div class="ai-video-slot" data-ai-video="marginmint-demo" data-title="Non-Refunded 2% Payment Gateway TDR & 18% GST on Cancelled Indian D2C Orders: The ₹42/Order Refund Leakage Math"></div>
+      <article class="article-body">
+        <p>Most Indian D2C founders assume that when a customer cancels a prepaid order before the courier picks it up, the net financial damage is zero. You reverse the ₹1,799 back to the customer&rsquo;s card or UPI handle, restock the SKU, and move on. Look closely at your Razorpay, Cashfree, or PayU settlement statement and you will spot a quiet leak: the payment gateway refunded the buyer&rsquo;s full ₹1,799, but <strong>kept its 2% Transaction Discount Rate (TDR) plus 18% GST on that fee</strong>.</p>
+
+<p>On a single ₹1,799 credit-card or EMI cancellation, that non-refunded fee costs you <strong>₹42.46</strong> in pure cash burn—even if the box never left your warehouse. Multiply that across pre-dispatch cancellations, out-of-stock refunds, and post-delivery returns on high-AOV categories like footwear, skincare kits, or home decor, and non-refunded gateway fees quietly wipe out 0.6% to 1.4% of net contribution margin.</p>
+
+<h2>1. Why Payment Gateways Keep the 2% TDR on Refunds</h2>
+
+<p>When a buyer pays via Visa, Mastercard, RuPay Credit Card, netbanking, or a third-party wallet, your payment aggregator pays acquiring-bank interchange and card-network assessment fees the moment the transaction settles. When you trigger a full or partial refund 4 hours or 4 days later, the card network does not rebate the merchant discount rate back to the aggregator.</p>
+
+<p>Under standard Indian payment gateway merchant agreements:</p>
+
+<ul>
+  <li><strong>Cards, Netbanking &amp; Wallets (2.0% to 2.95% TDR + 18% GST):</strong> Almost every gateway charges the full 2.0% + 18% GST (= <strong>2.36%</strong> effective fee) on the original capture and refunds ₹0 of that fee when you cancel or refund the order.</li>
+  <li><strong>Standard UPI (0% Merchant MDR):</strong> Zero-MDR UPI transactions avoid the 2% fee entirely—making UPI the cheapest prepaid rail for cancellations as well as completed orders.</li>
+  <li><strong>RuPay Credit Card on UPI &amp; EMI / BNPL (1.75% to 2.5% + 18% GST):</strong> Above ₹2,000 (or on merchant-absorbed subvention plans), credit-on-UPI and BNPL orders carry the exact same non-refundable TDR trap.</li>
+  <li><strong>Instant Refund Add-On Fee (₹2 to ₹5 + 18% GST):</strong> If you enable &ldquo;Instant Refunds&rdquo; via IMPS/UPI payout instead of the 5–7 day standard bank cycle, gateways deduct an additional ₹2.36 to ₹5.90 per refund transaction.</li>
+</ul>
+
+<h2>2. Exact Rupee Math Across Order Values &amp; Cancellation Rates</h2>
+
+<p>Let us model a real Indian D2C brand processing <strong>3,000 prepaid orders/month</strong> at an average order value (AOV) of <strong>₹1,799</strong> (₹53,97,000 monthly gross GMV), with 55% of prepaid volume on Cards/Wallets/BNPL (1,650 orders) and 45% on zero-MDR UPI (1,350 orders).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Order Value (AOV)</th>
+      <th>Card/BNPL TDR (2% + 18% GST)</th>
+      <th>Instant Refund Fee (+18% GST)</th>
+      <th>Total Cash Loss / Cancelled Order</th>
+      <th>Annual Burn at 180 Cancels/Mo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>₹799 (Skincare / Essentials)</td>
+      <td>₹18.86</td>
+      <td>₹3.54</td>
+      <td>₹22.40</td>
+      <td>₹48,384 / year</td>
+    </tr>
+    <tr>
+      <td>₹1,499 (Apparel / Footwear)</td>
+      <td>₹35.38</td>
+      <td>₹3.54</td>
+      <td>₹38.92</td>
+      <td>₹84,067 / year</td>
+    </tr>
+    <tr>
+      <td>₹1,799 (D2C Gift / Combo Kit)</td>
+      <td>₹42.46</td>
+      <td>₹3.54</td>
+      <td>₹46.00</td>
+      <td>₹99,360 / year</td>
+    </tr>
+    <tr>
+      <td>₹3,499 (Electronics / Luggage)</td>
+      <td>₹82.58</td>
+      <td>₹5.90</td>
+      <td>₹88.48</td>
+      <td>₹1,91,117 / year</td>
+    </tr>
+    <tr>
+      <td>₹6,999 (Appliances / Furniture)</td>
+      <td>₹165.18</td>
+      <td>₹5.90</td>
+      <td>₹171.08</td>
+      <td>₹3,69,533 / year</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Notice how quickly this compounds. On ₹1,799 orders with a 6% cancellation and return-to-bank refund rate (180 orders/month), keeping standard 2.36% gateway fees + ₹3.54 instant refund fee burns <strong>₹8,280 every month (₹99,360/year)</strong>—purely on orders that generated zero revenue. Use <a href="marginmint.html">MarginMint</a> to model your exact payment gateway percentage alongside courier, packaging, and RTO loss so your contribution margin never overstates net profit.</p>
+
+<h2>3. The Double-Tax Trap: GST Output Reversal vs Gateway Fee ITC</h2>
+
+<p>Many founders also mishandle GST on cancelled orders, turning a ₹42.46 gateway leak into a ₹316 tax leak:</p>
+
+<ol>
+  <li><strong>Output GST on the Cancelled Order:</strong> If the cancellation happens <em>before</em> you issue a tax invoice (e.g., same-day pre-dispatch cancellation), do not raise a tax invoice at all—just log the cancellation internally so you never owe 18% GST (₹274.42 on a ₹1,799 order). If a tax invoice was already generated and reported in GSTR-1, you must issue a <strong>GST Credit Note</strong> under Section 34 in the same or next month&rsquo;s GSTR-1 to claw back the ₹274.42 output GST.</li>
+  <li><strong>18% GST Paid on the Non-Refunded TDR (₹6.48/order):</strong> Even though the customer order was cancelled, the payment gateway actually rendered a financial processing service to you and raised a monthly tax invoice for the ₹35.98 TDR + ₹6.48 GST. Provided your GSTIN is updated in your Razorpay/Cashfree merchant profile and the invoice appears in your GSTR-2B, you <strong>can</strong> claim Input Tax Credit on that ₹6.48 GST—reducing your true net cash loss per cancellation from ₹42.46 down to ₹35.98.</li>
+</ol>
+
+<p>If your GSTIN is missing from your gateway dashboard, you forfeit that ₹6.48 ITC on every single order—completed or cancelled. On 1,650 monthly card orders, missing your GSTIN on the gateway costs an extra <strong>₹1,28,304/year</strong> in unrecoverable GST.</p>
+
+<h2>4. Store Credit vs Bank Refund: The 74% Margin-Saving Playbook</h2>
+
+<p>For pre-dispatch cancellations triggered by customer error (wrong size, duplicate checkout, changed delivery address), refunding to source automatically locks in the ₹42.46 TDR burn plus loses the sale. Instead, top Indian D2C brands split refunds into two fast paths:</p>
+
+<ul>
+  <li><strong>Instant Size/Variant Swap Before Dispatch:</strong> Instead of cancelling Order #4812 and asking the customer to reorder, edit the SKU or address directly inside Shopify/WooCommerce and confirm via <a href="tapping.html">TapPing</a> WhatsApp template within 15 minutes. Saving 60 out of 180 monthly cancellations preserves <code>60 &times; ₹540 net margin = ₹32,400/month</code> plus eliminates <code>₹2,547/month</code> in dead gateway TDR.</li>
+  <li><strong>Store Credit + ₹75 Bonus Wallet for Post-Delivery Returns:</strong> On ₹1,799 apparel/footwear returns where the customer is eligible for an exchange or store credit, offering ₹1,874 instant store credit (₹75 bonus) instead of a ₹1,799 bank refund retains the original revenue, avoids the ₹3.54 instant-refund payout fee, and keeps the customer inside your brand ecosystem.</li>
+</ul>
+
+<h2>5. Five Operational Controls to Cut Gateway Refund Leakage by 50%+</h2>
+
+<ol>
+  <li><strong>Make UPI the Default Top-Fold Payment Option:</strong> Position UPI Intent (GPay, PhonePe, Paytm) as the pre-selected primary checkout method and place Cards/BNPL in a secondary collapsed accordion. Shifting card share from 55% down to 30% on a 3,000-order/month store immediately cuts non-refundable cancellation TDR by 45%.</li>
+  <li><strong>Add a 10-Minute &ldquo;Edit Address / Size&rdquo; WhatsApp Link on Order Confirmation:</strong> Nearly 35% of D2C pre-dispatch cancellations happen because a buyer mistyped a pin code or picked the wrong size. Sending an instant <a href="tapping.html">TapPing</a> confirmation link lets them fix details without hitting Cancel.</li>
+  <li><strong>Disable Instant Refunds on Fraud-Flagged or Low-Trust Orders:</strong> Reserve instant IMPS refunds (₹3–₹5 + GST) for VIP repeat buyers, and route standard first-time cancellations through the free 5-day bank settlement rail.</li>
+  <li><strong>Audit Missing-GSTIN Gateway Invoices Monthly:</strong> Check your gateway&rsquo;s monthly GST tax invoice on the 5th of every month inside <a href="taxpulse.html">TaxPulse</a> to confirm 18% fee ITC appears in GSTR-2B.</li>
+  <li><strong>Price Expected Cancellation &amp; Return TDR Into Your Base MRP:</strong> Use <a href="pricepulse.html">PricePulse</a> and <a href="returnpulse.html">ReturnPulse</a> to bake a 0.35% payment-leakage buffer into your category pricing rather than discovering it at quarterly audit time.</li>
+</ol>
+
+<h2>6. Partial Refunds &amp; Split-Shipment Traps in Multi-Item Carts</h2>
+
+<p>When a customer orders a 3-item bundle worth ₹2,997 and one ₹899 item goes out of stock, operations teams routinely issue a partial refund of ₹899 to the card while shipping the remaining ₹2,098 items. Two hidden drains happen here:</p>
+
+<ul>
+  <li><strong>Full Original TDR Remains Deducted:</strong> The gateway already deducted <code>2.36% &times; ₹2,997 = ₹70.73</code> on the initial capture. On the ₹899 partial refund, you lose ₹21.22 in dead TDR while still paying full forward shipping on a smaller ₹2,098 box—pushing courier cost as a share of net revenue up by 3.1 percentage points.</li>
+  <li><strong>Instant-Refund Per-Transaction Fee Applies Again:</strong> If you process two separate partial refunds on the same order (for example, one out-of-stock item refund and one ₹150 goodwill shipping refund), the ₹3.54 instant refund fee triggers twice (₹7.08) instead of once.</li>
+</ul>
+
+<p>To prevent split-refund margin erosion, sync live inventory buffers with <a href="stockpulse.html">StockPulse</a> before Meta ads scale an SKU, and offer an instant ₹1,049 substitute item or ₹950 store voucher via WhatsApp before triggering a partial card refund.</p>
+
+<h2>7. Monthly Gateway Settlement &amp; Bank Reconciliation Checklist</h2>
+
+<p>At month-end, your accounting ledger must never record a cancelled ₹1,799 order as ₹0 across the board—doing so creates an unexplained ₹42.46 variance between Shopify/WooCommerce gross sales and your bank statement credits. Follow this 4-step close with your CA:</p>
+
+<ol>
+  <li><strong>Download the Gateway Refund &amp; Settlement CSV:</strong> Export the full monthly payout report showing Gross Capture, Refund Amount, TDR Charged, GST on TDR, and Instant Refund Fee.</li>
+  <li><strong>Book Non-Refunded TDR Under &ldquo;Payment Gateway Charges&rdquo;:</strong> Record the ₹35.98 TDR as an allowable business expense in your P&amp;L and the ₹6.48 GST under Input CGST/SGST (or IGST) receivable—matching your <a href="billfold.html">BillFold</a> sales register export.</li>
+  <li><strong>Reconcile Credit Notes Against GSTR-1:</strong> Verify that every post-invoice refund has a matching Section 34 Credit Note in GSTR-1 so you do not overpay 18% output GST on returned goods.</li>
+  <li><strong>Track Net Cash Buffer in CashPulse:</strong> Review monthly refund-fee leakage alongside courier COD remittance lag in <a href="cashpulse.html">CashPulse</a> to keep your operating runway accurate.</li>
+</ol>
+
+<p>Payment gateway TDR on refunds rarely shows up as a dramatic single line item—it hides inside net settlement payouts ₹35 to ₹170 at a time. Defaulting buyers to zero-MDR UPI, catching address/size mistakes via WhatsApp before cancellation, and claiming full 18% ITC on gateway tax invoices plugs the leak in under a week.</p>
+      </article>
+      <div class="card" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+        <div>
+          <strong style="display:block;font-size:1rem;">Audit Your ODA Pin-Code Surcharges &amp; Courier Slabs</strong>
+          <span class="muted" style="font-size:0.88rem;">Zero-signup volumetric weight, ODA surcharge &amp; unit-margin calculators.</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn btn-sm btn-primary" href="shippulse.html">Open ShipPulse</a>
+          <a class="btn btn-sm btn-secondary" href="marginmint.html">Open MarginMint</a>
+          <a class="btn btn-sm btn-secondary" href="journal.html">All 218 Playbooks</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand" style="margin-bottom:10px;display:inline-flex;">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+        <p class="muted">Zero-backend web utilities &amp; daily growth playbooks for Indian D2C sellers, creators, and freelancers.</p>
+      </div>
+      <div>
+        <h4>Studio Tools</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp Links &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; COD</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; SEO &amp; Ad Copy</a></li>
+          <li><a href="creatorpulse.html">CreatorPulse &mdash; Influencer &amp; UGC ROI</a></li>
+          <li><a href="taxpulse.html">TaxPulse &mdash; GST, ITC &amp; Advance Tax</a></li>
+          <li><a href="creditpulse.html">CreditPulse &mdash; B2B Trade Credit &amp; MSME 43B(h)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="journal.html">Daily Growth Journal</a></li>
+          <li><a href="about.html">About KiteDesk</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio. Built for Indian &amp; global sellers.</span>
+      <span>Zero-backend &middot; 100% browser-first</span>
+    </div>
+  </footer>
+  <script src="posts-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
