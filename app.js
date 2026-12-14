@@ -85,9 +85,9 @@ window.KITEDESK_AI_VIDEOS = {
         tStart: 0, tEnd: 7.5,
         stepBadge: "STEP 1 / 3 • ARCHITECTURE",
         kicker: "Zero-Signup Browser Suite",
-        headline: "Four specialized micro-brands running 100% in your local browser",
+        headline: "Twenty specialized micro-brands running 100% in your local browser",
         metrics: ["₹0 Monthly SaaS Fees", "Zero Login Walls", "Instant Client-Side Math"],
-        caption: "Welcome to KiteDesk Studio — four focused browser tools built for Indian D2C brands, freelancers, and local businesses."
+        caption: "Welcome to KiteDesk Studio — twenty focused browser tools built for Indian D2C brands, freelancers, and local businesses."
       },
       {
         tStart: 7.5, tEnd: 15.0,

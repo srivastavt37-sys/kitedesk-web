@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>HSNPulse by KiteDesk &mdash; HSN/SAC Code Finder &amp; Composition vs Regular GST Lab</title>
+  <meta name="description" content="Free 100% client-side Indian HSN &amp; SAC code directory, GST slab lookup (5%, 12%, 18%, 28%), and Composition Scheme (1%/5%/6%) vs Regular GST + ITC crossover calculator." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/hsnpulse.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="HSNPulse &mdash; HSN/SAC Code Finder &amp; Composition vs Regular GST Lab" />
+  <meta property="og:description" content="Look up Indian HSN/SAC GST slabs in seconds and compare Composition Scheme (1%/5%/6%) vs Regular GST + ITC cash outflow in INR." />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "HSNPulse by KiteDesk",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "description": "Free 100% client-side Indian HSN/SAC code finder, GST slab lookup, and Composition Scheme vs Regular GST + ITC crossover calculator.",
+  "url": "https://srivastavt37-sys.github.io/kitedesk-web/hsnpulse.html"
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" style="background:#0f4c5c;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/><circle cx="18" cy="17" r="3"/></svg></span>
+        <span>HSNPulse</span>
+        <span class="studio-pill">BY KITEDESK</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="hsnpulse.html" class="active">HSNPulse</a>
+        <a href="tools.html">Tools (20)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="workspace-header" style="margin-bottom:24px;">
+        <span class="eyebrow">Tool #20 &middot; Indian GST &amp; HSN/SAC Desk</span>
+        <h1 style="font-size:2.3rem; margin-top:6px;">HSNPulse: HSN/SAC Finder &amp; Composition vs Regular GST Lab</h1>
+        <p class="lead" style="max-width:760px;">Search 45+ high-frequency Indian D2C, retail, packaging, and SaaS HSN/SAC codes, then calculate your exact rupee crossover between the <strong>Composition Scheme (1% / 5% / 6%)</strong> and <strong>Regular GST with Input Tax Credit (ITC)</strong>.</p>
+      </div>
+
+      <div class="card" style="padding:20px; margin-bottom:24px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.3rem; margin:0;">1. Instant HSN &amp; SAC Code Directory</h2>
+            <p class="small muted" style="margin:4px 0 0;">Type a product, service, or 4-to-6 digit code. Click any row to load its GST slab into the comparator below.</p>
+          </div>
+          <span class="badge" id="hsnCountBadge" style="background:#e6f4f6; color:#0f4c5c;">46 Codes</span>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field" style="grid-column: span 2;">
+            <label for="hsnSearch">Search Product, Service, HSN or SAC Code</label>
+            <input type="text" id="hsnSearch" placeholder="e.g. cotton t-shirt, 6109, corrugated box, courier, SaaS, 9983..." oninput="renderHsnTable()" />
+          </div>
+          <div class="field">
+            <label for="hsnSlabFilter">GST Slab Filter</label>
+            <select id="hsnSlabFilter" onchange="renderHsnTable()">
+              <option value="all">All Slabs</option>
+              <option value="0">0% Exempt</option>
+              <option value="5">5% GST</option>
+              <option value="12">12% GST</option>
+              <option value="18">18% GST</option>
+              <option value="28">28% GST</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="hsnCatPills">
+          <button type="button" class="pill-btn active" onclick="setHsnCat('all', this)">All Categories</button>
+          <button type="button" class="pill-btn" onclick="setHsnCat('Apparel & Footwear', this)">Apparel &amp; Footwear</button>
+          <button type="button" class="pill-btn" onclick="setHsnCat('FMCG & Food', this)">FMCG &amp; Food</button>
+          <button type="button" class="pill-btn" onclick="setHsnCat('Electronics & Home', this)">Electronics &amp; Home</button>
+          <button type="button" class="pill-btn" onclick="setHsnCat('D2C Ops & Logistics', this)">D2C Ops &amp; Logistics</button>
+          <button type="button" class="pill-btn" onclick="setHsnCat('SaaS & Services', this)">SaaS &amp; Services</button>
+        </div>
+
+        <div style="overflow-x:auto; max-height:360px; overflow-y:auto; border:1px solid var(--border); border-radius:12px;">
+          <table class="data-table" style="margin:0;">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Category</th>
+                <th>Description &amp; Threshold Note</th>
+                <th>GST Slab</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="hsnTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="card" style="padding:24px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;">
+            <h2 style="font-size:1.3rem; margin:0;">2. Composition vs Regular GST Inputs</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('apparel')">D2C Apparel</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('kirana')">Retail / Kirana</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('kitchen')">Cloud Kitchen</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('agency')">Freelance / Agency</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="annualTurnover">Annual Taxable Turnover (&#8377;)</label>
+              <input type="number" id="annualTurnover" value="6500000" min="0" step="50000" oninput="calculateGstCompare()" />
+            </div>
+            <div class="field">
+              <label for="compType">Composition Category</label>
+              <select id="compType" onchange="calculateGstCompare()">
+                <option value="1">Trader / Manufacturer (1%)</option>
+                <option value="5">Restaurant / Cloud Kitchen (5%)</option>
+                <option value="6">Service Provider / Freelancer (6%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="outputGstRate">Regular Output GST Slab (%)</label>
+              <select id="outputGstRate" onchange="calculateGstCompare()">
+                <option value="5">5% GST</option>
+                <option value="12" selected>12% GST</option>
+                <option value="18">18% GST</option>
+                <option value="28">28% GST</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="taxablePurchases">Annual GST-Billed Purchases / COGS (&#8377;)</label>
+              <input type="number" id="taxablePurchases" value="3800000" min="0" step="50000" oninput="calculateGstCompare()" />
+            </div>
+            <div class="field">
+              <label for="inputGstRate">Avg Input Purchase GST Rate (%)</label>
+              <select id="inputGstRate" onchange="calculateGstCompare()">
+                <option value="5">5% Avg ITC</option>
+                <option value="12" selected>12% Avg ITC</option>
+                <option value="18">18% Avg ITC</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opexServices">GST-Billed Opex (Ads, Rent, SaaS) (&#8377;/yr)</label>
+              <input type="number" id="opexServices" value="720000" min="0" step="10000" oninput="calculateGstCompare()" />
+            </div>
+            <div class="field">
+              <label for="b2bShare">B2B / Marketplace Sales Share (%)</label>
+              <input type="number" id="b2bShare" value="25" min="0" max="100" step="5" oninput="calculateGstCompare()" />
+            </div>
+            <div class="field">
+              <label for="complianceCost">Annual Regular CA / Filing Overhead (&#8377;)</label>
+              <input type="number" id="complianceCost" value="24000" min="0" step="2000" oninput="calculateGstCompare()" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
+            <button type="button" class="btn btn-primary" onclick="exportHsnCsv()">Export GST Comparison (.csv)</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </section>
+
+        <section class="card" style="padding:24px; background:#f8fafc;">
+          <h2 style="font-size:1.3rem; margin:0 0 14px;">3. Net Cash Outflow &amp; Crossover Verdict</h2>
+
+          <div id="gstVerdictBox" style="padding:14px 16px; border-radius:12px; background:#e6f4f6; border:1px solid #b6dce2; margin-bottom:16px;">
+            <div class="small" style="font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#0f4c5c;">Recommended Scheme</div>
+            <div id="gstVerdictText" style="font-size:1.05rem; font-weight:700; margin-top:4px; color:#0f172a;">Regular GST + ITC saves &#8377;0/yr</div>
+            <div id="gstVerdictSub" class="small muted" style="margin-top:4px;"></div>
+          </div>
+
+          <div class="metric-list">
+            <div class="metric-row">
+              <span>Composition Tax Outflow (Out of Pocket)</span>
+              <strong class="mono" id="outCompTax">&#8377;0</strong>
+            </div>
+            <div class="metric-row">
+              <span>Blocked Input GST (Sunk Cost in Composition)</span>
+              <strong class="mono" id="outBlockedItc">&#8377;0</strong>
+            </div>
+            <div class="metric-row">
+              <span>Total Composition Cash Drag (Tax + Blocked ITC)</span>
+              <strong class="mono" id="outCompTotal">&#8377;0</strong>
+            </div>
+            <div class="metric-row" style="border-top:1px dashed var(--border); padding-top:10px; margin-top:6px;">
+              <span>Regular Output GST Collected</span>
+              <strong class="mono" id="outRegOutput">&#8377;0</strong>
+            </div>
+            <div class="metric-row">
+              <span>Recoverable ITC (Purchases + 18% Opex)</span>
+              <strong class="mono" id="outRegItc">&#8377;0</strong>
+            </div>
+            <div class="metric-row">
+              <span>Net Regular GST Paid + CA Overhead</span>
+              <strong class="mono" id="outRegNet">&#8377;0</strong>
+            </div>
+            <div class="metric-row">
+              <span>B2B / Marketplace Eligibility Status</span>
+              <strong class="mono" id="outEligibility">Eligible</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px;">
+            <a href="billfold.html" class="btn btn-secondary btn-sm">Generate GST Invoice in BillFold &rarr;</a>
+            <a href="taxpulse.html" class="btn btn-secondary btn-sm">Check Advance Tax in TaxPulse &rarr;</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="padding:24px; margin-top:24px;">
+        <h2 style="font-size:1.3rem; margin:0 0 12px;">Composition Scheme vs Regular GST: Key Rules for Indian Sellers</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rule / Factor</th>
+                <th>Composition Scheme (Section 10)</th>
+                <th>Regular GST + ITC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Turnover Ceiling</strong></td>
+                <td>&#8377;1.5 Cr (Goods / Restaurants; &#8377;75L special-category states); &#8377;50L (Services 10(2A))</td>
+                <td>No upper limit (mandatory e-invoicing above &#8377;5 Cr B2B)</td>
+              </tr>
+              <tr>
+                <td><strong>Tax Rate</strong></td>
+                <td>1% Traders/Mfrs &middot; 5% Restaurants &middot; 6% Services (cannot charge GST on bill)</td>
+                <td>5% / 12% / 18% / 28% per HSN/SAC slab (collected from buyer)</td>
+              </tr>
+              <tr>
+                <td><strong>Input Tax Credit (ITC)</strong></td>
+                <td>Zero ITC allowed on raw material, rent, Meta ads, or SaaS</td>
+                <td>Full ITC offset on eligible B2B purchases &amp; services</td>
+              </tr>
+              <tr>
+                <td><strong>Interstate &amp; Marketplace Sales</strong></td>
+                <td>Interstate outward supply barred; intra-state e-commerce allowed under Section 10(2) updates</td>
+                <td>Pan-India interstate B2C/B2B &amp; full marketplace selling allowed</td>
+              </tr>
+              <tr>
+                <td><strong>Compliance Cadence</strong></td>
+                <td>Quarterly CMP-08 + Annual GSTR-4</td>
+                <td>Monthly/Quarterly GSTR-1 + GSTR-3B + Annual GSTR-9</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:10px;"><span class="brand-mark" style="background:#0f4c5c;">K</span><span>KiteDesk Studio</span></div>
+        <p class="small muted">20 free client-side business tools for Indian D2C founders, MSMEs, and creators: BillFold, TapPing, MarginMint, CopyCraft, TaxPulse, CashPulse, ShipPulse, StockPulse, PackPulse, ReturnPulse, AdPulse, PricePulse, StaffPulse, CreditPulse, CreatorPulse, BundlePulse, MarketPulse, RetainPulse, RentPulse &amp; HSNPulse.</p>
+      </div>
+      <div class="footer-links">
+        <a href="tools.html">All 20 Tools</a>
+        <a href="journal.html">Daily Playbooks</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const HSN_DATA = [
+      { code: '6109', cat: 'Apparel & Footwear', desc: 'T-shirts, singlets and other vests, knitted or crocheted (5% up to ₹1,000; 12% above ₹1,000)', slab: 5 },
+      { code: '6203', cat: 'Apparel & Footwear', desc: 'Men’s or boys’ trousers, suits, jackets (5% up to ₹1,000; 12% above ₹1,000)', slab: 12 },
+      { code: '6204', cat: 'Apparel & Footwear', desc: 'Women’s or girls’ dresses, skirts, kurtis (5% up to ₹1,000; 12% above ₹1,000)', slab: 5 },
+      { code: '5208', cat: 'Apparel & Footwear', desc: 'Woven fabrics of cotton (standard textile slab)', slab: 5 },
+      { code: '6403', cat: 'Apparel & Footwear', desc: 'Footwear with outer soles of rubber/plastics/leather (12% uniform slab)', slab: 12 },
+      { code: '4202', cat: 'Apparel & Footwear', desc: 'Handbags, backpacks, wallets, travel bags & laptop sleeves', slab: 18 },
+      { code: '7117', cat: 'Apparel & Footwear', desc: 'Imitation jewellery & fashion accessories', slab: 3 },
+      { code: '0902', cat: 'FMCG & Food', desc: 'Tea, whether or not flavoured (packaged retail)', slab: 5 },
+      { code: '0901', cat: 'FMCG & Food', desc: 'Coffee, roasted or decaffeinated (packaged)', slab: 5 },
+      { code: '0409', cat: 'FMCG & Food', desc: 'Natural honey (pre-packaged and labelled)', slab: 5 },
+      { code: '1905', cat: 'FMCG & Food', desc: 'Bread, biscuits, cookies & baked snacks (branded)', slab: 18 },
+      { code: '2106', cat: 'FMCG & Food', desc: 'Food preparations, protein mixes & nutritional supplements', slab: 18 },
+      { code: '2202', cat: 'FMCG & Food', desc: 'Flavoured beverages, kombucha & energy drinks (non-carbonated fruit vs aerated)', slab: 12 },
+      { code: '3304', cat: 'FMCG & Food', desc: 'Beauty, skincare, serum, sunscreen & make-up preparations', slab: 18 },
+      { code: '3305', cat: 'FMCG & Food', desc: 'Hair oils, shampoos, conditioners & hair care', slab: 18 },
+      { code: '3401', cat: 'FMCG & Food', desc: 'Organic & handmade bath soaps', slab: 18 },
+      { code: '8517', cat: 'Electronics & Home', desc: 'Smartphones, routers & mobile accessories', slab: 18 },
+      { code: '8518', cat: 'Electronics & Home', desc: 'Headphones, earbuds & Bluetooth speakers', slab: 18 },
+      { code: '8504', cat: 'Electronics & Home', desc: 'Power banks, fast chargers & adapters', slab: 18 },
+      { code: '8509', cat: 'Electronics & Home', desc: 'Domestic kitchen appliances, mixers & blenders', slab: 18 },
+      { code: '9403', cat: 'Electronics & Home', desc: 'Office & home furniture, desks & ergonomic chairs', slab: 18 },
+      { code: '7323', cat: 'Electronics & Home', desc: 'Stainless steel kitchenware, bottles & flasks', slab: 12 },
+      { code: '6302', cat: 'Electronics & Home', desc: 'Bed linen, table linen & cotton towels', slab: 5 },
+      { code: '3406', cat: 'Electronics & Home', desc: 'Scented candles & tapers', slab: 12 },
+      { code: '4819', cat: 'D2C Ops & Logistics', desc: 'Corrugated shipping cartons, rigid boxes & paper mailers', slab: 12 },
+      { code: '3923', cat: 'D2C Ops & Logistics', desc: 'Poly mailers, bubble wraps, BOPP tapes & plastic pouches', slab: 18 },
+      { code: '4821', cat: 'D2C Ops & Logistics', desc: 'Printed thermal shipping labels, barcodes & hangtags', slab: 18 },
+      { code: '9968', cat: 'D2C Ops & Logistics', desc: 'SAC: Courier, express parcel & last-mile D2C delivery services', slab: 18 },
+      { code: '9965', cat: 'D2C Ops & Logistics', desc: 'SAC: GTA road freight transport (5% RCM or 12% FCM)', slab: 5 },
+      { code: '9967', cat: 'D2C Ops & Logistics', desc: 'SAC: Warehouse storage, fulfilment & third-party logistics (3PL)', slab: 18 },
+      { code: '9983', cat: 'SaaS & Services', desc: 'SAC: Digital marketing, SEO, design & IT consulting services', slab: 18 },
+      { code: '998314', cat: 'SaaS & Services', desc: 'SAC: SaaS subscriptions, Shopify apps, cloud hosting & software licensing', slab: 18 },
+      { code: '998361', cat: 'SaaS & Services', desc: 'SAC: Meta / Google ad agency retainer & performance media buying', slab: 18 },
+      { code: '9996', cat: 'SaaS & Services', desc: 'SAC: Creator / influencer brand sponsorship & content production', slab: 18 },
+      { code: '9972', cat: 'SaaS & Services', desc: 'SAC: Commercial office, warehouse & retail shop rent', slab: 18 },
+      { code: '9971', cat: 'SaaS & Services', desc: 'SAC: Payment gateway MDR/TDR & banking transaction fees', slab: 18 },
+      { code: '9985', cat: 'SaaS & Services', desc: 'SAC: Marketplace commission, packing & platform facilitation fees', slab: 18 },
+      { code: '4901', cat: 'FMCG & Food', desc: 'Printed books, workbooks & educational journals (Exempt)', slab: 0 },
+      { code: '1006', cat: 'FMCG & Food', desc: 'Rice (unbranded loose = 0%; pre-packaged & labelled up to 25 kg = 5%)', slab: 5 },
+      { code: '3004', cat: 'FMCG & Food', desc: 'Ayurvedic & allopathic medicaments (standard slab)', slab: 12 },
+      { code: '9503', cat: 'Electronics & Home', desc: 'Toys, board games & puzzles (non-electronic = 12%; electronic = 18%)', slab: 12 },
+      { code: '9608', cat: 'Electronics & Home', desc: 'Ballpoint pens, markers & stationery', slab: 18 },
+      { code: '8471', cat: 'Electronics & Home', desc: 'Laptops, POS terminals & thermal barcode printers', slab: 18 },
+      { code: '9963', cat: 'SaaS & Services', desc: 'SAC: Restaurant & cloud kitchen food service (5% without ITC)', slab: 5 },
+      { code: '8708', cat: 'Electronics & Home', desc: 'Auto & two-wheeler spare parts and accessories', slab: 28 },
+      { code: '2105', cat: 'FMCG & Food', desc: 'Ice cream and other edible ice', slab: 18 }
+    ];
+
+    let activeHsnCat = 'all';
+
+    function setHsnCat(cat, btn) {
+      activeHsnCat = cat;
+      document.querySelectorAll('#hsnCatPills .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderHsnTable();
+    }
+
+    function renderHsnTable() {
+      const q = (document.getElementById('hsnSearch').value || '').trim().toLowerCase();
+      const slabFilter = document.getElementById('hsnSlabFilter').value;
+      const filtered = HSN_DATA.filter(item => {
+        if (activeHsnCat !== 'all' && item.cat !== activeHsnCat) return false;
+        if (slabFilter !== 'all' && String(item.slab) !== slabFilter) return false;
+        if (q && !(item.code.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('hsnCountBadge').textContent = filtered.length + ' Codes';
+      const tbody = document.getElementById('hsnTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:#64748b;">No matching HSN/SAC codes found. Try a broader term like "cotton", "box", or "9983".</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => {
+        const useSlab = [5, 12, 18, 28].includes(item.slab) ? item.slab : 12;
+        return `<tr>
+          <td class="mono"><strong>${escapeHtml(item.code)}</strong></td>
+          <td><span class="small">${escapeHtml(item.cat)}</span></td>
+          <td>${escapeHtml(item.desc)}</td>
+          <td class="mono"><strong>${escapeHtml(String(item.slab))}%</strong></td>
+          <td><button type="button" class="btn btn-secondary btn-sm" onclick="loadSlab(${useSlab})">Use ${useSlab}%</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function loadSlab(rate) {
+      document.getElementById('outputGstRate').value = String(rate);
+      calculateGstCompare();
+      document.getElementById('annualTurnover').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function applyPreset(key) {
+      const presets = {
+        apparel: { turnover: 6500000, comp: '1', outRate: '12', purch: 3800000, inRate: '12', opex: 720000, b2b: 25, ca: 24000 },
+        kirana:  { turnover: 8500000, comp: '1', outRate: '12', purch: 6800000, inRate: '12', opex: 240000, b2b: 5,  ca: 24000 },
+        kitchen: { turnover: 4800000, comp: '5', outRate: '5',  purch: 1900000, inRate: '5',  opex: 480000, b2b: 10, ca: 18000 },
+        agency:  { turnover: 3600000, comp: '6', outRate: '18', purch: 300000,  inRate: '18', opex: 420000, b2b: 85, ca: 24000 }
+      };
+      const p = presets[key];
+      if (!p) return;
+      document.getElementById('annualTurnover').value = p.turnover;
+      document.getElementById('compType').value = p.comp;
+      document.getElementById('outputGstRate').value = p.outRate;
+      document.getElementById('taxablePurchases').value = p.purch;
+      document.getElementById('inputGstRate').value = p.inRate;
+      document.getElementById('opexServices').value = p.opex;
+      document.getElementById('b2bShare').value = p.b2b;
+      document.getElementById('complianceCost').value = p.ca;
+      calculateGstCompare();
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function calculateGstCompare() {
+      const turnover = Math.max(0, Number(document.getElementById('annualTurnover').value) || 0);
+      const compRate = Number(document.getElementById('compType').value) || 1;
+      const outRate = Number(document.getElementById('outputGstRate').value) || 12;
+      const purch = Math.max(0, Number(document.getElementById('taxablePurchases').value) || 0);
+      const inRate = Number(document.getElementById('inputGstRate').value) || 12;
+      const opex = Math.max(0, Number(document.getElementById('opexServices').value) || 0);
+      const b2b = Math.min(100, Math.max(0, Number(document.getElementById('b2bShare').value) || 0));
+      const caCost = Math.max(0, Number(document.getElementById('complianceCost').value) || 0);
+
+      const compTax = turnover * (compRate / 100);
+      const itcPurch = purch * (inRate / 100);
+      const itcOpex = opex * 0.18;
+      const totalItc = itcPurch + itcOpex;
+      const compTotalDrag = compTax + totalItc;
+
+      const regOutput = turnover * (outRate / 100);
+      const regNetGst = Math.max(0, regOutput - totalItc);
+      const regTotalOutflow = regNetGst + caCost;
+
+      const compLimit = compRate === 6 ? 5000000 : 15000000;
+      const overLimit = turnover > compLimit;
+      const b2bWarning = b2b >= 30;
+
+      document.getElementById('outCompTax').textContent = formatINR(compTax);
+      document.getElementById('outBlockedItc').textContent = formatINR(totalItc);
+      document.getElementById('outCompTotal').textContent = formatINR(compTotalDrag);
+      document.getElementById('outRegOutput').textContent = formatINR(regOutput);
+      document.getElementById('outRegItc').textContent = formatINR(totalItc);
+      document.getElementById('outRegNet').textContent = formatINR(regTotalOutflow);
+
+      let eligText = 'Eligible';
+      if (overLimit) eligText = 'Ineligible (> ' + formatINR(compLimit) + ')';
+      else if (b2bWarning) eligText = 'Risky (' + b2b + '% B2B loses ITC)';
+      document.getElementById('outEligibility').textContent = eligText;
+
+      const verdictBox = document.getElementById('gstVerdictBox');
+      const verdictText = document.getElementById('gstVerdictText');
+      const verdictSub = document.getElementById('gstVerdictSub');
+
+      if (overLimit) {
+        verdictBox.style.background = '#fef2f2';
+        verdictBox.style.borderColor = '#fecaca';
+        verdictText.textContent = 'Mandatory Regular GST (Turnover exceeds Composition cap)';
+        verdictSub.textContent = `At ${formatINR(turnover)}/yr you exceed the ${formatINR(compLimit)} Composition ceiling. Recoverable ITC offsets ${formatINR(totalItc)} of your ${formatINR(regOutput)} output tax.`;
+      } else if (b2bWarning || totalItc > compTax) {
+        const diff = compTotalDrag - regTotalOutflow;
+        verdictBox.style.background = '#e6f4f6';
+        verdictBox.style.borderColor = '#b6dce2';
+        verdictText.textContent = `Regular GST + ITC wins (Saves ${formatINR(Math.abs(diff))}/yr in ITC + B2B access)`;
+        verdictSub.textContent = b2bWarning
+          ? `With ${b2b}% B2B buyers, Composition blocks your buyers from claiming ITC, hurting conversion.`
+          : `Your recoverable ITC (${formatINR(totalItc)}) is higher than your Composition tax (${formatINR(compTax)}).`;
+      } else {
+        verdictBox.style.background = '#ecfdf5';
+        verdictBox.style.borderColor = '#a7f3d0';
+        verdictText.textContent = `Composition (${compRate}%) keeps retail pricing lower for pure B2C`;
+        verdictSub.textContent = `You avoid collecting ${formatINR(regOutput)} in customer-facing GST while paying only ${formatINR(compTax)}/yr + CMP-08 filing.`;
+      }
+
+      try {
+        localStorage.setItem('kitedesk_hsnpulse_v1', JSON.stringify({ turnover, compRate, outRate, purch, inRate, opex, b2b, caCost }));
+      } catch (e) {}
+    }
+
+    function exportHsnCsv() {
+      const rows = [
+        ['Metric', 'Amount_INR'],
+        ['Annual_Turnover', document.getElementById('annualTurnover').value],
+        ['Composition_Tax_Outflow', document.getElementById('outCompTax').textContent.replace(/[^0-9]/g, '')],
+        ['Blocked_ITC_Under_Composition', document.getElementById('outBlockedItc').textContent.replace(/[^0-9]/g, '')],
+        ['Regular_Output_GST', document.getElementById('outRegOutput').textContent.replace(/[^0-9]/g, '')],
+        ['Recoverable_ITC', document.getElementById('outRegItc').textContent.replace(/[^0-9]/g, '')],
+        ['Regular_Net_GST_Plus_CA', document.getElementById('outRegNet').textContent.replace(/[^0-9]/g, '')]
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hsnpulse-gst-comparison.csv';
+      a.click();
+    }
+
+    (function initHsnPulse() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('kitedesk_hsnpulse_v1') || 'null');
+        if (saved) {
+          document.getElementById('annualTurnover').value = saved.turnover ?? 6500000;
+          document.getElementById('compType').value = String(saved.compRate ?? 1);
+          document.getElementById('outputGstRate').value = String(saved.outRate ?? 12);
+          document.getElementById('taxablePurchases').value = saved.purch ?? 3800000;
+          document.getElementById('inputGstRate').value = String(saved.inRate ?? 12);
+          document.getElementById('opexServices').value = saved.opex ?? 720000;
+          document.getElementById('b2bShare').value = saved.b2b ?? 25;
+          document.getElementById('complianceCost').value = saved.caCost ?? 24000;
+        }
+      } catch (e) {}
+      renderHsnTable();
+      calculateGstCompare();
+    })();
+  </script>
+</body>
+</html>
