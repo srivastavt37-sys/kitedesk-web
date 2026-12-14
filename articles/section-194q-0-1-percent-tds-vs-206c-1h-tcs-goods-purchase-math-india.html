@@ -1,0 +1,89 @@
+
+<p>Once an Indian D2C brand, distributor, or trading company crosses <strong>₹10 crore in annual turnover</strong>, buying raw material, finished garments, or electronics from a single domestic supplier crosses a quiet tax tripwire: <strong>Section 194Q (0.1% TDS on purchase of goods)</strong>. Most founders only notice it when a vendor reconciliation fails in March or when a 5% non-PAN TDS demand lands in TRACES.</p>
+
+<p>Suppose your business had ₹12.50 crore turnover in FY 2025-26 and buys ₹1,20,00,000 of cotton fabric or packaged stock from one Surat or Tiruppur vendor in FY 2026-27. You do not deduct 0.1% on the whole ₹1.20 crore. You deduct <strong>0.1% only on the amount above ₹50,00,000</strong>—that is, 0.1% of ₹70,00,000 = <strong>₹7,000</strong>. Yet if you deduct on the GST-inclusive invoice total instead of the taxable base, or miss your supplier's PAN, that ₹7,000 compliance step snowballs into ₹3,50,000 in 5% TDS penalties and interest.</p>
+
+<p>You can model vendor credit terms and TDS deductions alongside your working capital using <a href="../creditpulse.html">CreditPulse</a>, <a href="../taxpulse.html">TaxPulse</a>, and <a href="../billfold.html">BillFold</a>. Below is the exact rupee math and priority rule between Section 194Q and Section 206C(1H).</p>
+
+<h2>1. Section 194Q Eligibility &amp; Threshold Rules</h2>
+
+<p>Section 194Q applies to a <strong>buyer</strong> whose total sales, gross receipts, or turnover from business exceeded <strong>₹10 crore in the immediately preceding financial year</strong>. If you crossed ₹10 crore last year, you must deduct TDS at <strong>0.1%</strong> when purchasing goods from a single resident seller whose aggregate value exceeds <strong>₹50,00,000</strong> in the current financial year.</p>
+
+<ul>
+<li><strong>Buyer Turnover Trigger:</strong> Preceding FY turnover &gt; ₹10,00,00,000.</li>
+<li><strong>Per-Vendor Exemption Threshold:</strong> First ₹50,00,000 paid or credited to a single resident seller in the current FY is exempt.</li>
+<li><strong>Standard TDS Rate:</strong> 0.1% on sums exceeding ₹50,00,000.</li>
+<li><strong>Missing PAN Penalty Rate (Sec 206AA):</strong> Jumps 50x from 0.1% to <strong>5%</strong> if the seller fails to furnish a valid, Aadhaar-linked PAN.</li>
+</ul>
+
+<h3>Section 194Q vs Section 206C(1H) Priority Matrix</h3>
+<table>
+<thead>
+<tr><th>Buyer Turnover (Prev FY)</th><th>Seller Turnover (Prev FY)</th><th>Transaction &gt; ₹50L?</th><th>Which Section Applies?</th></tr>
+</thead>
+<tbody>
+<tr><td>&gt; ₹10 Crore</td><td>&gt; ₹10 Crore</td><td>Yes</td><td><strong>Section 194Q (Buyer deducts 0.1% TDS)</strong></td></tr>
+<tr><td>&gt; ₹10 Crore</td><td>&le; ₹10 Crore</td><td>Yes</td><td><strong>Section 194Q (Buyer deducts 0.1% TDS)</strong></td></tr>
+<tr><td>&le; ₹10 Crore</td><td>&gt; ₹10 Crore</td><td>Yes</td><td><strong>Section 206C(1H) (Seller collects 0.1% TCS)</strong></td></tr>
+<tr><td>&le; ₹10 Crore</td><td>&le; ₹10 Crore</td><td>Yes</td><td>Neither applies</td></tr>
+</tbody>
+</table>
+
+<p>Notice the golden rule under CBDT Circular 13 of 2021: whenever both buyer and seller have turnover above ₹10 crore, <strong>Section 194Q overrides Section 206C(1H)</strong>. The buyer deducts 0.1% TDS, and the seller must NOT charge 0.1% TCS on the same invoice. Collecting a signed 194Q declaration from your buyer stops double deduction.</p>
+
+<h2>2. Worked Example A: GST-Exclusive Base vs Advance Payment Trap</h2>
+
+<p>Assume your D2C brand (FY 2025-26 turnover ₹14 crore) buys packaging cartons and finished goods from a single supplier at 12% GST. Over the year, you receive 10 invoices totalling ₹1,00,00,000 taxable value + ₹12,00,000 GST = <strong>₹1,12,00,000</strong> gross invoice value.</p>
+
+<ol>
+<li><strong>Correct Calculation (Invoice Credit First):</strong> Under CBDT Circular 13/2021, if GST is indicated separately on the invoice and you deduct TDS at the time of crediting the vendor account, TDS is calculated on the <strong>taxable value excluding GST</strong>. Excess over ₹50,00,000 = ₹1,00,00,000 &minus; ₹50,00,000 = ₹50,00,000. TDS = 0.1% &times; ₹50,00,000 = <strong>₹5,000</strong>.</li>
+<li><strong>Advance Payment Exception:</strong> Suppose you pay a ₹65,00,000 advance against a PO before the supplier raises a GST invoice. Because the GST component is not separately booked at the time of payment, Section 194Q applies on the <strong>entire payment excess</strong>: 0.1% &times; (₹65,00,000 &minus; ₹50,00,000) = <strong>₹1,500</strong>.</li>
+<li><strong>Credit Note / Purchase Return Adjustment:</strong> If you return defective goods worth ₹8,00,000 and receive a GST credit note after deducting ₹800 TDS, you do not claw back the ₹800 from the portal; instead, you adjust ₹800 against the next purchase invoice from the same seller.</li>
+</ol>
+
+<h2>3. Worked Example B: The 5% Missing-PAN &amp; 30% Disallowance Cliff</h2>
+
+<p>Why does a tiny 0.1% tax create massive balance-sheet risk? Two reasons:</p>
+
+<ul>
+<li><strong>5% Section 206AA Shock:</strong> Suppose you buy ₹90,00,000 of raw material from a mid-sized trader whose PAN is inoperative (not linked to Aadhaar). On the ₹40,00,000 excess over ₹50 lakh, your TDS liability jumps from 0.1% (<strong>₹4,000</strong>) to 5% (<strong>₹2,00,000</strong>). If you paid the vendor in full without deducting ₹2,00,000, the Assessing Officer recovers ₹2,00,000 plus 1%–1.5% monthly interest directly from your bank account.</li>
+<li><strong>30% Expense Disallowance under Section 40(a)(ia):</strong> If you fail to deduct ₹7,000 TDS on ₹70,00,000 excess purchases by March 31, <strong>30% of ₹70,00,000 = ₹21,00,000</strong> of your legitimate COGS purchase is disallowed as a business expense for that assessment year. At a 25.17% corporate tax rate (Section 115BAA), that single missed ₹7,000 deduction triggers an immediate <strong>₹5,28,570 extra income tax bill</strong>.</li>
+</ul>
+
+<h2>4. Interest &amp; Late Fee Math Under Section 201(1A) and 234E</h2>
+
+<p>Missing the monthly deposit deadline adds compounding charges fast. If you forget to deduct ₹10,000 of 194Q TDS in October and catch it during March audit, Section 201(1A) charges <strong>1% per month</strong> (or part of a month) from the date it was deductible until deduction: 6 months &times; 1% &times; ₹10,000 = ₹600. If you deducted ₹10,000 from the vendor in October but forgot to deposit Challan 281 until March, the penalty rate jumps to <strong>1.5% per month</strong> (6 months &times; 1.5% = ₹900), plus <strong>₹200/day</strong> under Section 234E if Form 26Q is filed late.</p>
+
+<h2>5. Imports, SEZ Units &amp; Exempt Transactions</h2>
+
+<p>Not every ₹50 lakh+ purchase triggers Section 194Q. Keep these boundaries clear:</p>
+<ul>
+<li><strong>Direct Imports from Outside India:</strong> Section 194Q applies only to purchases from a <em>resident</em> seller. Importing ₹80,00,000 of electronics or packaging machinery from Shenzhen or Europe incurs Customs Duty and IGST at the port, with zero 194Q TDS.</li>
+<li><strong>Purchases from SEZ Units:</strong> Purchases from a resident Special Economic Zone unit ARE covered under Section 194Q if your turnover crossed ₹10 crore, whereas sales by an SEZ unit to DTA buyers follow standard resident rules.</li>
+<li><strong>Branch Transfers &amp; GST-Exempt Goods:</strong> Stock transfers between two GSTINs belonging to the <em>same PAN</em> do not trigger 194Q because there is no buyer-seller transfer of ownership. However, buying GST-exempt agricultural goods (like ₹90,00,000 of raw cotton or unbranded grain) from a resident aggregator DOES trigger 0.1% TDS above ₹50,00,000.</li>
+</ul>
+
+<h2>6. Section 194Q vs Section 194C (Job Work) vs Section 194H (Commission)</h2>
+
+<p>Indian D2C founders frequently confuse goods purchases with contract manufacturing and marketplace fees:</p>
+
+<ul>
+<li><strong>Contract Manufacturing / Private Label:</strong> If you supply the raw fabric/formula to a job-worker who charges only stitching or bottling labour, that is <strong>Section 194C</strong> (1% individual / 2% company above ₹30,000 single or ₹1,00,000 annual), NOT Section 194Q. If the manufacturer sources their own raw material and sells you finished bottles on an MRP/wholesale invoice, that is a purchase of goods under <strong>Section 194Q</strong> (0.1% above ₹50 lakh).</li>
+<li><strong>Marketplace &amp; Affiliate Commissions:</strong> Payments to brokers or affiliates fall under <strong>Section 194H</strong> (2% TDS above ₹15,000/year), never 194Q.</li>
+<li><strong>Capital Goods &amp; Machinery:</strong> Buying ₹80,00,000 of warehouse racking, CNC machines, or laptops from one vendor ALSO triggers Section 194Q (0.1% on ₹30,00,000 = ₹3,000), because the section covers all "goods" including capital assets.</li>
+</ul>
+
+<h2>7. Working-Capital &amp; MSME Section 43B(h) Pairing</h2>
+
+<p>If your ₹50 lakh+ supplier is a registered Micro or Small enterprise under Udyam, you must also honour the <strong>45-day payment rule under Section 43B(h)</strong>. Holding back a ₹25,00,000 supplier invoice beyond 45 days to stretch working capital disallows the entire ₹25,00,000 deduction in the year of purchase—costing ₹6,29,250 in extra corporate tax at 25.17%.</p>
+
+<p>Use <a href="../creditpulse.html">CreditPulse</a> to compare paying that vendor within 45 days on a 10.5% bank OD (costing just ₹32,363 in 45-day interest on ₹25 lakh) versus eating a ₹6,29,250 tax disallowance. Pair it with <a href="../billfold.html">BillFold</a> for clean HSN-coded GST invoices and <a href="../hsnpulse.html">HSNPulse</a> to verify your supplier's GST slab before posting the voucher.</p>
+
+<h2>8. Monthly Section 194Q Compliance Checklist</h2>
+<ol>
+<li>Check every April whether your preceding FY total turnover crossed ₹10 crore (include all GSTINs under the same PAN).</li>
+<li>Flag any resident vendor whose cumulative ledger purchases approach ₹45,00,000 in your accounting software, and verify their PAN-Aadhaar link status before crossing ₹50,00,000.</li>
+<li>Calculate 0.1% TDS on the <strong>taxable base excluding GST</strong> when booking the purchase invoice, and deposit Challan 281 by the 7th of the following month (March deductions by April 30).</li>
+<li>Issue Form 16A quarterly and exchange annual 194Q declarations with suppliers so nobody charges overlapping 0.1% TCS under Section 206C(1H).</li>
+</ol>
+
