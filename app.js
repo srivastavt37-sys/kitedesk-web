@@ -789,6 +789,7 @@ calcTapPingCtwaMargin();
   }
 
   if (document.getElementById("mmSell")) {
+    restoreMarginMintFromUrl();
     calcMargin();
     renderSavedMarginBar();
   }
@@ -13099,3 +13100,38 @@ document.addEventListener("DOMContentLoaded", () => {
     renderSavedRentPulse();
   }
 });
+
+
+function copyMarginMintLink() {
+  const sp = new URLSearchParams();
+  MM_FIELD_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== '') sp.set(id, el.value);
+  });
+  const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+  navigator.clipboard.writeText(url).then(() => {
+    const st = document.getElementById('mmCopyStatus');
+    if (st) st.textContent = 'Copied shareable SKU scenario link.';
+  });
+}
+function restoreMarginMintFromUrl() {
+  if (!document.getElementById('mmSell')) return;
+  const sp = new URLSearchParams(window.location.search);
+  let changed = false;
+  MM_FIELD_IDS.forEach(id => {
+    if (!sp.has(id)) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    const raw = sp.get(id);
+    if (id === 'mmCur') {
+      if (['₹', '$', '€', '£'].includes(raw)) { el.value = raw; changed = true; }
+    } else {
+      const num = Number(raw);
+      if (Number.isFinite(num) && num >= 0 && num <= 100000000) {
+        el.value = String(num);
+        changed = true;
+      }
+    }
+  });
+  if (changed) calcMargin();
+}
