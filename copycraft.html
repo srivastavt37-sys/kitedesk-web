@@ -117,6 +117,7 @@
             <button type="button" class="btn btn-sm btn-outline" onclick="formatAs('bullets')">&bull; Bullet List</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="formatAs('checks')">&#10003; Checkmark List</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="formatAs('clean')">Clean Extra Spaces</button>
+            <button type="button" class="btn btn-sm btn-outline" id="ccShareDraftBtn" onclick="copyCopyCraftShareLink(this)">Share SEO Draft</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Print / Save PDF</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="formatAs('title')">Title Case</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="formatAs('slug')">url-slug</button>
@@ -496,6 +497,62 @@ Q: How fast do orders dispatch across India? | A: Orders placed before 4 PM IST 
         updateCopyCraftCtrGuard();
       }
     }
+
+    const CC_STATE_KEY = 'kitedesk_copycraft_state_v1';
+    const CC_STATE_IDS = ['serpTitleInput', 'serpUrlInput', 'ogTitleInput', 'ogDescInput', 'fmtInput', 'serpKeyword', 'gbpCityInput', 'gbpServiceInput', 'gbpDescInput'];
+    function saveCopyCraftState() {
+      try {
+        const st = {};
+        CC_STATE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) st[id] = String(el.value).slice(0, 600);
+        });
+        localStorage.setItem(CC_STATE_KEY, JSON.stringify(st));
+      } catch (e) {}
+    }
+    function copyCopyCraftShareLink(btn) {
+      const sp = new URLSearchParams();
+      CC_STATE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== '') sp.set(id, String(el.value).slice(0, 400));
+      });
+      const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied Draft Link!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      const sp = new URLSearchParams(window.location.search);
+      let st = null;
+      if (sp.has('serpTitleInput') || sp.has('fmtInput') || sp.has('gbpCityInput')) {
+        st = {};
+        CC_STATE_IDS.forEach(id => {
+          if (sp.has(id)) st[id] = String(sp.get(id)).slice(0, 600);
+        });
+      } else {
+        try { st = JSON.parse(localStorage.getItem(CC_STATE_KEY) || 'null'); } catch (e) {}
+      }
+      if (st && typeof st === 'object') {
+        CC_STATE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && typeof st[id] === 'string') el.value = st[id].slice(0, 600);
+        });
+        if (typeof updateFormatter === 'function') updateFormatter();
+        if (typeof updateGbpProfile === 'function') updateGbpProfile();
+        if (typeof updateCopyCraftCtrGuard === 'function') updateCopyCraftCtrGuard();
+      }
+      CC_STATE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', saveCopyCraftState);
+          el.addEventListener('change', saveCopyCraftState);
+        }
+      });
+    });
   </script>
 </body>
 </html>
