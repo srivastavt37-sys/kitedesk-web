@@ -189,6 +189,7 @@
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyText('waOutput', this)">Copy wa.me Link</button>
             <a id="waTestLink" href="https://wa.me/919876543210?text=Hi!%20I%20saw%20your%20catalog%20and%20want%20to%20place%20an%20order.%20Please%20share%20available%20sizes%20and%20payment%20link." target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Test Live Chat &rarr;</a>
+            <button type="button" class="btn btn-outline" id="tpShareSetupBtn" onclick="copyTapPingSetupLink(this)">Share Link Setup</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
           <label style="margin-top:4px;">Embeddable HTML Website Button
@@ -532,7 +533,67 @@
       }
     }
 
+    const TP_STATE_KEY = 'kitedesk_tapping_state_v1';
+    const TP_STATE_IDS = ['waCountryCode', 'waPhone', 'waBrand', 'waStandeeCta', 'waSourceTag', 'waUtmCampaign', 'waUtmUrl', 'waMsg'];
+    function saveTapPingState() {
+      try {
+        const st = {};
+        TP_STATE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) st[id] = el.value;
+        });
+        localStorage.setItem(TP_STATE_KEY, JSON.stringify(st));
+      } catch (e) {}
+    }
+    function copyTapPingSetupLink(btn) {
+      const sp = new URLSearchParams();
+      TP_STATE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== '') sp.set(id, String(el.value).slice(0, 320));
+      });
+      const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied Setup Link!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+    function restoreTapPingState() {
+      const sp = new URLSearchParams(window.location.search);
+      let stateObj = null;
+      if (sp.has('waPhone') || sp.has('waBrand') || sp.has('waMsg')) {
+        stateObj = {};
+        TP_STATE_IDS.forEach(id => {
+          if (sp.has(id)) stateObj[id] = String(sp.get(id)).slice(0, 320);
+        });
+      } else {
+        try { stateObj = JSON.parse(localStorage.getItem(TP_STATE_KEY) || 'null'); } catch (e) {}
+      }
+      if (stateObj && typeof stateObj === 'object') {
+        TP_STATE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el || typeof stateObj[id] !== 'string') return;
+          if (el.tagName === 'SELECT') {
+            const hasOpt = Array.from(el.options).some(o => o.value === stateObj[id]);
+            if (hasOpt) el.value = stateObj[id];
+          } else {
+            el.value = stateObj[id].slice(0, 320);
+          }
+        });
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+      restoreTapPingState();
+      TP_STATE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', saveTapPingState);
+          el.addEventListener('change', saveTapPingState);
+        }
+      });
       if (typeof buildWhatsApp === 'function') buildWhatsApp();
       if (typeof calcTapPingBroadcastRoi === 'function') calcTapPingBroadcastRoi();
       if (typeof calcTapPingCtwaMargin === 'function') calcTapPingCtwaMargin();
