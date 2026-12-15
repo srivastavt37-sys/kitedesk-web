@@ -130,6 +130,7 @@
             <button type="button" class="btn btn-primary" onclick="copyLoanPulseBrief(this)">Copy Lender / CA Brief</button>
             <button type="button" class="btn btn-outline" onclick="openLoanPulseWa()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="exportLoanPulseCsv()">Export Schedule (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyLoanPulseLink()">Share Scenario Link</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
           <p class="muted" id="lpActionNote" style="margin:6px 0 0;font-size:0.82rem;"></p>
@@ -246,16 +247,65 @@
       a.download = 'loanpulse-schedule.csv';
       a.click();
     }
-    document.addEventListener('DOMContentLoaded', calcLoanPulse);
+    function saveLoanPulseState(m) {
+      try {
+        localStorage.setItem('kitedesk_loanpulse_v1', JSON.stringify({
+          p: m.P, r: m.annualR, m: m.N, f: m.feePct, t: m.taxPct, pre: m.prepay, cc: m.ccUtil
+        }));
+      } catch (e) {}
+    }
+    function copyLoanPulseLink() {
+      const m = getLoanMetrics();
+      const qs = new URLSearchParams({
+        p: Math.round(m.P),
+        r: m.annualR,
+        m: m.N,
+        f: m.feePct,
+        t: m.taxPct,
+        pre: Math.round(m.prepay),
+        cc: m.ccUtil
+      }).toString();
+      const url = window.location.origin + window.location.pathname + '?' + qs;
+      navigator.clipboard.writeText(url).then(() => {
+        document.getElementById('lpActionNote').textContent = 'Copied shareable LoanPulse scenario link.';
+      });
+    }
+    const _origCalcLoanPulse = calcLoanPulse;
+    calcLoanPulse = function() {
+      _origCalcLoanPulse();
+      saveLoanPulseState(getLoanMetrics());
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+      const sp = new URLSearchParams(window.location.search);
+      let loaded = null;
+      if (sp.has('p')) {
+        loaded = {
+          p: Math.max(0, Number(sp.get('p')) || 1500000),
+          r: Math.max(0, Math.min(60, Number(sp.get('r')) || 12.5)),
+          m: Math.max(1, Math.min(360, Math.round(Number(sp.get('m')) || 36))),
+          f: Math.max(0, Math.min(10, Number(sp.get('f')) || 1.5)),
+          t: [0, 22, 25, 30].includes(Number(sp.get('t'))) ? Number(sp.get('t')) : 25,
+          pre: Math.max(0, Number(sp.get('pre')) || 0),
+          cc: Math.max(1, Math.min(100, Number(sp.get('cc')) || 55))
+        };
+      } else {
+        try { loaded = JSON.parse(localStorage.getItem('kitedesk_loanpulse_v1') || 'null'); } catch (e) {}
+      }
+      if (loaded) {
+        applyLoanPreset(loaded.p, loaded.r, loaded.m, loaded.f, loaded.t, loaded.pre, loaded.cc);
+      } else {
+        calcLoanPulse();
+      }
+    });
   </script>
 <footer class="site-footer">
     <div class="container footer-grid">
       <div>
         <div class="brand" style="margin-bottom:10px;"><span class="brand-mark" style="background:#0f4c5c;">K</span><span>KiteDesk Studio</span></div>
-        <p class="small muted">20 free client-side business tools for Indian D2C founders, MSMEs, and creators: BillFold, TapPing, MarginMint, CopyCraft, TaxPulse, CashPulse, ShipPulse, StockPulse, PackPulse, ReturnPulse, AdPulse, PricePulse, StaffPulse, CreditPulse, CreatorPulse, BundlePulse, MarketPulse, RetainPulse, RentPulse &amp; HSNPulse.</p>
+        <p class="small muted">21 free client-side business tools for Indian D2C founders, MSMEs, and creators: BillFold, TapPing, MarginMint, CopyCraft, TaxPulse, CashPulse, ShipPulse, StockPulse, PackPulse, ReturnPulse, AdPulse, PricePulse, StaffPulse, CreditPulse, CreatorPulse, BundlePulse, MarketPulse, RetainPulse, RentPulse, HSNPulse &amp; LoanPulse.</p>
       </div>
       <div class="footer-links">
-        <a href="tools.html">All 20 Tools</a>
+        <a href="tools.html">All 21 Tools</a>
         <a href="journal.html">Daily Playbooks</a>
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy</a>
@@ -264,223 +314,5 @@
   </footer>
 
   <script src="app.js"></script>
-  <script>
-    const HSN_DATA = [
-      { code: '6109', cat: 'Apparel & Footwear', desc: 'T-shirts, singlets and other vests, knitted or crocheted (5% up to ₹1,000; 12% above ₹1,000)', slab: 5 },
-      { code: '6203', cat: 'Apparel & Footwear', desc: 'Men’s or boys’ trousers, suits, jackets (5% up to ₹1,000; 12% above ₹1,000)', slab: 12 },
-      { code: '6204', cat: 'Apparel & Footwear', desc: 'Women’s or girls’ dresses, skirts, kurtis (5% up to ₹1,000; 12% above ₹1,000)', slab: 5 },
-      { code: '5208', cat: 'Apparel & Footwear', desc: 'Woven fabrics of cotton (standard textile slab)', slab: 5 },
-      { code: '6403', cat: 'Apparel & Footwear', desc: 'Footwear with outer soles of rubber/plastics/leather (12% uniform slab)', slab: 12 },
-      { code: '4202', cat: 'Apparel & Footwear', desc: 'Handbags, backpacks, wallets, travel bags & laptop sleeves', slab: 18 },
-      { code: '7117', cat: 'Apparel & Footwear', desc: 'Imitation jewellery & fashion accessories', slab: 3 },
-      { code: '0902', cat: 'FMCG & Food', desc: 'Tea, whether or not flavoured (packaged retail)', slab: 5 },
-      { code: '0901', cat: 'FMCG & Food', desc: 'Coffee, roasted or decaffeinated (packaged)', slab: 5 },
-      { code: '0409', cat: 'FMCG & Food', desc: 'Natural honey (pre-packaged and labelled)', slab: 5 },
-      { code: '1905', cat: 'FMCG & Food', desc: 'Bread, biscuits, cookies & baked snacks (branded)', slab: 18 },
-      { code: '2106', cat: 'FMCG & Food', desc: 'Food preparations, protein mixes & nutritional supplements', slab: 18 },
-      { code: '2202', cat: 'FMCG & Food', desc: 'Flavoured beverages, kombucha & energy drinks (non-carbonated fruit vs aerated)', slab: 12 },
-      { code: '3304', cat: 'FMCG & Food', desc: 'Beauty, skincare, serum, sunscreen & make-up preparations', slab: 18 },
-      { code: '3305', cat: 'FMCG & Food', desc: 'Hair oils, shampoos, conditioners & hair care', slab: 18 },
-      { code: '3401', cat: 'FMCG & Food', desc: 'Organic & handmade bath soaps', slab: 18 },
-      { code: '8517', cat: 'Electronics & Home', desc: 'Smartphones, routers & mobile accessories', slab: 18 },
-      { code: '8518', cat: 'Electronics & Home', desc: 'Headphones, earbuds & Bluetooth speakers', slab: 18 },
-      { code: '8504', cat: 'Electronics & Home', desc: 'Power banks, fast chargers & adapters', slab: 18 },
-      { code: '8509', cat: 'Electronics & Home', desc: 'Domestic kitchen appliances, mixers & blenders', slab: 18 },
-      { code: '9403', cat: 'Electronics & Home', desc: 'Office & home furniture, desks & ergonomic chairs', slab: 18 },
-      { code: '7323', cat: 'Electronics & Home', desc: 'Stainless steel kitchenware, bottles & flasks', slab: 12 },
-      { code: '6302', cat: 'Electronics & Home', desc: 'Bed linen, table linen & cotton towels', slab: 5 },
-      { code: '3406', cat: 'Electronics & Home', desc: 'Scented candles & tapers', slab: 12 },
-      { code: '4819', cat: 'D2C Ops & Logistics', desc: 'Corrugated shipping cartons, rigid boxes & paper mailers', slab: 12 },
-      { code: '3923', cat: 'D2C Ops & Logistics', desc: 'Poly mailers, bubble wraps, BOPP tapes & plastic pouches', slab: 18 },
-      { code: '4821', cat: 'D2C Ops & Logistics', desc: 'Printed thermal shipping labels, barcodes & hangtags', slab: 18 },
-      { code: '9968', cat: 'D2C Ops & Logistics', desc: 'SAC: Courier, express parcel & last-mile D2C delivery services', slab: 18 },
-      { code: '9965', cat: 'D2C Ops & Logistics', desc: 'SAC: GTA road freight transport (5% RCM or 12% FCM)', slab: 5 },
-      { code: '9967', cat: 'D2C Ops & Logistics', desc: 'SAC: Warehouse storage, fulfilment & third-party logistics (3PL)', slab: 18 },
-      { code: '9983', cat: 'SaaS & Services', desc: 'SAC: Digital marketing, SEO, design & IT consulting services', slab: 18 },
-      { code: '998314', cat: 'SaaS & Services', desc: 'SAC: SaaS subscriptions, Shopify apps, cloud hosting & software licensing', slab: 18 },
-      { code: '998361', cat: 'SaaS & Services', desc: 'SAC: Meta / Google ad agency retainer & performance media buying', slab: 18 },
-      { code: '9996', cat: 'SaaS & Services', desc: 'SAC: Creator / influencer brand sponsorship & content production', slab: 18 },
-      { code: '9972', cat: 'SaaS & Services', desc: 'SAC: Commercial office, warehouse & retail shop rent', slab: 18 },
-      { code: '9971', cat: 'SaaS & Services', desc: 'SAC: Payment gateway MDR/TDR & banking transaction fees', slab: 18 },
-      { code: '9985', cat: 'SaaS & Services', desc: 'SAC: Marketplace commission, packing & platform facilitation fees', slab: 18 },
-      { code: '4901', cat: 'FMCG & Food', desc: 'Printed books, workbooks & educational journals (Exempt)', slab: 0 },
-      { code: '1006', cat: 'FMCG & Food', desc: 'Rice (unbranded loose = 0%; pre-packaged & labelled up to 25 kg = 5%)', slab: 5 },
-      { code: '3004', cat: 'FMCG & Food', desc: 'Ayurvedic & allopathic medicaments (standard slab)', slab: 12 },
-      { code: '9503', cat: 'Electronics & Home', desc: 'Toys, board games & puzzles (non-electronic = 12%; electronic = 18%)', slab: 12 },
-      { code: '9608', cat: 'Electronics & Home', desc: 'Ballpoint pens, markers & stationery', slab: 18 },
-      { code: '8471', cat: 'Electronics & Home', desc: 'Laptops, POS terminals & thermal barcode printers', slab: 18 },
-      { code: '9963', cat: 'SaaS & Services', desc: 'SAC: Restaurant & cloud kitchen food service (5% without ITC)', slab: 5 },
-      { code: '8708', cat: 'Electronics & Home', desc: 'Auto & two-wheeler spare parts and accessories', slab: 28 },
-      { code: '2105', cat: 'FMCG & Food', desc: 'Ice cream and other edible ice', slab: 18 }
-    ];
-
-    let activeHsnCat = 'all';
-
-    function setHsnCat(cat, btn) {
-      activeHsnCat = cat;
-      document.querySelectorAll('#hsnCatPills .pill-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderHsnTable();
-    }
-
-    function renderHsnTable() {
-      const q = (document.getElementById('hsnSearch').value || '').trim().toLowerCase();
-      const slabFilter = document.getElementById('hsnSlabFilter').value;
-      const filtered = HSN_DATA.filter(item => {
-        if (activeHsnCat !== 'all' && item.cat !== activeHsnCat) return false;
-        if (slabFilter !== 'all' && String(item.slab) !== slabFilter) return false;
-        if (q && !(item.code.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      document.getElementById('hsnCountBadge').textContent = filtered.length + ' Codes';
-      const tbody = document.getElementById('hsnTableBody');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:#64748b;">No matching HSN/SAC codes found. Try a broader term like "cotton", "box", or "9983".</td></tr>';
-        return;
-      }
-      tbody.innerHTML = filtered.map(item => {
-        const useSlab = [5, 12, 18, 28].includes(item.slab) ? item.slab : 12;
-        return `<tr>
-          <td class="mono"><strong>${escapeHtml(item.code)}</strong></td>
-          <td><span class="small">${escapeHtml(item.cat)}</span></td>
-          <td>${escapeHtml(item.desc)}</td>
-          <td class="mono"><strong>${escapeHtml(String(item.slab))}%</strong></td>
-          <td><button type="button" class="btn btn-secondary btn-sm" onclick="loadSlab(${useSlab})">Use ${useSlab}%</button></td>
-        </tr>`;
-      }).join('');
-    }
-
-    function loadSlab(rate) {
-      document.getElementById('outputGstRate').value = String(rate);
-      calculateGstCompare();
-      document.getElementById('annualTurnover').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function applyPreset(key) {
-      const presets = {
-        apparel: { turnover: 6500000, comp: '1', outRate: '12', purch: 3800000, inRate: '12', opex: 720000, b2b: 25, ca: 24000 },
-        kirana:  { turnover: 8500000, comp: '1', outRate: '12', purch: 6800000, inRate: '12', opex: 240000, b2b: 5,  ca: 24000 },
-        kitchen: { turnover: 4800000, comp: '5', outRate: '5',  purch: 1900000, inRate: '5',  opex: 480000, b2b: 10, ca: 18000 },
-        agency:  { turnover: 3600000, comp: '6', outRate: '18', purch: 300000,  inRate: '18', opex: 420000, b2b: 85, ca: 24000 }
-      };
-      const p = presets[key];
-      if (!p) return;
-      document.getElementById('annualTurnover').value = p.turnover;
-      document.getElementById('compType').value = p.comp;
-      document.getElementById('outputGstRate').value = p.outRate;
-      document.getElementById('taxablePurchases').value = p.purch;
-      document.getElementById('inputGstRate').value = p.inRate;
-      document.getElementById('opexServices').value = p.opex;
-      document.getElementById('b2bShare').value = p.b2b;
-      document.getElementById('complianceCost').value = p.ca;
-      calculateGstCompare();
-    }
-
-    function formatINR(num) {
-      return '₹' + Math.round(num).toLocaleString('en-IN');
-    }
-
-    function calculateGstCompare() {
-      const turnover = Math.max(0, Number(document.getElementById('annualTurnover').value) || 0);
-      const compRate = Number(document.getElementById('compType').value) || 1;
-      const outRate = Number(document.getElementById('outputGstRate').value) || 12;
-      const purch = Math.max(0, Number(document.getElementById('taxablePurchases').value) || 0);
-      const inRate = Number(document.getElementById('inputGstRate').value) || 12;
-      const opex = Math.max(0, Number(document.getElementById('opexServices').value) || 0);
-      const b2b = Math.min(100, Math.max(0, Number(document.getElementById('b2bShare').value) || 0));
-      const caCost = Math.max(0, Number(document.getElementById('complianceCost').value) || 0);
-
-      const compTax = turnover * (compRate / 100);
-      const itcPurch = purch * (inRate / 100);
-      const itcOpex = opex * 0.18;
-      const totalItc = itcPurch + itcOpex;
-      const compTotalDrag = compTax + totalItc;
-
-      const regOutput = turnover * (outRate / 100);
-      const regNetGst = Math.max(0, regOutput - totalItc);
-      const regTotalOutflow = regNetGst + caCost;
-
-      const compLimit = compRate === 6 ? 5000000 : 15000000;
-      const overLimit = turnover > compLimit;
-      const b2bWarning = b2b >= 30;
-
-      document.getElementById('outCompTax').textContent = formatINR(compTax);
-      document.getElementById('outBlockedItc').textContent = formatINR(totalItc);
-      document.getElementById('outCompTotal').textContent = formatINR(compTotalDrag);
-      document.getElementById('outRegOutput').textContent = formatINR(regOutput);
-      document.getElementById('outRegItc').textContent = formatINR(totalItc);
-      document.getElementById('outRegNet').textContent = formatINR(regTotalOutflow);
-
-      let eligText = 'Eligible';
-      if (overLimit) eligText = 'Ineligible (> ' + formatINR(compLimit) + ')';
-      else if (b2bWarning) eligText = 'Risky (' + b2b + '% B2B loses ITC)';
-      document.getElementById('outEligibility').textContent = eligText;
-
-      const verdictBox = document.getElementById('gstVerdictBox');
-      const verdictText = document.getElementById('gstVerdictText');
-      const verdictSub = document.getElementById('gstVerdictSub');
-
-      if (overLimit) {
-        verdictBox.style.background = '#fef2f2';
-        verdictBox.style.borderColor = '#fecaca';
-        verdictText.textContent = 'Mandatory Regular GST (Turnover exceeds Composition cap)';
-        verdictSub.textContent = `At ${formatINR(turnover)}/yr you exceed the ${formatINR(compLimit)} Composition ceiling. Recoverable ITC offsets ${formatINR(totalItc)} of your ${formatINR(regOutput)} output tax.`;
-      } else if (b2bWarning || totalItc > compTax) {
-        const diff = compTotalDrag - regTotalOutflow;
-        verdictBox.style.background = '#e6f4f6';
-        verdictBox.style.borderColor = '#b6dce2';
-        verdictText.textContent = `Regular GST + ITC wins (Saves ${formatINR(Math.abs(diff))}/yr in ITC + B2B access)`;
-        verdictSub.textContent = b2bWarning
-          ? `With ${b2b}% B2B buyers, Composition blocks your buyers from claiming ITC, hurting conversion.`
-          : `Your recoverable ITC (${formatINR(totalItc)}) is higher than your Composition tax (${formatINR(compTax)}).`;
-      } else {
-        verdictBox.style.background = '#ecfdf5';
-        verdictBox.style.borderColor = '#a7f3d0';
-        verdictText.textContent = `Composition (${compRate}%) keeps retail pricing lower for pure B2C`;
-        verdictSub.textContent = `You avoid collecting ${formatINR(regOutput)} in customer-facing GST while paying only ${formatINR(compTax)}/yr + CMP-08 filing.`;
-      }
-
-      try {
-        localStorage.setItem('kitedesk_hsnpulse_v1', JSON.stringify({ turnover, compRate, outRate, purch, inRate, opex, b2b, caCost }));
-      } catch (e) {}
-    }
-
-    function exportHsnCsv() {
-      const rows = [
-        ['Metric', 'Amount_INR'],
-        ['Annual_Turnover', document.getElementById('annualTurnover').value],
-        ['Composition_Tax_Outflow', document.getElementById('outCompTax').textContent.replace(/[^0-9]/g, '')],
-        ['Blocked_ITC_Under_Composition', document.getElementById('outBlockedItc').textContent.replace(/[^0-9]/g, '')],
-        ['Regular_Output_GST', document.getElementById('outRegOutput').textContent.replace(/[^0-9]/g, '')],
-        ['Recoverable_ITC', document.getElementById('outRegItc').textContent.replace(/[^0-9]/g, '')],
-        ['Regular_Net_GST_Plus_CA', document.getElementById('outRegNet').textContent.replace(/[^0-9]/g, '')]
-      ];
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'hsnpulse-gst-comparison.csv';
-      a.click();
-    }
-
-    (function initHsnPulse() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('kitedesk_hsnpulse_v1') || 'null');
-        if (saved) {
-          document.getElementById('annualTurnover').value = saved.turnover ?? 6500000;
-          document.getElementById('compType').value = String(saved.compRate ?? 1);
-          document.getElementById('outputGstRate').value = String(saved.outRate ?? 12);
-          document.getElementById('taxablePurchases').value = saved.purch ?? 3800000;
-          document.getElementById('inputGstRate').value = String(saved.inRate ?? 12);
-          document.getElementById('opexServices').value = saved.opex ?? 720000;
-          document.getElementById('b2bShare').value = saved.b2b ?? 25;
-          document.getElementById('complianceCost').value = saved.caCost ?? 24000;
-        }
-      } catch (e) {}
-      renderHsnTable();
-      calculateGstCompare();
-    })();
-  </script>
 </body>
 </html>
