@@ -232,7 +232,8 @@
             <button type="button" id="cpCopyBriefBtn" class="btn btn-primary" onclick="copyCashPulseSummary(this)">Copy Founder Cashflow Brief</button>
             <button type="button" id="cpWaBriefBtn" class="btn btn-outline" onclick="openCashPulseWhatsAppBrief()">1-Tap WhatsApp CFO Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportCashPulseCsv()">Download 90-Day CSV</button>
-            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+            <button type="button" class="btn btn-outline" id="cpShareLinkBtn" onclick="copyCashPulseShareLink(this)">Share Runway Link</button>
+              <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
           <p class="muted" id="cpActionNote" style="margin:4px 0 0;"></p>
         </div>
@@ -369,6 +370,35 @@
       });
       if (btnEl) btnEl.classList.add('active');
 
+      const CP_SHARE_IDS = ['cpOpeningBank', 'cpMonthlyRev', 'cpCodShare', 'cpCodLag', 'cpAdSpend', 'cpCogsPack', 'cpFixedOverheads', 'cpGstOutflow', 'cpTaxReserve', 'cpMktShare', 'cpMktReservePct', 'cpMktLagDays', 'cpTredsMonthlyInv', 'cpTredsRatePct', 'cpTredsTenorDays', 'cpSupplierEarlyPct', 'cpGstDue20th', 'cpPoAdvanceInr', 'cpMsmeSpend'];
+      window.copyCashPulseShareLink = function (btn) {
+        const sp = new URLSearchParams();
+        CP_SHARE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.value !== '') sp.set(id, String(el.value).slice(0, 32));
+        });
+        const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+        navigator.clipboard.writeText(url).then(() => {
+          const note = document.getElementById('cpActionNote');
+          if (note) note.textContent = 'Copied shareable CashPulse runway link.';
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied Link!';
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          }
+        });
+      };
+      (function restoreCashPulseUrl() {
+        const sp = new URLSearchParams(window.location.search);
+        if (!sp.has('cpOpeningBank') && !sp.has('cpMonthlyRev')) return;
+        CP_SHARE_IDS.forEach(id => {
+          if (!sp.has(id)) return;
+          const el = document.getElementById(id);
+          if (!el) return;
+          const num = Number(sp.get(id));
+          if (Number.isFinite(num) && num >= 0 && num <= 1000000000) el.value = String(num);
+        });
+      })();
       if (typeof calcCashPulse === 'function') {
         calcCashPulse();
       }
