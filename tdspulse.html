@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>TdsPulse — Indian TDS Deduction, GST Exclusion &amp; Sec 40(a)(ia) Risk Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Calculate exact Indian TDS under Sections 194C, 194J, 194I, 194H, 194T &amp; 194Q excluding GST, check Section 206AA 20% PAN penalty, Section 40(a)(ia) 30% disallowance risk, and net vendor payout in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/tdspulse.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TdsPulse — Indian TDS Deduction &amp; GST Exclusion Lab | KiteDesk Studio" />
+  <meta property="og:description" content="Compute exact Indian TDS (194C/194J/194I/194H/194T/194Q) excluding GST, net bank payout, and Section 40(a)(ia) disallowance risk in INR." />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/tdspulse.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TdsPulse — Indian TDS Deduction &amp; GST Exclusion Lab" />
+  <meta name="twitter:description" content="100% client-side Indian TDS calculator with GST exclusion, Form 13 lower-deduction support, and Section 40(a)(ia) risk math." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TdsPulse by KiteDesk Studio",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/tdspulse.html",
+    "description": "Free 100% client-side Indian TDS deduction calculator covering Sections 194C, 194J(a), 194J(b), 194J(ba), 194I, 194H, 194T, and 194Q with GST exclusion, Section 206AA 20% check, and Section 40(a)(ia) risk math.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand-group">
+        <a href="tdspulse.html" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>TdsPulse</span>
+        </a>
+        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="tdspulse.html" class="active">TdsPulse</a>
+        <a href="tools.html">Tools (22)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="sub-hero-banner">
+        <div class="sub-hero-copy">
+          <span class="eyebrow">Indian TDS &amp; Vendor Payout Lab</span>
+          <h1>Deduct exact TDS on base value—never on 18% GST.</h1>
+          <p class="lead">Model Sections 194C, 194J, 194I, 194H, 194T &amp; 194Q, check Section 206AA 20% PAN penalties, and quantify Section 40(a)(ia) 30% disallowance risk in INR.</p>
+          <div class="preset-row" style="margin-top:14px;">
+            <button type="button" class="pill active td-preset-btn" onclick="applyTdsPreset('agency', this)">Agency Retainer (194J 10%)</button>
+            <button type="button" class="pill td-preset-btn" onclick="applyTdsPreset('contractor', this)">3PL / Packing (194C 2%)</button>
+            <button type="button" class="pill td-preset-btn" onclick="applyTdsPreset('tech', this)">Tech / Shopify Dev (194J 2%)</button>
+            <button type="button" class="pill td-preset-btn" onclick="applyTdsPreset('rent', this)">Warehouse Rent (194I 10%)</button>
+            <button type="button" class="pill td-preset-btn" onclick="applyTdsPreset('director', this)">Sitting Fee (194J(ba) 10%)</button>
+            <button type="button" class="pill td-preset-btn" onclick="applyTdsPreset('llp_partner', this)">LLP Partner (194T 10%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="card">
+          <h2 class="card-title">1. Vendor Invoice &amp; Section Inputs</h2>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="tdLabel">Vendor / Payout Label</label>
+              <input type="text" id="tdLabel" value="Performance Marketing Retainer" maxlength="80" oninput="calcTdsPulse()" />
+            </div>
+            <div class="field">
+              <label for="tdSection">Income Tax TDS Section</label>
+              <select id="tdSection" onchange="calcTdsPulse()">
+                <option value="194J_PRO" selected>Sec 194J(1)(a) — Professional Fee (10%)</option>
+                <option value="194J_TECH">Sec 194J(1)(b) — Technical / Dev / Call Centre (2%)</option>
+                <option value="194J_DIR">Sec 194J(1)(ba) — Director Sitting Fee (10%, No Threshold)</option>
+                <option value="194C">Sec 194C — Contractor / 3PL / Job-Work (1% / 2%)</option>
+                <option value="194I_RENT">Sec 194I(b) — Land / Building / Warehouse Rent (10%)</option>
+                <option value="194I_MACH">Sec 194I(a) — Plant / Machinery / Equipment Rent (2%)</option>
+                <option value="194H">Sec 194H — Commission / Brokerage (2%)</option>
+                <option value="194T">Sec 194T — LLP / Firm Partner Salary &amp; Interest (10%)</option>
+                <option value="194Q">Sec 194Q — Purchase of Goods &gt;₹50L (0.1%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tdEntity">Vendor Entity Type</label>
+              <select id="tdEntity" onchange="calcTdsPulse()">
+                <option value="comp" selected>Private Ltd / LLP / Partnership</option>
+                <option value="ind">Individual / HUF / Sole Prop</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tdBaseAmt">Taxable Base Value (&#8377; excl. GST)</label>
+              <input type="number" id="tdBaseAmt" value="100000" min="0" step="500" oninput="calcTdsPulse()" />
+            </div>
+            <div class="field">
+              <label for="tdGstPct">GST Slab on Invoice (%)</label>
+              <select id="tdGstPct" onchange="calcTdsPulse()">
+                <option value="18" selected>18% GST (Services / SaaS / Agencies)</option>
+                <option value="12">12% GST</option>
+                <option value="5">5% GST (GTA / Apparel)</option>
+                <option value="0">0% GST (Exempt / Unregistered)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tdPanStatus">Vendor PAN / Aadhaar Link Status</label>
+              <select id="tdPanStatus" onchange="calcTdsPulse()">
+                <option value="valid" selected>Valid &amp; Aadhaar-Linked PAN</option>
+                <option value="inop">Missing / Inoperative PAN (Sec 206AA 20%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tdForm13">Form 13 Lower Deduction Rate % (0 = Standard)</label>
+              <input type="number" id="tdForm13" value="0" min="0" max="20" step="0.1" oninput="calcTdsPulse()" />
+            </div>
+            <div class="field">
+              <label for="tdLateMonths">Late Deposit Months (Sec 201(1A) 1.5%/mo)</label>
+              <input type="number" id="tdLateMonths" value="0" min="0" max="36" step="1" oninput="calcTdsPulse()" />
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border,#e2e8f0);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:0.86rem;">Saved Vendor Payouts</strong>
+              <button type="button" class="btn btn-sm btn-outline" onclick="saveTdsScenario()">+ Save Payout</button>
+            </div>
+            <div id="tdSavedList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">2. TDS, GST &amp; Net Bank Payout</h2>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">Applicable TDS Rate</span>
+              <strong class="kpi-val" id="tdOutRate">10.0%</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">TDS Deducted (Challan 281)</span>
+              <strong class="kpi-val" id="tdOutTds">&#8377;10,000</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Net Bank Payout to Vendor</span>
+              <strong class="kpi-val" id="tdOutNet">&#8377;1,08,000</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Sec 40(a)(ia) 30% Disallowance Risk</span>
+              <strong class="kpi-val" id="tdOutDisallow">&#8377;30,000</strong>
+            </div>
+          </div>
+
+          <div class="summary-list" style="margin-top:16px;">
+            <div><span>Base Taxable Value</span><strong id="tdRowBase">&#8377;1,00,000</strong></div>
+            <div><span>GST on Invoice (<span id="tdRowGstPct">18</span>%)</span><strong id="tdRowGst">&#8377;18,000</strong></div>
+            <div><span>Gross Invoice Total</span><strong id="tdRowGross">&#8377;1,18,000</strong></div>
+            <div><span>Annual Threshold &amp; Form</span><strong id="tdRowRule">Sec 194J(a) &middot; ₹30,000/yr &middot; Form 26Q</strong></div>
+            <div><span>25.17% Corporate Tax Hit if TDS Missed</span><strong id="tdRowTaxHit">&#8377;7,551</strong></div>
+            <div><span>Sec 201(1A) Late Interest (1.5%/mo)</span><strong id="tdRowInterest">&#8377;0</strong></div>
+          </div>
+
+          <div class="callout-box" id="tdGuardNote" style="margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-alt,#f8fafc);border:1px solid var(--border,#e2e8f0);font-size:0.86rem;line-height:1.5;"></div>
+
+          <div class="tool-actions" style="margin-top:16px;">
+            <button type="button" class="btn btn-primary" onclick="copyTdsBrief(this)">Copy Accounts Brief</button>
+            <button type="button" class="btn btn-outline" onclick="copyTdsShareLink(this)">Share TDS Link</button>
+            <button type="button" class="btn btn-outline" onclick="exportTdsCsv()">Export TDS (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          <span>KiteDesk Studio</span>
+        </a>
+        <p class="footer-note">Focused, fast browser tools for Indian freelancers, D2C brands, and SMB teams.</p>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul class="footer-links">
+          <li><a href="billfold.html">BillFold</a></li>
+          <li><a href="tapping.html">TapPing</a></li>
+          <li><a href="marginmint.html">MarginMint</a></li>
+          <li><a href="tdspulse.html">TdsPulse</a></li>
+          <li><a href="tools.html">All 22 Tools</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul class="footer-links">
+          <li><a href="journal.html">Growth Journal</a></li>
+          <li><a href="about.html">About Studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio &middot; Built by Twjas Srivastava</span>
+      <span>100% Client-Side &middot; Zero Server Tracking</span>
+    </div>
+  </footer>
+
+  <script>
+    const TDS_RULES = {
+      '194J_PRO':  { comp: 10,  ind: 10,  label: 'Sec 194J(1)(a)', threshold: '₹30,000/yr', form: 'Form 26Q' },
+      '194J_TECH': { comp: 2,   ind: 2,   label: 'Sec 194J(1)(b)', threshold: '₹30,000/yr', form: 'Form 26Q' },
+      '194J_DIR':  { comp: 10,  ind: 10,  label: 'Sec 194J(1)(ba)', threshold: '₹0 (No Threshold)', form: 'Form 26Q' },
+      '194C':      { comp: 2,   ind: 1,   label: 'Sec 194C', threshold: '₹30k single / ₹1L yr', form: 'Form 26Q' },
+      '194I_RENT': { comp: 10,  ind: 10,  label: 'Sec 194I(b)', threshold: '₹2,40,000/yr', form: 'Form 26Q' },
+      '194I_MACH': { comp: 2,   ind: 2,   label: 'Sec 194I(a)', threshold: '₹2,40,000/yr', form: 'Form 26Q' },
+      '194H':      { comp: 2,   ind: 2,   label: 'Sec 194H', threshold: '₹15,000/yr', form: 'Form 26Q' },
+      '194T':      { comp: 10,  ind: 10,  label: 'Sec 194T', threshold: '₹20,000/yr', form: 'Form 26Q' },
+      '194Q':      { comp: 0.1, ind: 0.1, label: 'Sec 194Q', threshold: '₹50,00,000/yr', form: 'Form 26Q' }
+    };
+
+    const TDS_PRESETS = {
+      agency:      { label: 'Performance Marketing Retainer', sec: '194J_PRO',  ent: 'comp', base: 100000, gst: 18, pan: 'valid', f13: 0, late: 0 },
+      contractor:  { label: '3PL Fulfillment & Box Packing',    sec: '194C',      ent: 'comp', base: 150000, gst: 18, pan: 'valid', f13: 0, late: 0 },
+      tech:        { label: 'Shopify & API Engineering',      sec: '194J_TECH', ent: 'comp', base: 80000,  gst: 18, pan: 'valid', f13: 0, late: 0 },
+      rent:        { label: 'Warehouse Bay Lease',            sec: '194I_RENT', ent: 'ind',  base: 120000, gst: 18, pan: 'valid', f13: 0, late: 0 },
+      director:    { label: 'Independent Director Sitting Fee',sec: '194J_DIR', ent: 'ind',  base: 30000,  gst: 18, pan: 'valid', f13: 0, late: 0 },
+      llp_partner: { label: 'LLP Designated Partner Salary',  sec: '194T',      ent: 'ind',  base: 115000, gst: 0,  pan: 'valid', f13: 0, late: 0 }
+    };
+
+    function tdFmt(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function tdEsc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function applyTdsPreset(key, btnEl) {
+      const p = TDS_PRESETS[key];
+      if (!p) return;
+      document.getElementById('tdLabel').value = p.label;
+      document.getElementById('tdSection').value = p.sec;
+      document.getElementById('tdEntity').value = p.ent;
+      document.getElementById('tdBaseAmt').value = p.base;
+      document.getElementById('tdGstPct').value = String(p.gst);
+      document.getElementById('tdPanStatus').value = p.pan;
+      document.getElementById('tdForm13').value = p.f13;
+      document.getElementById('tdLateMonths').value = p.late;
+      document.querySelectorAll('.td-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+      calcTdsPulse();
+    }
+
+    function getTdsState() {
+      const label = (document.getElementById('tdLabel').value || 'Vendor Payout').trim().slice(0, 80);
+      const sec = document.getElementById('tdSection').value;
+      const ent = document.getElementById('tdEntity').value;
+      const base = Math.max(0, Number(document.getElementById('tdBaseAmt').value) || 0);
+      const gstPct = Math.max(0, Number(document.getElementById('tdGstPct').value) || 0);
+      const pan = document.getElementById('tdPanStatus').value;
+      const f13 = Math.min(20, Math.max(0, Number(document.getElementById('tdForm13').value) || 0));
+      const late = Math.min(36, Math.max(0, Number(document.getElementById('tdLateMonths').value) || 0));
+
+      const rule = TDS_RULES[sec] || TDS_RULES['194J_PRO'];
+      let rate = ent === 'ind' ? rule.ind : rule.comp;
+      if (f13 > 0) rate = f13;
+      if (pan === 'inop') rate = Math.max(rate, 20);
+
+      const tds = base * (rate / 100);
+      const gst = base * (gstPct / 100);
+      const gross = base + gst;
+      const net = gross - tds;
+      const disallow = base * 0.30;
+      const taxHit = disallow * 0.25168;
+      const interest = tds * 0.015 * late;
+
+      return { label, sec, ent, base, gstPct, pan, f13, late, rule, rate, tds, gst, gross, net, disallow, taxHit, interest };
+    }
+
+    function calcTdsPulse() {
+      const s = getTdsState();
+      document.getElementById('tdOutRate').textContent = s.rate.toFixed(s.rate === 0.1 ? 1 : 2).replace(/\.00$/, '.0') + '%';
+      document.getElementById('tdOutTds').textContent = tdFmt(s.tds);
+      document.getElementById('tdOutNet').textContent = tdFmt(s.net);
+      document.getElementById('tdOutDisallow').textContent = tdFmt(s.disallow);
+
+      document.getElementById('tdRowBase').textContent = tdFmt(s.base);
+      document.getElementById('tdRowGstPct').textContent = String(s.gstPct);
+      document.getElementById('tdRowGst').textContent = tdFmt(s.gst);
+      document.getElementById('tdRowGross').textContent = tdFmt(s.gross);
+      document.getElementById('tdRowRule').textContent = s.rule.label + ' · ' + s.rule.threshold + ' · ' + s.rule.form;
+      document.getElementById('tdRowTaxHit').textContent = tdFmt(s.taxHit);
+      document.getElementById('tdRowInterest').textContent = tdFmt(s.interest);
+
+      const guardEl = document.getElementById('tdGuardNote');
+      let note = 'TDS is computed strictly on the ' + tdFmt(s.base) + ' base value (excluding ' + tdFmt(s.gst) + ' GST). ';
+      if (s.pan === 'inop') {
+        note += 'Inoperative/Missing PAN triggers mandatory 20% TDS under Section 206AA. ';
+      } else if (s.f13 > 0) {
+        note += 'Using TRACES Form 13 Lower Deduction rate of ' + s.f13 + '%. ';
+      }
+      if (s.sec === '194J_DIR') {
+        note += 'Note: Sitting fees under 194J(ba) also trigger 18% GST Reverse Charge (RCM) payable in cash in GSTR-3B.';
+      } else {
+        note += 'Deposit ' + tdFmt(s.tds) + ' via Challan 281 by the 7th of next month to avoid Sec 40(a)(ia) 30% disallowance.';
+      }
+      guardEl.textContent = note;
+    }
+
+    function copyTdsBrief(btnEl) {
+      const s = getTdsState();
+      const text = [
+        'KiteDesk TdsPulse Summary — ' + s.label,
+        'Section: ' + s.rule.label + ' (' + s.rate + '% TDS)',
+        'Base Value: ' + tdFmt(s.base) + ' | GST (' + s.gstPct + '%): ' + tdFmt(s.gst) + ' | Gross: ' + tdFmt(s.gross),
+        'TDS Deducted: ' + tdFmt(s.tds) + ' | Net Vendor Bank Payout: ' + tdFmt(s.net),
+        'Sec 40(a)(ia) 30% Disallowance Risk: ' + tdFmt(s.disallow) + ' (Tax Hit: ' + tdFmt(s.taxHit) + ')'
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Brief Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function exportTdsCsv() {
+      const s = getTdsState();
+      const rows = [
+        ['Label', 'Section', 'Entity', 'BaseINR', 'GstPct', 'GstINR', 'GrossINR', 'TdsRatePct', 'TdsINR', 'NetPayoutINR', 'DisallowRiskINR'],
+        [s.label, s.rule.label, s.ent, s.base, s.gstPct, s.gst.toFixed(2), s.gross.toFixed(2), s.rate, s.tds.toFixed(2), s.net.toFixed(2), s.disallow.toFixed(2)]
+      ];
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kitedesk-tdspulse-payout.csv';
+      a.click();
+    }
+
+    const TDS_STORAGE_KEY = 'kitedesk_tdspulse_saved_v1';
+    function renderSavedTds() {
+      const el = document.getElementById('tdSavedList');
+      if (!el) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(TDS_STORAGE_KEY) || '[]'); } catch (e) { list = []; }
+      if (!list.length) {
+        el.innerHTML = '<span class="muted" style="font-size:0.76rem;">No saved payouts yet. Click "+ Save Payout" to store up to 6 vendor checks.</span>';
+        return;
+      }
+      el.innerHTML = list.map(function(item, idx) {
+        return '<button type="button" class="pill" style="font-size:0.76rem;padding:4px 10px;" onclick="loadTdsScenario(' + idx + ')">' + tdEsc(item.label) + ' (' + tdEsc(item.sec) + ')</button>';
+      }).join('');
+    }
+
+    function saveTdsScenario() {
+      const s = getTdsState();
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(TDS_STORAGE_KEY) || '[]'); } catch (e) { list = []; }
+      list.unshift({ label: s.label, sec: s.sec, ent: s.ent, base: s.base, gstPct: s.gstPct, pan: s.pan, f13: s.f13, late: s.late });
+      localStorage.setItem(TDS_STORAGE_KEY, JSON.stringify(list.slice(0, 6)));
+      renderSavedTds();
+    }
+
+    function loadTdsScenario(idx) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(TDS_STORAGE_KEY) || '[]'); } catch (e) { list = []; }
+      const p = list[idx];
+      if (!p) return;
+      document.getElementById('tdLabel').value = p.label;
+      document.getElementById('tdSection').value = p.sec;
+      document.getElementById('tdEntity').value = p.ent;
+      document.getElementById('tdBaseAmt').value = p.base;
+      document.getElementById('tdGstPct').value = String(p.gstPct);
+      document.getElementById('tdPanStatus').value = p.pan;
+      document.getElementById('tdForm13').value = p.f13;
+      document.getElementById('tdLateMonths').value = p.late;
+      calcTdsPulse();
+    }
+
+    const TDS_URL_FIELDS = [
+      { id: 'tdLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'tdSection', key: 'sec', type: 'enum', allowed: Object.keys(TDS_RULES) },
+      { id: 'tdEntity', key: 'ent', type: 'enum', allowed: ['comp', 'ind'] },
+      { id: 'tdBaseAmt', key: 'base', min: 0, max: 100000000 },
+      { id: 'tdGstPct', key: 'gst', type: 'enum', allowed: ['0', '5', '12', '18'] },
+      { id: 'tdPanStatus', key: 'pan', type: 'enum', allowed: ['valid', 'inop'] },
+      { id: 'tdForm13', key: 'f13', min: 0, max: 20 },
+      { id: 'tdLateMonths', key: 'late', min: 0, max: 36 }
+    ];
+
+    function copyTdsShareLink(btnEl) {
+      const params = new URLSearchParams();
+      TDS_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else if (f.type === 'enum') { if (f.allowed.includes(val)) params.set(f.key, val); }
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreTdsUrl() {
+      const params = new URLSearchParams(window.location.search);
+      TDS_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') el.value = String(raw).slice(0, f.maxLen);
+        else if (f.type === 'enum') { if (f.allowed.includes(raw)) el.value = raw; }
+        else { const num = Number(raw); if (Number.isFinite(num)) el.value = String(Math.min(f.max, Math.max(f.min, num))); }
+      });
+      renderSavedTds();
+      calcTdsPulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreTdsUrl);
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
