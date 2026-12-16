@@ -229,6 +229,7 @@
           <textarea id="invNotes" rows="2" oninput="renderInvoice()">Scan the UPI QR code to pay instantly, or remit via NEFT within 7 days. Thank you for your business!</textarea>
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save Clean PDF</button>
+            <button type="button" class="btn btn-outline" id="bfShareLinkBtn" onclick="copyBillfoldTemplateLink(this)">Share Invoice Setup</button>
             <button type="button" class="btn btn-secondary" onclick="saveInvoiceToHistory()">Save to History</button>
             <button type="button" class="btn btn-secondary" onclick="resetInvoice()">Reset Fields</button>
           </div>
@@ -495,6 +496,42 @@
       renderInvoiceInputs();
       renderInvoice();
     }
+
+    const BF_SHARE_IDS = ['invDocType', 'invFrom', 'invFromGstin', 'invTo', 'invToGstin', 'invNum', 'invPaymentTerms', 'invCurrency', 'invTaxMode', 'invTax', 'invTdsRate', 'invUpi', 'invNotes'];
+    function copyBillfoldTemplateLink(btn) {
+      const sp = new URLSearchParams();
+      BF_SHARE_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== '') sp.set(id, String(el.value).slice(0, 260));
+      });
+      const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied Setup Link!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      const sp = new URLSearchParams(window.location.search);
+      if (!sp.has('invFrom') && !sp.has('invNum') && !sp.has('invUpi')) return;
+      BF_SHARE_IDS.forEach(id => {
+        if (!sp.has(id)) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        const raw = String(sp.get(id)).slice(0, 260);
+        if (el.tagName === 'SELECT') {
+          if (Array.from(el.options).some(o => o.value === raw)) el.value = raw;
+        } else if (el.type === 'number') {
+          const num = Number(raw);
+          if (Number.isFinite(num) && num >= 0 && num <= 100) el.value = String(num);
+        } else {
+          el.value = raw;
+        }
+      });
+      if (typeof renderInvoice === 'function') renderInvoice();
+    });
   </script>
 </body>
 </html>
