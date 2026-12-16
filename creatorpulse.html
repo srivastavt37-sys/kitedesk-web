@@ -182,6 +182,7 @@
             <button type="button" class="btn btn-primary" onclick="openCreatorPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="copyCreatorPulseBrief(this)">Copy Creator Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportCreatorPulseCsv()">Export Campaigns (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyCreatorPulseShareLink(this)">Share Campaign Link</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
         </div>
@@ -269,6 +270,64 @@
       <span>100% Client-Side &middot; Zero Server Tracking</span>
     </div>
   </footer>
+  <script>
+    const CREATORPULSE_URL_FIELDS = [
+      { id: 'crpLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'crpFee', key: 'fee', min: 0, max: 10000000 },
+      { id: 'crpSamples', key: 'smp', min: 0, max: 1000000 },
+      { id: 'crpAov', key: 'aov', min: 1, max: 500000 },
+      { id: 'crpGrossMargin', key: 'gm', min: 1, max: 99 },
+      { id: 'crpOrders', key: 'ord', min: 0, max: 500000 },
+      { id: 'crpAffiliatePct', key: 'aff', min: 0, max: 50 },
+      { id: 'crpDiscountPct', key: 'disc', min: 0, max: 80 },
+      { id: 'crpWhitelistSpend', key: 'wl', min: 0, max: 50000000 },
+      { id: 'crpUsageFeePct', key: 'ufee', min: 0, max: 100 },
+      { id: 'crpUsageMonths', key: 'umo', min: 0, max: 60 },
+      { id: 'crpTaxMode', key: 'tax', type: 'enum', allowed: ['194j_nogst', '194j_18gst', '194c_18gst', '194r_barter', 'exempt_sub30k'] }
+    ];
+
+    function copyCreatorPulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      CREATORPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else if (f.type === 'enum') { if (f.allowed.includes(val)) params.set(f.key, val); }
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreCreatorPulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      CREATORPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else if (f.type === 'enum') { if (f.allowed.includes(raw)) { el.value = raw; changed = true; } }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed && typeof calcCreatorPulse === 'function') calcCreatorPulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreCreatorPulseUrl);
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
