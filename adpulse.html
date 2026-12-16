@@ -170,6 +170,7 @@
             <button type="button" class="btn btn-primary" onclick="copyAdPulseBrief(this)">Copy Media Buyer Brief</button>
             <button type="button" class="btn btn-outline" onclick="openAdPulseWhatsAppBrief()">WhatsApp Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportAdPulseCsv()">Export Ad Plan (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyAdPulseShareLink(this)">Share Ad Plan Link</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
@@ -305,6 +306,71 @@
         calcAdPulse();
       }
     }
+
+    const ADPULSE_URL_FIELDS = [
+      { id: 'apCampaignName', key: 'name', type: 'str', maxLen: 80 },
+      { id: 'apAdSpend', key: 'spend', min: 0, max: 50000000 },
+      { id: 'apCpc', key: 'cpc', min: 0.1, max: 5000 },
+      { id: 'apCvr', key: 'cvr', min: 0.05, max: 50 },
+      { id: 'apAov', key: 'aov', min: 1, max: 500000 },
+      { id: 'apGrossMargin', key: 'gm', min: 1, max: 99 },
+      { id: 'apRtoRate', key: 'rto', min: 0, max: 80 },
+      { id: 'apRepeatMult', key: 'rep', min: 1, max: 10 },
+      { id: 'apOrganicRev', key: 'org', min: 0, max: 100000000 },
+      { id: 'apAgencyRetainer', key: 'ret', min: 0, max: 10000000 }
+    ];
+
+    function copyAdPulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      ADPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') {
+          params.set(f.key, val.slice(0, f.maxLen));
+        } else {
+          const num = Number(val);
+          if (Number.isFinite(num)) params.set(f.key, String(num));
+        }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreAdPulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      ADPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') {
+          el.value = String(raw).slice(0, f.maxLen);
+          changed = true;
+        } else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) {
+            const clamped = Math.min(f.max, Math.max(f.min, num));
+            el.value = String(clamped);
+            changed = true;
+          }
+        }
+      });
+      if (changed && typeof calcAdPulse === 'function') {
+        calcAdPulse();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreAdPulseUrl);
   </script>
   <script src="app.js"></script>
 </body>
