@@ -194,6 +194,7 @@
             <button type="button" class="btn btn-primary" onclick="copyTaxPulseBrief(this)">Copy CA / GSTR-3B Brief</button>
             <button type="button" class="btn btn-outline" onclick="openTaxPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="exportTaxPulseCsv()">Export Tax Reserve (.csv)</button>
+            <button type="button" class="btn btn-outline" id="txShareLinkBtn" onclick="copyTaxPulseShareLink(this)">Share Tax Scenario</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
             <button type="button" class="btn btn-outline" onclick="simulateTaxPulseItcCleanup()">Simulate 0% Blocked ITC</button>
             <button type="button" id="txSimResetBtn" class="btn btn-secondary" onclick="resetTaxPulseSim()" style="display:none;">Reset Simulator</button>
@@ -323,6 +324,43 @@
         if (b) { b.style.display = 'none'; b.textContent = ''; }
         if (rb) rb.style.display = 'none';
       }
+      const TX_SHARE_IDS = ['txLabel', 'txSales', 'txOutRate', 'txPurchases', 'txInRate', 'txBlockedPct', 'txCreditBal', 'txProfitMargin', 'txIncomeTaxRate', 'txMktShare', 'txAdvPaidYtd'];
+      window.copyTaxPulseShareLink = function (btn) {
+        const sp = new URLSearchParams();
+        TX_SHARE_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.value !== '') sp.set(id, String(el.value).slice(0, 80));
+        });
+        const chk = document.getElementById('txUse44ad');
+        if (chk) sp.set('txUse44ad', chk.checked ? '1' : '0');
+        const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+        navigator.clipboard.writeText(url).then(() => {
+          const note = document.getElementById('txActionNote');
+          if (note) note.textContent = 'Copied shareable TaxPulse scenario link.';
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied Link!';
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          }
+        });
+      };
+      (function restoreTaxPulseUrl() {
+        const sp = new URLSearchParams(window.location.search);
+        if (!sp.has('txSales') && !sp.has('txLabel')) return;
+        TX_SHARE_IDS.forEach(id => {
+          if (!sp.has(id)) return;
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === 'number') {
+            const num = Number(sp.get(id));
+            if (Number.isFinite(num) && num >= 0 && num <= 1000000000) el.value = String(num);
+          } else {
+            el.value = String(sp.get(id)).slice(0, 80);
+          }
+        });
+        const chk = document.getElementById('txUse44ad');
+        if (chk && sp.has('txUse44ad')) chk.checked = sp.get('txUse44ad') === '1';
+      })();
       if (typeof calcTaxPulse === 'function') {
         calcTaxPulse();
       }
