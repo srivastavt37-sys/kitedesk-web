@@ -183,6 +183,7 @@
             <button type="button" class="btn btn-primary" onclick="openCreditPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="copyCreditPulseBrief(this)">Copy Credit Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportCreditPulseCsv()">Export Deals (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyCreditPulseShareLink(this)">Share Credit Scenario</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
         </div>
@@ -275,6 +276,62 @@
     </div>
   </footer>
 
+  <script>
+    const CREDITPULSE_URL_FIELDS = [
+      { id: 'crLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'crCreditSales', key: 'cs', min: 0, max: 500000000 },
+      { id: 'crCreditDays', key: 'cd', min: 0, max: 365 },
+      { id: 'crGrossMargin', key: 'gm', min: 1, max: 99 },
+      { id: 'crOdRate', key: 'od', min: 0, max: 40 },
+      { id: 'crGstPct', key: 'gst', min: 0, max: 40 },
+      { id: 'crEarlyPayPct', key: 'ep', min: 0, max: 20 },
+      { id: 'crBadDebtPct', key: 'bd', min: 0, max: 50 },
+      { id: 'crMsmeSharePct', key: 'msme', min: 0, max: 100 },
+      { id: 'crSupplierPayDays', key: 'sp', min: 0, max: 365 },
+      { id: 'crFactorRate', key: 'fr', min: 0, max: 40 },
+      { id: 'crOverduePct', key: 'ov', min: 0, max: 100 }
+    ];
+
+    function copyCreditPulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      CREDITPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreCreditPulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      CREDITPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed && typeof calcCreditPulse === 'function') calcCreditPulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreCreditPulseUrl);
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
