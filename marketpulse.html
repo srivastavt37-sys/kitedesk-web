@@ -173,6 +173,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-outline" onclick="copyMarketPulseBrief(this)">Copy Brief</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="exportMarketPulseCsv()">Export CSV</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="copyMarketPulseShareLink(this)">Share SKU Link</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Print / Save PDF</button>
               <button type="button" class="btn btn-sm btn-primary" onclick="openMarketPulseWhatsAppBrief()">WhatsApp Brief</button>
             </div>
@@ -265,6 +266,67 @@
       <span>100% Client-Side &middot; Zero Server Tracking</span>
     </div>
   </footer>
+  <script>
+    const MARKETPULSE_URL_FIELDS = [
+      { id: 'mpLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'mpChannel', key: 'ch', type: 'enum', allowed: ['amazon', 'flipkart', 'meesho', 'qcom', 'd2c'] },
+      { id: 'mpPrice', key: 'pr', min: 1, max: 1000000 },
+      { id: 'mpGstSlab', key: 'gst', type: 'enum', allowed: ['0', '5', '12', '18', '28'] },
+      { id: 'mpCogs', key: 'cg', min: 0, max: 1000000 },
+      { id: 'mpItcMode', key: 'itc', type: 'enum', allowed: ['regular', 'sunk'] },
+      { id: 'mpReferralPct', key: 'ref', min: 0, max: 60 },
+      { id: 'mpClosingFee', key: 'cls', min: 0, max: 10000 },
+      { id: 'mpShipFee', key: 'shp', min: 0, max: 10000 },
+      { id: 'mpReturnPct', key: 'ret', min: 0, max: 80 },
+      { id: 'mpReverseFee', key: 'rev', min: 0, max: 10000 },
+      { id: 'mpAdSpend', key: 'ad', min: 0, max: 100000 },
+      { id: 'mpDealDiscountPct', key: 'disc', min: 0, max: 80 },
+      { id: 'mpReserveHoldPct', key: 'rsv', min: 0, max: 50 },
+      { id: 'mpStorageFee', key: 'stg', min: 0, max: 10000 }
+    ];
+
+    function copyMarketPulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      MARKETPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else if (f.type === 'enum') { if (f.allowed.includes(val)) params.set(f.key, val); }
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreMarketPulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      MARKETPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else if (f.type === 'enum') { if (f.allowed.includes(raw)) { el.value = raw; changed = true; } }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed && typeof calcMarketPulse === 'function') calcMarketPulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreMarketPulseUrl);
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
