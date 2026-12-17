@@ -173,6 +173,7 @@
 
           <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
             <button type="button" class="btn btn-primary" onclick="exportHsnCsv()">Export GST Comparison (.csv)</button>
+            <button type="button" class="btn btn-secondary" onclick="copyHsnShareLink(this)">Share GST Comparison Link</button>
             <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
           </div>
         </section>
@@ -501,6 +502,64 @@
       renderHsnTable();
       calculateGstCompare();
     })();
+
+    const HSN_URL_FIELDS = [
+      { id: 'hsnSearch', key: 'q', type: 'str', maxLen: 60 },
+      { id: 'hsnSlabFilter', key: 'slab', type: 'enum', allowed: ['all', '0', '5', '12', '18', '28'] },
+      { id: 'annualTurnover', key: 'to', min: 0, max: 500000000 },
+      { id: 'compType', key: 'ct', type: 'enum', allowed: ['1', '5', '6'] },
+      { id: 'outputGstRate', key: 'out', type: 'enum', allowed: ['5', '12', '18', '28'] },
+      { id: 'taxablePurchases', key: 'pur', min: 0, max: 500000000 },
+      { id: 'inputGstRate', key: 'in', type: 'enum', allowed: ['5', '12', '18'] },
+      { id: 'opexServices', key: 'opex', min: 0, max: 100000000 },
+      { id: 'b2bShare', key: 'b2b', min: 0, max: 100 },
+      { id: 'complianceCost', key: 'ca', min: 0, max: 5000000 }
+    ];
+
+    function copyHsnShareLink(btnEl) {
+      const params = new URLSearchParams();
+      HSN_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else if (f.type === 'enum') { if (f.allowed.includes(val)) params.set(f.key, val); }
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restoreHsnUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      HSN_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else if (f.type === 'enum') { if (f.allowed.includes(raw)) { el.value = raw; changed = true; } }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed) {
+        if (typeof renderHsnTable === 'function') renderHsnTable();
+        if (typeof calculateGstCompare === 'function') calculateGstCompare();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', restoreHsnUrl);
   </script>
 </body>
 </html>
