@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>ExportPulse — Foreign FX Markup, e-FIRA, FEMA Code &amp; GST LUT Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Compare traditional Indian bank SWIFT wire FX markups against modern export FX accounts, verify FEMA purpose codes (P0802, P0807, P1007), GST LUT 0% rules, and calculate annual INR savings." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/exportpulse.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ExportPulse — Foreign FX Markup &amp; e-FIRA Lab | KiteDesk Studio" />
+  <meta property="og:description" content="Calculate hidden SWIFT wire FX markups, correspondent fees, e-FIRA costs, and GST LUT 0% compliance for Indian SaaS founders, agencies, and freelancers." />
+  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/exportpulse.html" />
+  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-saas-cloud.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ExportPulse — Foreign FX Markup &amp; e-FIRA Lab" />
+  <meta name="twitter:description" content="100% client-side Indian export FX savings, FEMA purpose code, and GST LUT calculator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ExportPulse by KiteDesk Studio",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/exportpulse.html",
+    "description": "Zero-backend Indian Export of Services calculator comparing bank SWIFT FX markups vs modern FX accounts, FEMA purpose codes, e-FIRA fees, and GST LUT rules.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+        <span>KiteDesk</span><span class="studio-pill">Studio</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle Menu" onclick="toggleNav()">&#9776;</button>
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="tools.html" class="active">Tools (23)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="page-head">
+        <span class="eyebrow">Sub-Brand #23 &middot; Zero-Backend Export FX Lab</span>
+        <h1>ExportPulse &mdash; FX Markup, e-FIRA &amp; GST LUT Lab</h1>
+        <p class="muted">Compare what actually lands in your Indian bank account: traditional bank SWIFT wire markups vs. modern low-spread FX accounts, plus FEMA purpose codes and GST LUT 0% compliance notes.</p>
+        <div class="preset-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="applyExportPreset('freelance')">Freelance Dev ($1,800/mo)</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="applyExportPreset('saas')">SaaS Retainer ($4,000/mo)</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="applyExportPreset('agency')">Agency Export ($12,500/mo)</button>
+        </div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="card form-card">
+          <h3>1. Foreign Invoice &amp; FEMA Code</h3>
+          <div class="form-row">
+            <label>Client / Invoice Label
+              <input type="text" id="epLabel" value="US SaaS Retainer" maxlength="64" oninput="calcExportPulse()" />
+            </label>
+            <label>Invoice Currency
+              <select id="epCurrency" onchange="onExportCurrencyChange()">
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (&euro;)</option>
+                <option value="GBP">GBP (&pound;)</option>
+                <option value="AED">AED</option>
+                <option value="SGD">SGD (S$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Monthly Invoice Amount
+              <input type="number" class="mono-input" id="epAmount" value="4000" min="0" step="100" oninput="calcExportPulse()" />
+            </label>
+            <label>Mid-Market FX Rate (&#8377;)
+              <input type="number" class="mono-input" id="epRate" value="84.50" min="1" step="0.1" oninput="calcExportPulse()" />
+            </label>
+            <label>FEMA Purpose Code
+              <select id="epFema" onchange="calcExportPulse()">
+                <option value="P0802">P0802 &mdash; Software / SaaS</option>
+                <option value="P0807">P0807 &mdash; Tech / Design</option>
+                <option value="P1007">P1007 &mdash; Ads / Marketing</option>
+                <option value="P1006">P1006 &mdash; Consulting</option>
+                <option value="P0805">P0805 &mdash; Content / Media</option>
+              </select>
+            </label>
+          </div>
+
+          <h3>2. Bank SWIFT vs. Modern FX Account</h3>
+          <div class="form-row">
+            <label>Bank FX Markup (%)
+              <input type="number" class="mono-input" id="epBankMarkup" value="2.5" min="0" max="10" step="0.1" oninput="calcExportPulse()" />
+            </label>
+            <label>Bank SWIFT / Wire Fee ($)
+              <input type="number" class="mono-input" id="epBankFee" value="25" min="0" step="5" oninput="calcExportPulse()" />
+            </label>
+            <label>Bank e-FIRA / FIRC Fee (&#8377;)
+              <input type="number" class="mono-input" id="epBankFira" value="590" min="0" step="50" oninput="calcExportPulse()" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>FX Platform Fee (%)
+              <input type="number" class="mono-input" id="epFxFeePct" value="0.4" min="0" max="5" step="0.1" oninput="calcExportPulse()" />
+            </label>
+            <label>FX Flat Fee ($ / wire)
+              <input type="number" class="mono-input" id="epFxFlat" value="19" min="0" step="1" oninput="calcExportPulse()" />
+            </label>
+            <label>GST LUT Filing Status
+              <select id="epLut" onchange="calcExportPulse()">
+                <option value="lut">Active LUT (0% GST)</option>
+                <option value="igst">No LUT (18% IGST)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h3 style="margin:0;">Net INR Payout &amp; FX Spread Savings</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="copyExportPulseBrief(this)">Copy Brief</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="shareExportPulseLink(this)">Share Link</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Print / PDF</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openExportPulseWhatsApp()">WhatsApp Brief</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Annual FX Savings</span>
+              <strong class="kpi-value mono-text" id="epAnnualSavings" style="color:#059669;">&#8377;0</strong>
+              <span class="kpi-sub" id="epMonthlySavingsSub">Monthly: &#8377;0/mo saved</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Net via Modern FX</span>
+              <strong class="kpi-value mono-text" id="epNetFx">&#8377;0</strong>
+              <span class="kpi-sub" id="epEffRateFx">Effective: &#8377;0 / unit</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Net via Bank SWIFT</span>
+              <strong class="kpi-value mono-text" id="epNetBank">&#8377;0</strong>
+              <span class="kpi-sub" id="epEffRateBank">Effective: &#8377;0 / unit</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Hidden Bank Spread</span>
+              <strong class="kpi-value mono-text" id="epBankDrag" style="color:#b91c1c;">&#8377;0</strong>
+              <span class="kpi-sub" id="epBankDragPct">0% lost on wire</span>
+            </div>
+          </div>
+
+          <div id="epBreakdownBox" class="breakdown-box" style="margin-bottom:14px;"></div>
+          <div id="epComplianceBox" class="bf-compliance-stack"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="22" x2="12" y2="10"/><path d="M2 10h20"/></svg></span>
+          <span>KiteDesk</span><span class="studio-pill">Studio</span>
+        </a>
+        <p class="muted">Zero-backend web utilities &amp; daily growth playbooks for Indian D2C sellers, creators, SaaS founders, and freelancers.</p>
+      </div>
+      <div>
+        <h4>Core Tools</h4>
+        <ul>
+          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
+          <li><a href="tapping.html">TapPing &mdash; WhatsApp Links &amp; QR</a></li>
+          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; COD</a></li>
+          <li><a href="copycraft.html">CopyCraft &mdash; SEO &amp; Ad Copy</a></li>
+          <li><a href="tdspulse.html">TdsPulse &mdash; TDS Deduction Lab</a></li>
+          <li><a href="exportpulse.html">ExportPulse &mdash; FX &amp; e-FIRA Lab</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio &amp; Legal</h4>
+        <ul>
+          <li><a href="tools.html">All 23 Tools</a></li>
+          <li><a href="journal.html">Growth Journal</a></li>
+          <li><a href="about.html">About Studio</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 KiteDesk Studio &middot; Built by Twjas Srivastava</span>
+      <span>100% Client-Side &middot; Zero Server Tracking</span>
+    </div>
+  </footer>
+
+  <script>
+    const EP_DEFAULT_RATES = { USD: 84.50, EUR: 90.20, GBP: 106.40, AED: 23.00, SGD: 63.10, AUD: 54.80 };
+    const EP_PRESETS = {
+      freelance: { label: 'Freelance Dev Retainer', cur: 'USD', amt: 1800, rate: 84.50, fema: 'P0802', bm: 2.8, bf: 25, bfira: 590, fxPct: 0.4, fxFlat: 15, lut: 'lut' },
+      saas:      { label: 'US SaaS Retainer',       cur: 'USD', amt: 4000, rate: 84.50, fema: 'P0802', bm: 2.5, bf: 25, bfira: 590, fxPct: 0.4, fxFlat: 19, lut: 'lut' },
+      agency:    { label: 'B2B Design Studio',      cur: 'USD', amt: 12500, rate: 84.50, fema: 'P0807', bm: 2.4, bf: 30, bfira: 590, fxPct: 0.3, fxFlat: 29, lut: 'lut' }
+    };
+    const EP_FEMA_NOTES = {
+      P0802: 'Software implementation, SaaS & IT consultancy',
+      P0807: 'Offsite software/design & digital development',
+      P1007: 'Advertising, SEO & trade promotion services',
+      P1006: 'Business & management consultancy services',
+      P0805: 'News, content writing & editorial services'
+    };
+
+    function epEsc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function epFmt(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+    function onExportCurrencyChange() {
+      const c = document.getElementById('epCurrency').value;
+      if (EP_DEFAULT_RATES[c]) document.getElementById('epRate').value = EP_DEFAULT_RATES[c];
+      calcExportPulse();
+    }
+    function applyExportPreset(key) {
+      const p = EP_PRESETS[key];
+      if (!p) return;
+      document.getElementById('epLabel').value = p.label;
+      document.getElementById('epCurrency').value = p.cur;
+      document.getElementById('epAmount').value = p.amt;
+      document.getElementById('epRate').value = p.rate;
+      document.getElementById('epFema').value = p.fema;
+      document.getElementById('epBankMarkup').value = p.bm;
+      document.getElementById('epBankFee').value = p.bf;
+      document.getElementById('epBankFira').value = p.bfira;
+      document.getElementById('epFxFeePct').value = p.fxPct;
+      document.getElementById('epFxFlat').value = p.fxFlat;
+      document.getElementById('epLut').value = p.lut;
+      calcExportPulse();
+    }
+    function getExportData() {
+      const label = (document.getElementById('epLabel').value || 'Export Invoice').trim().slice(0, 64);
+      const cur = document.getElementById('epCurrency').value || 'USD';
+      const amt = Math.max(0, parseFloat(document.getElementById('epAmount').value) || 0);
+      const rate = Math.max(0.01, parseFloat(document.getElementById('epRate').value) || 84.5);
+      const fema = document.getElementById('epFema').value || 'P0802';
+      const bankMarkup = Math.max(0, parseFloat(document.getElementById('epBankMarkup').value) || 0);
+      const bankFee = Math.max(0, parseFloat(document.getElementById('epBankFee').value) || 0);
+      const bankFira = Math.max(0, parseFloat(document.getElementById('epBankFira').value) || 0);
+      const fxFeePct = Math.max(0, parseFloat(document.getElementById('epFxFeePct').value) || 0);
+      const fxFlat = Math.max(0, parseFloat(document.getElementById('epFxFlat').value) || 0);
+      const lut = document.getElementById('epLut').value || 'lut';
+
+      const grossInr = amt * rate;
+      const bankAfterFee = Math.max(0, amt - bankFee);
+      const bankRate = rate * (1 - bankMarkup / 100);
+      const netBank = Math.max(0, bankAfterFee * bankRate - bankFira);
+      const bankDrag = Math.max(0, grossInr - netBank);
+      const bankDragPct = grossInr > 0 ? (bankDrag / grossInr) * 100 : 0;
+
+      const fxAfterFee = Math.max(0, amt - fxFlat);
+      const fxRate = rate * (1 - fxFeePct / 100);
+      const netFx = Math.max(0, fxAfterFee * fxRate);
+      const fxDrag = Math.max(0, grossInr - netFx);
+
+      const monthlySave = netFx - netBank;
+      const annualSave = monthlySave * 12;
+      const igstLock = lut === 'igst' ? netFx * 0.18 : 0;
+      return {
+        label, cur, amt, rate, fema, bankMarkup, bankFee, bankFira, fxFeePct, fxFlat, lut,
+        grossInr, netBank, netFx, bankDrag, bankDragPct, fxDrag,
+        effBank: amt > 0 ? netBank / amt : 0,
+        effFx: amt > 0 ? netFx / amt : 0,
+        monthlySave, annualSave, igstLock
+      };
+    }
+    function calcExportPulse() {
+      const d = getExportData();
+      document.getElementById('epAnnualSavings').textContent = (d.annualSave >= 0 ? '' : '-') + epFmt(Math.abs(d.annualSave));
+      document.getElementById('epAnnualSavings').style.color = d.annualSave >= 0 ? '#059669' : '#b91c1c';
+      document.getElementById('epMonthlySavingsSub').textContent = `Monthly: ${epFmt(d.monthlySave)}/mo`;
+      document.getElementById('epNetFx').textContent = epFmt(d.netFx);
+      document.getElementById('epEffRateFx').textContent = `Effective: ₹${d.effFx.toFixed(2)} / ${d.cur}`;
+      document.getElementById('epNetBank').textContent = epFmt(d.netBank);
+      document.getElementById('epEffRateBank').textContent = `Effective: ₹${d.effBank.toFixed(2)} / ${d.cur}`;
+      document.getElementById('epBankDrag').textContent = epFmt(d.bankDrag);
+      document.getElementById('epBankDragPct').textContent = `${d.bankDragPct.toFixed(2)}% lost on wire`;
+
+      document.getElementById('epBreakdownBox').innerHTML = [
+        `<div><span>Mid-Market Gross (${epEsc(d.cur)} ${epEsc(d.amt.toLocaleString('en-IN'))} @ ₹${d.rate.toFixed(2)})</span><strong class="mono-text">${epEsc(epFmt(d.grossInr))}</strong></div>`,
+        `<div><span>Bank SWIFT Total Spread + Fees + e-FIRA</span><strong class="mono-text" style="color:#b91c1c;">-${epEsc(epFmt(d.bankDrag))}</strong></div>`,
+        `<div><span>Modern FX Platform Spread + Flat Fee (Free e-FIRA)</span><strong class="mono-text">-${epEsc(epFmt(d.fxDrag))}</strong></div>`,
+        `<div><span>FEMA Purpose Code (${epEsc(d.fema)})</span><strong>${epEsc(EP_FEMA_NOTES[d.fema] || 'Export of Services')}</strong></div>`,
+        `<div><span>GST Export Treatment</span><strong>${d.lut === 'lut' ? '0% IGST under LUT (Zero Cash Lock)' : '18% IGST (' + epEsc(epFmt(d.igstLock)) + ' refund lock)'}</strong></div>`
+      ].join('');
+
+      document.getElementById('epComplianceBox').innerHTML = d.lut === 'lut'
+        ? `<div class="bf-comp-row ok"><strong>Active LUT Ready:</strong> Print <em>"Supply meant for export under LUT without payment of IGST"</em> on your invoice and archive each e-FIRA PDF for GSTR-1 Table 6A.</div>`
+        : `<div class="bf-comp-row warn"><strong>No LUT Cashflow Alert:</strong> Without an active annual GST LUT (Form GST RFD-11), you must pay <strong>${epEsc(epFmt(d.igstLock))}</strong> IGST upfront and wait 30–60 days for refund processing.</div>`;
+    }
+    function copyExportPulseBrief(btn) {
+      const d = getExportData();
+      const txt = `ExportPulse Audit (${d.label}): ${d.cur} ${d.amt} | Bank Net ${epFmt(d.netBank)} vs Modern FX ${epFmt(d.netFx)} | Save ${epFmt(d.monthlySave)}/mo (${epFmt(d.annualSave)}/yr) | FEMA ${d.fema}`;
+      navigator.clipboard.writeText(txt).then(() => {
+        if (btn) { const o = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = o, 1800); }
+      }).catch(() => {});
+    }
+    function shareExportPulseLink(btn) {
+      const sp = new URLSearchParams();
+      ['epLabel','epCurrency','epAmount','epRate','epFema','epBankMarkup','epBankFee','epBankFira','epFxFeePct','epFxFlat','epLut'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== '') sp.set(id, el.value);
+      });
+      const url = window.location.origin + window.location.pathname + '?' + sp.toString();
+      navigator.clipboard.writeText(url).then(() => {
+        if (btn) { const o = btn.textContent; btn.textContent = 'Link Copied!'; setTimeout(() => btn.textContent = o, 1800); }
+      }).catch(() => {});
+    }
+    function openExportPulseWhatsApp() {
+      const d = getExportData();
+      const txt = `ExportPulse FX Audit (${d.label}): Save ${epFmt(d.annualSave)}/yr switching from Bank SWIFT (${epFmt(d.netBank)}) to Modern FX (${epFmt(d.netFx)}) | FEMA ${d.fema}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+    }
+    function loadExportPulseFromUrl() {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has('epLabel')) document.getElementById('epLabel').value = String(sp.get('epLabel')).slice(0, 64);
+      if (sp.has('epCurrency') && EP_DEFAULT_RATES[sp.get('epCurrency')]) document.getElementById('epCurrency').value = sp.get('epCurrency');
+      if (sp.has('epFema') && EP_FEMA_NOTES[sp.get('epFema')]) document.getElementById('epFema').value = sp.get('epFema');
+      if (sp.has('epLut') && ['lut','igst'].includes(sp.get('epLut'))) document.getElementById('epLut').value = sp.get('epLut');
+      ['epAmount','epRate','epBankMarkup','epBankFee','epBankFira','epFxFeePct','epFxFlat'].forEach(id => {
+        if (!sp.has(id)) return;
+        const n = Number(sp.get(id));
+        if (Number.isFinite(n) && n >= 0) document.getElementById(id).value = String(n);
+      });
+    }
+    document.addEventListener('DOMContentLoaded', () => { loadExportPulseFromUrl(); calcExportPulse(); });
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
