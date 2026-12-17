@@ -215,6 +215,7 @@
             <button type="button" class="btn btn-outline" onclick="openPricePulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="copyPricePulseBrief(this)">Copy Pricing Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportPricePulseCsv()">Export Scenarios (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyPricePulseShareLink(this)">Share Pricing Link</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
           <p class="muted" id="ppActionNote" style="margin:6px 0 0;"></p>
@@ -308,6 +309,71 @@
     </div>
   </footer>
 
+  <script>
+    const PRICEPULSE_URL_FIELDS = [
+      { id: 'ppLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'ppSinglePrice', key: 'sp', min: 1, max: 1000000 },
+      { id: 'ppUnitCogs', key: 'cg', min: 0, max: 1000000 },
+      { id: 'ppPackCost', key: 'pk', min: 0, max: 50000 },
+      { id: 'ppShipCost', key: 'sh', min: 0, max: 50000 },
+      { id: 'ppCodFeePct', key: 'cod', min: 0, max: 50 },
+      { id: 'ppGstPct', key: 'gst', min: 0, max: 40 },
+      { id: 'ppBundleUnits', key: 'bu', min: 1, max: 100 },
+      { id: 'ppBundleDiscPct', key: 'bd', min: 0, max: 80 },
+      { id: 'ppTargetMarginPct', key: 'tm', min: 0, max: 99 },
+      { id: 'ppAddonPrice', key: 'ap', min: 0, max: 500000 },
+      { id: 'ppAddonCogs', key: 'ac', min: 0, max: 500000 },
+      { id: 'ppMonthlyOrders', key: 'mo', min: 0, max: 10000000 },
+      { id: 'ppMktReferralPct', key: 'mr', min: 0, max: 60 },
+      { id: 'ppMktClosingFee', key: 'mc', min: 0, max: 50000 },
+      { id: 'ppCouponPct', key: 'cp', min: 0, max: 80 },
+      { id: 'ppPrepaidPct', key: 'pp', min: 0, max: 100 },
+      { id: 'ppEmiSubventionPct', key: 'emi', min: 0, max: 40 },
+      { id: 'ppEmiMinOrder', key: 'emim', min: 0, max: 1000000 },
+      { id: 'ppClearanceDiscPct', key: 'cld', min: 0, max: 90 },
+      { id: 'ppClearanceAdCost', key: 'cla', min: 0, max: 500000 }
+    ];
+
+    function copyPricePulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      PRICEPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restorePricePulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      PRICEPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed && typeof calcPricePulse === 'function') calcPricePulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restorePricePulseUrl);
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
