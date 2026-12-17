@@ -102,7 +102,7 @@
       <div class="tool-layout">
         <div class="card form-card">
           <h3>1. SKU Velocity &amp; Lead Time</h3>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>SKU Name
               <input type="text" id="spSkuName" value="Hero Skincare Serum (30ml)" maxlength="48" oninput="calcStockPulse()" />
             </label>
@@ -110,7 +110,7 @@
               <input type="number" class="mono-input" id="spDailySales" value="18" min="0" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Supplier Lead Time (Days)
               <input type="number" class="mono-input" id="spLeadDays" value="14" min="0" max="120" step="1" oninput="calcStockPulse()" />
             </label>
@@ -118,14 +118,14 @@
               <input type="number" class="mono-input" id="spSafetyDays" value="7" min="0" max="60" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label style="grid-column: 1 / -1;">Supplier Delay Buffer / Lead-Time Variance (Days)
               <input type="number" class="mono-input" id="spDelayBufferDays" value="5" min="0" max="60" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
 
           <h3 style="margin-top:8px;">2. On-Hand Stock &amp; Unit Cost</h3>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Current Stock on Hand (Units)
               <input type="number" class="mono-input" id="spCurrentStock" value="320" min="0" step="1" oninput="calcStockPulse()" />
             </label>
@@ -133,7 +133,7 @@
               <input type="number" class="mono-input" id="spUnitCost" value="240" min="0" step="1" oninput="calcStockPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Supplier MOQ (Units)
               <input type="number" class="mono-input" id="spMoqUnits" value="600" min="0" step="10" oninput="calcStockPulse()" />
             </label>
@@ -141,7 +141,7 @@
               <input type="number" class="mono-input" id="spMoqDiscountPct" value="8" min="0" max="60" step="0.5" oninput="calcStockPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Unit Gross Margin (&#8377;)
               <input type="number" class="mono-input" id="spUnitMargin" value="320" min="0" step="5" oninput="calcStockPulse()" />
             </label>
@@ -149,7 +149,7 @@
               <input type="number" class="mono-input" id="spAirFreightExtra" value="55" min="0" step="5" oninput="calcStockPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label style="grid-column: 1 / -1;">Remaining Batch Shelf Life / Season Window (Days, 0 = Non-Perishable)
               <input type="number" class="mono-input" id="spShelfLifeDays" value="180" min="0" max="1095" step="5" oninput="calcStockPulse()" />
             </label>
@@ -187,6 +187,7 @@
 
           <div class="tool-actions">
             <button type="button" class="btn btn-primary" onclick="copyStockPulsePoBrief(this)">Copy Supplier PO Brief</button>
+            <button type="button" class="btn btn-outline" onclick="shareStockPulseLink(this)">Share SKU Link</button>
             <button type="button" id="spWhatsAppPoBtn" class="btn btn-outline" onclick="openStockPulseWhatsAppPo()">WhatsApp Supplier PO</button>
             <button type="button" id="spDelayStressBtn" class="btn btn-outline" onclick="stressTestStockPulseDelay(7)">+7d Supplier Delay Stress-Test</button>
             <button type="button" id="spDemandSpikeBtn" class="btn btn-outline" onclick="stressTestStockPulseDemand(40)">+40% Festive Demand Spike</button>
@@ -268,7 +269,7 @@
       <div>
         <h4>Resources</h4>
         <ul>
-          <li><a href="tools.html">All Studio Tools</a></li>
+          <li><a href="tools.html">All 22 Tools</a></li>
           <li><a href="journal.html">Daily Growth Journal</a></li>
           <li><a href="about.html">About KiteDesk</a></li>
           <li><a href="contact.html">Contact</a></li>

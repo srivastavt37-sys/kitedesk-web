@@ -798,6 +798,7 @@ calcTapPingCtwaMargin();
     renderSavedCashPulseBar();
   }
   if (document.getElementById("spDailySales")) {
+    loadStockPulseFromUrl();
     calcStockPulse();
     renderSavedStockPulseBar();
   }
@@ -13173,4 +13174,46 @@ function restoreMarginMintFromUrl() {
     }
   });
   if (changed) calcMargin();
+}
+
+
+function shareStockPulseLink(btn) {
+  const sp = new URLSearchParams();
+  const ids = [
+    "spSkuName", "spDailySales", "spLeadDays", "spSafetyDays", "spDelayBufferDays",
+    "spCurrentStock", "spUnitCost", "spMoqUnits", "spMoqDiscountPct",
+    "spUnitMargin", "spAirFreightExtra", "spShelfLifeDays"
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== "") sp.set(id, el.value);
+  });
+  const url = window.location.origin + window.location.pathname + "?" + sp.toString();
+  navigator.clipboard.writeText(url).then(() => {
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Link Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+  }).catch(() => {});
+}
+
+function loadStockPulseFromUrl() {
+  if (!document.getElementById("spDailySales")) return;
+  const sp = new URLSearchParams(window.location.search);
+  if (sp.has("spSkuName")) {
+    const el = document.getElementById("spSkuName");
+    if (el) el.value = String(sp.get("spSkuName")).slice(0, 48);
+  }
+  const numIds = [
+    "spDailySales", "spLeadDays", "spSafetyDays", "spDelayBufferDays",
+    "spCurrentStock", "spUnitCost", "spMoqUnits", "spMoqDiscountPct",
+    "spUnitMargin", "spAirFreightExtra", "spShelfLifeDays"
+  ];
+  numIds.forEach(id => {
+    if (!sp.has(id)) return;
+    const el = document.getElementById(id);
+    const num = Number(sp.get(id));
+    if (el && Number.isFinite(num) && num >= 0) el.value = String(num);
+  });
 }
