@@ -192,6 +192,7 @@
             <button type="button" class="btn btn-primary" onclick="openPackPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
             <button type="button" class="btn btn-outline" onclick="copyPackPulseBrief(this)">Copy Packaging Brief</button>
             <button type="button" class="btn btn-outline" onclick="exportPackPulseCsv()">Export Specs (.csv)</button>
+            <button type="button" class="btn btn-outline" onclick="copyPackPulseShareLink(this)">Share Spec Link</button>
             <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
           </div>
         </div>
@@ -284,6 +285,66 @@
     </div>
   </footer>
 
+  <script>
+    const PACKPULSE_URL_FIELDS = [
+      { id: 'pkLabel', key: 'lbl', type: 'str', maxLen: 80 },
+      { id: 'pkOrders', key: 'ord', min: 1, max: 10000000 },
+      { id: 'pkBoxCost', key: 'box', min: 0, max: 5000 },
+      { id: 'pkCushionCost', key: 'csh', min: 0, max: 5000 },
+      { id: 'pkInsertCost', key: 'ins', min: 0, max: 5000 },
+      { id: 'pkAov', key: 'aov', min: 1, max: 500000 },
+      { id: 'pkDamageRate', key: 'dmg', min: 0, max: 50 },
+      { id: 'pkReplaceCost', key: 'rep', min: 0, max: 500000 },
+      { id: 'pkUpgradeCost', key: 'upg', min: 0, max: 5000 },
+      { id: 'pkQrReorderPct', key: 'qr', min: 0, max: 100 },
+      { id: 'pkRepeatMargin', key: 'rm', min: 0, max: 100 },
+      { id: 'pkSlabPenalty', key: 'slb', min: 0, max: 5000 },
+      { id: 'pkEcoExtraCost', key: 'eco', min: 0, max: 5000 },
+      { id: 'pkBulkDiscPct', key: 'blk', min: 0, max: 60 },
+      { id: 'pkGstPct', key: 'gst', min: 0, max: 40 },
+      { id: 'pkItcPct', key: 'itc', min: 0, max: 100 }
+    ];
+
+    function copyPackPulseShareLink(btnEl) {
+      const params = new URLSearchParams();
+      PACKPULSE_URL_FIELDS.forEach(function(f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        if (f.type === 'str') params.set(f.key, val.slice(0, f.maxLen));
+        else { const num = Number(val); if (Number.isFinite(num)) params.set(f.key, String(num)); }
+      });
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(function(){});
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Link Copied!';
+        setTimeout(function() { btnEl.textContent = prev; }, 1800);
+      }
+    }
+
+    function restorePackPulseUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let changed = false;
+      PACKPULSE_URL_FIELDS.forEach(function(f) {
+        if (!params.has(f.key)) return;
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        const raw = params.get(f.key);
+        if (f.type === 'str') { el.value = String(raw).slice(0, f.maxLen); changed = true; }
+        else {
+          const num = Number(raw);
+          if (Number.isFinite(num)) { el.value = String(Math.min(f.max, Math.max(f.min, num))); changed = true; }
+        }
+      });
+      if (changed && typeof calcPackPulse === 'function') calcPackPulse();
+    }
+
+    window.addEventListener('DOMContentLoaded', restorePackPulseUrl);
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
