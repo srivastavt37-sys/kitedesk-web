@@ -83,27 +83,27 @@
       <div class="tool-layout">
         <div class="card form-card">
           <h3>1. Lease Terms, 18% GST &amp; Security Deposit</h3>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Property / Space Label
-              <input type="text" id="rpLabel" value="D2C Dark Store / Warehouse (1,200 sq ft)" oninput="calcRentPulse()" />
+              <input type="text" id="rpLabel" value="Dark Store (1,200 sq ft)" oninput="calcRentPulse()" />
             </label>
             <label>Monthly Base Rent (&#8377;)
               <input type="number" class="mono-input" id="rpBaseRent" value="45000" min="0" step="1000" oninput="calcRentPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>18% Commercial Rent GST
               <select id="rpGstMode" onchange="calcRentPulse()">
-                <option value="itc">18% GST Charged &mdash; Claimable ITC</option>
-                <option value="sunk">18% GST Charged &mdash; Non-ITC (Sunk Cost)</option>
-                <option value="none">Unregistered Landlord (0% GST)</option>
+                <option value="itc">18% GST (ITC Claimable)</option>
+                <option value="sunk">18% GST (Non-ITC / Sunk)</option>
+                <option value="none">Unregistered (0% GST)</option>
               </select>
             </label>
             <label>CAM / Maintenance + Fixed Power (&#8377;/mo)
               <input type="number" class="mono-input" id="rpCam" value="6500" min="0" step="500" oninput="calcRentPulse()" />
             </label>
           </div>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Security Deposit (Months of Rent)
               <input type="number" class="mono-input" id="rpDepositMonths" value="6" min="0" max="24" step="1" oninput="calcRentPulse()" />
             </label>
@@ -116,7 +116,7 @@
           </div>
 
           <h3>2. Store Revenue &amp; Break-Even Context</h3>
-          <div class="form-row">
+          <div class="form-row" style="align-items:end;">
             <label>Monthly Gross Revenue (&#8377;)
               <input type="number" class="mono-input" id="rpRevenue" value="650000" min="0" step="10000" oninput="calcRentPulse()" />
             </label>
@@ -134,6 +134,7 @@
             <h3 style="margin:0;">True Monthly Occupancy &amp; Guardrail</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-outline" onclick="copyRentPulseBrief(this)">Copy Brief</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="shareRentPulseLink(this)">Share Link</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="exportRentPulseCsv()">Export CSV</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Print / Save PDF</button>
               <button type="button" class="btn btn-sm btn-primary" onclick="openRentPulseWhatsApp()">WhatsApp Brief</button>
@@ -193,7 +194,7 @@
       <div>
         <h4>Studio &amp; Legal</h4>
         <ul>
-          <li><a href="tools.html">All 19 Tools</a></li>
+          <li><a href="tools.html">All 22 Tools</a></li>
           <li><a href="journal.html">Growth Journal</a></li>
           <li><a href="about.html">About Studio</a></li>
           <li><a href="contact.html">Contact</a></li>

@@ -13094,8 +13094,47 @@ function openRentPulseWhatsApp() {
   window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
 }
 
+function shareRentPulseLink(btn) {
+  const sp = new URLSearchParams();
+  const fields = ["rpLabel", "rpBaseRent", "rpGstMode", "rpCam", "rpDepositMonths", "rpCapitalRate", "rpEscalation", "rpRevenue", "rpContribPct", "rpAov"];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== "") sp.set(id, el.value);
+  });
+  const url = window.location.origin + window.location.pathname + "?" + sp.toString();
+  navigator.clipboard.writeText(url).then(() => {
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Link Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+  }).catch(() => {});
+}
+
+function loadRentPulseFromUrl() {
+  if (!document.getElementById("rpTrueCost")) return;
+  const sp = new URLSearchParams(window.location.search);
+  const numIds = ["rpBaseRent", "rpCam", "rpDepositMonths", "rpCapitalRate", "rpEscalation", "rpRevenue", "rpContribPct", "rpAov"];
+  if (sp.has("rpLabel")) {
+    const el = document.getElementById("rpLabel");
+    if (el) el.value = String(sp.get("rpLabel")).slice(0, 80);
+  }
+  if (sp.has("rpGstMode")) {
+    const m = sp.get("rpGstMode");
+    const el = document.getElementById("rpGstMode");
+    if (el && ["itc", "sunk", "none"].includes(m)) el.value = m;
+  }
+  numIds.forEach(id => {
+    if (!sp.has(id)) return;
+    const el = document.getElementById(id);
+    const num = Number(sp.get(id));
+    if (el && Number.isFinite(num) && num >= 0) el.value = String(num);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("rpTrueCost")) {
+    loadRentPulseFromUrl();
     calcRentPulse();
     renderSavedRentPulse();
   }
