@@ -136,6 +136,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-outline" onclick="copyExportPulseBrief(this)">Copy Brief</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="shareExportPulseLink(this)">Share Link</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportExportPulseCsv()">Export CSV</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Print / PDF</button>
               <button type="button" class="btn btn-sm btn-primary" onclick="openExportPulseWhatsApp()">WhatsApp Brief</button>
             </div>
@@ -310,6 +311,33 @@
       document.getElementById('epComplianceBox').innerHTML = d.lut === 'lut'
         ? `<div class="bf-comp-row ok"><strong>Active LUT Ready:</strong> Print <em>"Supply meant for export under LUT without payment of IGST"</em> on your invoice and archive each e-FIRA PDF for GSTR-1 Table 6A.</div>`
         : `<div class="bf-comp-row warn"><strong>No LUT Cashflow Alert:</strong> Without an active annual GST LUT (Form GST RFD-11), you must pay <strong>${epEsc(epFmt(d.igstLock))}</strong> IGST upfront and wait 30–60 days for refund processing.</div>`;
+    }
+    
+    function exportExportPulseCsv() {
+      const d = getExportData();
+      const rows = [
+        ['Field', 'Value'],
+        ['Invoice Label', d.label],
+        ['Currency', d.cur],
+        ['Invoice Amount', d.amt],
+        ['Mid-Market FX Rate (INR)', d.rate.toFixed(2)],
+        ['Gross INR Value', Math.round(d.grossInr)],
+        ['FEMA Purpose Code', d.fema],
+        ['GST LUT Status', d.lut === 'lut' ? 'Active LUT (0%)' : 'No LUT (18% IGST)'],
+        ['Bank SWIFT Net INR', Math.round(d.netBank)],
+        ['Bank SWIFT Spread + Fees INR', Math.round(d.bankDrag)],
+        ['Modern FX Net INR', Math.round(d.netFx)],
+        ['Modern FX Total Cost INR', Math.round(d.fxDrag)],
+        ['Monthly Savings INR', Math.round(d.monthlySave)],
+        ['Annual Savings INR', Math.round(d.annualSave)]
+      ];
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'exportpulse-fx-audit.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     }
     function copyExportPulseBrief(btn) {
       const d = getExportData();
