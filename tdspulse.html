@@ -455,6 +455,24 @@
     }
 
     window.addEventListener('DOMContentLoaded', restoreTdsUrl);
+  
+    function exportTdsPulseCsv() {
+      const ids = Array.from(document.querySelectorAll('#tdsBreakdownBox > div, .breakdown-box > div'));
+      const rows = [['Item', 'Value']];
+      ids.forEach(d => {
+        const sp = d.querySelector('span');
+        const st = d.querySelector('strong');
+        if (sp && st) rows.push([sp.textContent.trim(), st.textContent.trim()]);
+      });
+      if (rows.length === 1) rows.push(['TDS Audit', document.getElementById('tdsDeducted')?.textContent || '₹0']);
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tdspulse-audit.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
   </script>
   <script src="app.js"></script>
 </body>
