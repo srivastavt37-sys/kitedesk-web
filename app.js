@@ -1965,9 +1965,12 @@ function renderInvoice() {
 
   const taxBox = document.getElementById('prevTaxBreakdown');
   if (taxBox) {
+    const _fc = (document.getElementById('invFromGstin')?.value || '').trim().slice(0, 2);
+    const _tc = (document.getElementById('invToGstin')?.value || '').trim().slice(0, 2);
+    const _autoIgst = taxMode === 'igst' || (taxMode === 'cgst_sgst' && /^\d{2}$/.test(_fc) && /^\d{2}$/.test(_tc) && _fc !== _tc);
     if (taxRate === 0 || taxMode === 'none') {
       taxBox.innerHTML = `<div><span>Tax (0%)</span><strong>${safeCur}0.00</strong></div>`;
-    } else if (taxMode === 'cgst_sgst') {
+    } else if (!_autoIgst) {
       const halfRate = (taxRate / 2).toFixed(1).replace('.0', '');
       const halfAmt = (taxAmt / 2).toFixed(2);
       taxBox.innerHTML = `
