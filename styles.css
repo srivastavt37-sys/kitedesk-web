@@ -1617,3 +1617,19 @@ html, body {
 .tool-brand span { display: block; font-size: 0.78rem; color: var(--muted, #64748b); }
 .tool-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(15, 76, 92, 0.08); color: #0f4c5c; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .tool-icon svg { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+
+/* Cycle #263 polish: journal card footer spacing & tool card header consistency */
+.post-meta, .journal-card-meta, .post-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.post-card a.read-more, .post-card .read-link {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tool-card .subbrand-icon, .tool-card .tool-icon, .tool-card .brand-mark {
+  flex-shrink: 0;
+}
