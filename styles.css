@@ -1633,3 +1633,11 @@ html, body {
 .tool-card .subbrand-icon, .tool-card .tool-icon, .tool-card .brand-mark {
   flex-shrink: 0;
 }
+
+/* Cycle #266: Prevent cramped tool badge wrapping on narrow desktop columns */
+.tool-card .tool-badge, .tool-card .mini-badge {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.tool-card h3 { line-height: 1.25; }
