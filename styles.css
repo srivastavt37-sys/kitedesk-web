@@ -1611,7 +1611,7 @@ html, body {
 @media (max-width: 560px) { .kpi-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Constrain tool-card icon badges (fixes oversized unstyled SVGs on tools.html & index.html) */
-.tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.tool-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 10px; }
 .tool-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .tool-brand h3 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
 .tool-brand span { display: block; font-size: 0.78rem; color: var(--muted, #64748b); }
