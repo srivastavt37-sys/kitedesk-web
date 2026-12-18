@@ -1609,3 +1609,11 @@ html, body {
 .kpi-value { font-size: 1.25rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
 .kpi-sub { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
 @media (max-width: 560px) { .kpi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Constrain tool-card icon badges (fixes oversized unstyled SVGs on tools.html & index.html) */
+.tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.tool-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tool-brand h3 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+.tool-brand span { display: block; font-size: 0.78rem; color: var(--muted, #64748b); }
+.tool-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(15, 76, 92, 0.08); color: #0f4c5c; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tool-icon svg { width: 20px; height: 20px; display: block; flex-shrink: 0; }

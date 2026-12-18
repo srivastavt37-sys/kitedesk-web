@@ -76,7 +76,7 @@ window.numberToIndianWords = numberToIndianWords;
 /* === KiteDesk Self-Hosted AI Video Walkthrough Engine === */
 window.KITEDESK_AI_VIDEOS = {
   "kitedesk-studio": {
-    title: "KiteDesk Studio — 4 Zero-Cost Browser Tools for Indian Operators",
+    title: "KiteDesk Studio — 23 Zero-Cost Browser Tools for Indian Operators",
     audioSrc: "audio/kitedesk-studio.mp3",
     poster: "images/kitedesk-hero.jpg",
     durationLabel: "0:22",
@@ -85,9 +85,9 @@ window.KITEDESK_AI_VIDEOS = {
         tStart: 0, tEnd: 7.5,
         stepBadge: "STEP 1 / 3 • ARCHITECTURE",
         kicker: "Zero-Signup Browser Suite",
-        headline: "Twenty specialized micro-brands running 100% in your local browser",
+        headline: "Twenty-three specialized micro-brands running 100% in your local browser",
         metrics: ["₹0 Monthly SaaS Fees", "Zero Login Walls", "Instant Client-Side Math"],
-        caption: "Welcome to KiteDesk Studio — twenty focused browser tools built for Indian D2C brands, freelancers, and local businesses."
+        caption: "Welcome to KiteDesk Studio — twenty-three focused browser tools built for Indian D2C brands, freelancers, and local businesses."
       },
       {
         tStart: 7.5, tEnd: 15.0,
@@ -1170,7 +1170,7 @@ function renderJournalPage() {
   const rawQuery = (document.getElementById('journalSearch')?.value || '').trim();
   const q = rawQuery.toLowerCase();
   const filtered = window.KITEDESK_POSTS.filter(p => {
-    const matchCat = activeCategory === 'All' || p.category === activeCategory;
+    const matchCat = activeCategory === 'All' || p.category === activeCategory || (p.category || '').toLowerCase().includes(activeCategory.toLowerCase());
     if (!q) return matchCat;
     const bodyPlain = (typeof getPostBodyHtml === 'function' ? getPostBodyHtml(p) : (p.content || '')).replace(/<[^>]+>/g, ' ').toLowerCase();
     const matchQ = p.title.toLowerCase().includes(q) ||
