@@ -62,10 +62,13 @@
           <button class="pill" onclick="filterPosts('Growth & SEO', this)">Growth &amp; SEO</button>
           <button class="pill" onclick="filterPosts('Sales', this)">Sales</button>
         </div>
-        <input type="search" id="journalSearch" placeholder="Search playbooks (GST, RTO, UPI...)" aria-label="Search playbooks by keyword" oninput="renderJournalPage()" class="search-input" />
+        <div style="display:flex;gap:8px;align-items:center;flex:1;min-width:240px;">
+          <input type="search" id="journalSearch" placeholder="Search playbooks (GST, RTO, UPI...)" aria-label="Search playbooks by keyword" oninput="renderJournalPage()" class="search-input" style="flex:1;" />
+          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('journalSearch').value='';filterPosts('All', document.querySelector('.pill-btn'));" aria-label="Clear search and filters">Clear</button>
+        </div>
       </div>
       <div class="journal-status-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:-10px 0 22px 0;">
-        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 266 of 266 Playbooks</div>
+        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 267 of 267 Playbooks</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span style="font-size:0.8rem;color:var(--muted,#64748b);">Quick keywords:</span>
           <button type="button" class="pill" style="padding:3px 10px;font-size:0.78rem;" onclick="applyJournalKeyword('GST')">GST</button>
@@ -76,7 +79,21 @@
         </div>
       </div>
                         <div class="cards-3" id="journalGrid">
-                                <article class="post-card" data-category="Operations &amp; Logistics">
+                                        <article class="post-card" data-category="Growth &amp; SEO">
+          <a href="articles/brand-name-trademark-copyright-design-patent-ip-valuation-india.html" class="post-thumb-link">
+            <img src="images/post-trademark-ip.jpg" alt="Trademark vs. Copyright vs. Design Registration vs. Patent Cost Math for Indian D2C &amp; SaaS Founders" loading="lazy" width="960" height="540" />
+          </a>
+          <div class="post-body">
+            <span class="badge">GROWTH &amp; SEO</span>
+            <h3><a href="articles/brand-name-trademark-copyright-design-patent-ip-valuation-india.html">Trademark vs. Copyright vs. Design Registration vs. Patent Cost Math for Indian D2C &amp; SaaS Founders</a></h3>
+            <p class="muted">Plain-English Indian rupee comparison of Trademark (Class 35/25/42/9), Copyright, Industrial Design, and Patent filings—official MSME govt fees, attorney ranges, timelines, and Amazon Brand Registry requirements.</p>
+            <div class="post-meta">
+              <span>2026-12-19 &middot; 10 min read</span>
+              <a href="articles/brand-name-trademark-copyright-design-patent-ip-valuation-india.html" class="read-more">Read Guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="post-card" data-category="Operations &amp; Logistics">
           <a href="articles/import-duty-bcd-sws-igst-cha-demurrage-landed-cost-math-indian-d2c.html" class="post-thumb-link">
             <img src="images/post-import-cargo.jpg" alt="Import Duty (BCD + SWS + IGST), CHA Fees &amp; Demurrage Landed-Cost Math for Indian D2C Brands" loading="lazy" width="960" height="540" />
           </a>

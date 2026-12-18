@@ -1641,3 +1641,11 @@ html, body {
   align-items: center;
 }
 .tool-card h3 { line-height: 1.25; }
+
+/* Cycle #267: Keep CreditPulse & tool-card top rows aligned on one line */
+.tool-card .tool-card-top, .tool-card .tool-head {
+  flex-wrap: nowrap;
+}
+.tool-card .tool-card-top .mini-badge, .tool-card .tool-head .mini-badge {
+  flex-shrink: 0;
+}
