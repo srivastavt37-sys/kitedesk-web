@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>DutyPulse — Indian Import Duty &amp; Landed Cost Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free 100% client-side Indian Import Duty &amp; Landed Cost Calculator. Compute compounding CIF, Basic Customs Duty (BCD), 10% SWS, recoverable IGST ITC, CHA/port charges, and true per-unit landed COGS in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/dutypulse.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DutyPulse by KiteDesk Studio",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/dutypulse.html",
+    "description": "Free client-side Indian Import Duty and Landed Cost Calculator computing compounding BCD, 10% SWS, IGST ITC, CHA/port fees, and per-unit landed COGS."
+  }
+  </script>
+  <style>
+    .dp-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start; }
+    .dp-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .dp-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .dp-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .dp-field input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+    .dp-field input:focus { outline: none; border-color: #0369a1; box-shadow: 0 0 0 3px rgba(3,105,161,0.12); }
+    .dp-span2 { grid-column: span 2; }
+    .dp-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .dp-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+    .dp-kpi .k-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+    .dp-kpi .k-val { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .dp-kpi.accent { background: #e0f2fe; border-color: #bae6fd; }
+    .dp-kpi.accent .k-val { color: #0369a1; }
+    .dp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 12px 0; }
+    .dp-table td, .dp-table th { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .dp-table td:last-child, .dp-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .dp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .dp-saved-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .dp-saved-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.86rem; }
+    @media (max-width: 860px) { .dp-grid { grid-template-columns: 1fr; } .dp-form-grid { grid-template-columns: 1fr; } .dp-span2 { grid-column: span 1; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" style="background:#0369a1;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+        <span>DutyPulse</span>
+        <span class="studio-pill">BY KITEDESK</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
+      <nav class="site-nav" id="siteNav">
+        <a href="index.html">Studio</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="tapping.html">TapPing</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="copycraft.html">CopyCraft</a>
+        <a href="dutypulse.html" class="active">DutyPulse</a>
+        <a href="tools.html">Tools (24)</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="section-head" style="margin-bottom:24px;">
+      <span class="eyebrow">Tool #24 &middot; 100% Browser-Side &middot; Zero Login</span>
+      <h1 style="margin:6px 0 8px;">Indian Import Duty &amp; <em>Landed Cost</em> Calculator</h1>
+      <p class="muted" style="max-width:700px;">Compute true per-unit landed COGS using India's compounding customs formula: <strong>CIF &rarr; Basic Customs Duty (BCD) &rarr; 10% Social Welfare Surcharge (SWS) &rarr; Recoverable IGST ITC</strong>, plus CHA, port handling, and FX markup.</p>
+    </div>
+
+    <div class="dp-presets">
+      <button class="btn btn-outline" type="button" onclick="applyPreset('9617')">HSN 9617 &middot; Insulated Bottles</button>
+      <button class="btn btn-outline" type="button" onclick="applyPreset('7010')">HSN 7010 &middot; Glass Droppers</button>
+      <button class="btn btn-outline" type="button" onclick="applyPreset('8516')">HSN 8516 &middot; Small Appliances</button>
+      <button class="btn btn-outline" type="button" onclick="applyPreset('6205')">HSN 6205 &middot; Apparel Woven</button>
+    </div>
+
+    <div class="dp-grid">
+      <section class="card">
+        <h2 style="margin-top:0;">Shipment Inputs</h2>
+        <div class="dp-form-grid">
+          <div class="dp-field dp-span2">
+            <label for="dpLabel">SKU / Shipment Label</label>
+            <input id="dpLabel" type="text" value="HSN 9617 — Vacuum Flask 500ml" />
+          </div>
+          <div class="dp-field">
+            <label for="dpQty">Quantity (Units)</label>
+            <input id="dpQty" type="number" min="1" step="1" value="1000" />
+          </div>
+          <div class="dp-field">
+            <label for="dpFobUsd">FOB Unit Price (USD)</label>
+            <input id="dpFobUsd" type="number" min="0" step="0.01" value="3.40" />
+          </div>
+          <div class="dp-field">
+            <label for="dpFx">FX Rate (INR per USD)</label>
+            <input id="dpFx" type="number" min="1" step="0.1" value="84.5" />
+          </div>
+          <div class="dp-field">
+            <label for="dpBankFxPct">Bank FX Markup (%)</label>
+            <input id="dpBankFxPct" type="number" min="0" step="0.1" value="1.5" />
+          </div>
+          <div class="dp-field">
+            <label for="dpFreightInr">Ocean / Air Freight (INR)</label>
+            <input id="dpFreightInr" type="number" min="0" step="100" value="42000" />
+          </div>
+          <div class="dp-field">
+            <label for="dpInsPct">Transit Insurance (% of FOB)</label>
+            <input id="dpInsPct" type="number" min="0" step="0.1" value="1.125" />
+          </div>
+          <div class="dp-field">
+            <label for="dpBcdPct">Basic Customs Duty — BCD (%)</label>
+            <input id="dpBcdPct" type="number" min="0" step="0.5" value="20" />
+          </div>
+          <div class="dp-field">
+            <label for="dpSwsPct">SWS (% on BCD, default 10%)</label>
+            <input id="dpSwsPct" type="number" min="0" step="0.5" value="10" />
+          </div>
+          <div class="dp-field">
+            <label for="dpIgstPct">IGST Rate (% on CIF+BCD+SWS)</label>
+            <input id="dpIgstPct" type="number" min="0" step="1" value="18" />
+          </div>
+          <div class="dp-field">
+            <label for="dpChaInr">CHA, Port &amp; Inland Freight (INR)</label>
+            <input id="dpChaInr" type="number" min="0" step="500" value="28500" />
+          </div>
+          <div class="dp-field dp-span2">
+            <label for="dpSellInr">Planned Selling Price per Unit (INR, ex-GST)</label>
+            <input id="dpSellInr" type="number" min="0" step="1" value="899" />
+          </div>
+        </div>
+        <div class="dp-actions">
+          <button class="btn btn-primary" type="button" onclick="saveShipment()">Save Shipment</button>
+          <button class="btn btn-outline" type="button" onclick="exportCsv()">Export CSV</button>
+          <button class="btn btn-outline" type="button" onclick="copyBrief()">Copy Brief</button>
+          <button class="btn btn-outline" type="button" onclick="window.print()">Print / PDF</button>
+          <a id="dpWaBtn" class="btn btn-outline" target="_blank" rel="noopener noreferrer">WhatsApp Brief</a>
+        </div>
+        <p id="dpStatus" class="muted" style="font-size:0.84rem;margin:10px 0 0;"></p>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0;">Landed Cost Breakdown</h2>
+        <div class="dp-kpis">
+          <div class="dp-kpi accent">
+            <div class="k-label">Net Landed COGS / Unit</div>
+            <div class="k-val" id="kUnitNet">—</div>
+          </div>
+          <div class="dp-kpi">
+            <div class="k-label">Cash Outlay (Incl. IGST)</div>
+            <div class="k-val" id="kTotalCash">—</div>
+          </div>
+          <div class="dp-kpi">
+            <div class="k-label">Recoverable IGST ITC</div>
+            <div class="k-val" id="kIgst">—</div>
+          </div>
+          <div class="dp-kpi">
+            <div class="k-label">Gross Margin at Sale Price</div>
+            <div class="k-val" id="kMargin">—</div>
+          </div>
+        </div>
+
+        <table class="dp-table" aria-label="Import duty calculation breakdown">
+          <thead><tr><th>Component</th><th>Amount (INR)</th></tr></thead>
+          <tbody id="dpRows"></tbody>
+        </table>
+
+        <h3 style="margin:20px 0 8px;font-size:1rem;">Saved Shipments (Local Browser)</h3>
+        <div id="dpSaved" class="dp-saved-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 KiteDesk Studio &middot; <a href="tools.html">All 24 Tools</a> &middot; <a href="journal.html">All Playbooks</a></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const DP_KEY = 'kitedesk_dutypulse_shipments_v1';
+    const PRESETS = {
+      '9617': { label: 'HSN 9617 — Vacuum Flask 500ml', qty: 1000, fobUsd: 3.40, fx: 84.5, bankFxPct: 1.5, freightInr: 42000, insPct: 1.125, bcdPct: 20, swsPct: 10, igstPct: 18, chaInr: 28500, sellInr: 899 },
+      '7010': { label: 'HSN 7010 — Glass Dropper Bottles 30ml', qty: 5000, fobUsd: 0.38, fx: 84.5, bankFxPct: 1.5, freightInr: 36000, insPct: 1.125, bcdPct: 10, swsPct: 10, igstPct: 18, chaInr: 22000, sellInr: 110 },
+      '8516': { label: 'HSN 8516 — Mini Garment Steamer', qty: 400, fobUsd: 8.90, fx: 84.5, bankFxPct: 1.5, freightInr: 58000, insPct: 1.125, bcdPct: 20, swsPct: 10, igstPct: 18, chaInr: 34000, sellInr: 2299 },
+      '6205': { label: 'HSN 6205 — Woven Cotton Shirts', qty: 600, fobUsd: 6.20, fx: 84.5, bankFxPct: 1.5, freightInr: 31000, insPct: 1.125, bcdPct: 20, swsPct: 10, igstPct: 12, chaInr: 24000, sellInr: 1499 }
+    };
+
+    function dpEsc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function inr(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+    function val(id) { return Math.max(0, parseFloat(document.getElementById(id).value) || 0); }
+
+    function calc() {
+      const label = document.getElementById('dpLabel').value.trim() || 'Import Shipment';
+      const qty = Math.max(1, val('dpQty'));
+      const fobUsd = val('dpFobUsd');
+      const fx = val('dpFx');
+      const bankFxPct = val('dpBankFxPct');
+      const freightInr = val('dpFreightInr');
+      const insPct = val('dpInsPct');
+      const bcdPct = val('dpBcdPct');
+      const swsPct = val('dpSwsPct');
+      const igstPct = val('dpIgstPct');
+      const chaInr = val('dpChaInr');
+      const sellInr = val('dpSellInr');
+
+      const fobInr = qty * fobUsd * fx;
+      const bankFxFee = fobInr * (bankFxPct / 100);
+      const insurance = fobInr * (insPct / 100);
+      const cif = fobInr + freightInr + insurance;
+      const bcd = cif * (bcdPct / 100);
+      const sws = bcd * (swsPct / 100);
+      const assessableWithDuties = cif + bcd + sws;
+      const igst = assessableWithDuties * (igstPct / 100);
+
+      const netLandedTotal = cif + bankFxFee + bcd + sws + chaInr;
+      const totalCashOutlay = netLandedTotal + igst;
+      const unitNet = netLandedTotal / qty;
+      const unitCash = totalCashOutlay / qty;
+      const marginPct = sellInr > 0 ? (((sellInr - unitNet) / sellInr) * 100) : 0;
+      const effDutyPct = cif > 0 ? (((bcd + sws + igst) / cif) * 100) : 0;
+
+      document.getElementById('kUnitNet').textContent = inr(unitNet);
+      document.getElementById('kTotalCash').textContent = inr(totalCashOutlay);
+      document.getElementById('kIgst').textContent = inr(igst);
+      document.getElementById('kMargin').textContent = marginPct.toFixed(1) + '%';
+
+      const rows = [
+        ['FOB Value (Qty × USD × FX)', inr(fobInr)],
+        ['Freight + Insurance', inr(freightInr + insurance)],
+        ['Assessable CIF Value', inr(cif)],
+        ['Bank FX Markup (' + bankFxPct.toFixed(1) + '%)', inr(bankFxFee)],
+        ['Basic Customs Duty — BCD (' + bcdPct.toFixed(1) + '%)', inr(bcd)],
+        ['Social Welfare Surcharge — SWS (' + swsPct.toFixed(1) + '% of BCD)', inr(sws)],
+        ['Recoverable IGST ITC (' + igstPct.toFixed(0) + '%)', inr(igst)],
+        ['CHA, Port & Inland Freight', inr(chaInr)],
+        ['Effective Total Duty Load vs CIF', effDutyPct.toFixed(1) + '%'],
+        ['Cash Outlay per Unit (incl. IGST)', inr(unitCash)],
+        ['Net Landed COGS per Unit (ex-IGST ITC)', inr(unitNet)]
+      ];
+      document.getElementById('dpRows').innerHTML = rows.map(function(r) {
+        return '<tr><td>' + dpEsc(r[0]) + '</td><td><strong>' + dpEsc(r[1]) + '</strong></td></tr>';
+      }).join('');
+
+      const brief = 'DutyPulse Brief — ' + label + '\nQty: ' + qty + ' units | CIF: ' + inr(cif) + '\nBCD+SWS: ' + inr(bcd + sws) + ' | IGST ITC: ' + inr(igst) + '\nNet Landed COGS/unit: ' + inr(unitNet) + ' | Cash Outlay: ' + inr(totalCashOutlay) + '\nGross Margin @ ' + inr(sellInr) + ': ' + marginPct.toFixed(1) + '%';
+      document.getElementById('dpWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(brief);
+
+      return { label, qty, cif, bcd, sws, igst, bankFxFee, chaInr, netLandedTotal, totalCashOutlay, unitNet, unitCash, marginPct, effDutyPct, brief };
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('dpLabel').value = p.label;
+      document.getElementById('dpQty').value = p.qty;
+      document.getElementById('dpFobUsd').value = p.fobUsd;
+      document.getElementById('dpFx').value = p.fx;
+      document.getElementById('dpBankFxPct').value = p.bankFxPct;
+      document.getElementById('dpFreightInr').value = p.freightInr;
+      document.getElementById('dpInsPct').value = p.insPct;
+      document.getElementById('dpBcdPct').value = p.bcdPct;
+      document.getElementById('dpSwsPct').value = p.swsPct;
+      document.getElementById('dpIgstPct').value = p.igstPct;
+      document.getElementById('dpChaInr').value = p.chaInr;
+      document.getElementById('dpSellInr').value = p.sellInr;
+      calc();
+      setStatus('Applied HSN ' + key + ' preset.');
+    }
+
+    function setStatus(msg) { document.getElementById('dpStatus').textContent = msg; }
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(DP_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function renderSaved() {
+      const items = getSaved();
+      const wrap = document.getElementById('dpSaved');
+      if (!items.length) {
+        wrap.innerHTML = '<p class="muted" style="font-size:0.84rem;margin:0;">No saved shipments yet. Click Save Shipment to store scenarios in your browser.</p>';
+        return;
+      }
+      wrap.innerHTML = items.map(function(it, idx) {
+        return '<div class="dp-saved-item"><div><strong>' + dpEsc(it.label) + '</strong><br><span class="muted">' + dpEsc(it.qty) + ' units &middot; Net ' + dpEsc(inr(it.unitNet)) + '/unit &middot; Cash ' + dpEsc(inr(it.totalCashOutlay)) + '</span></div><button class="btn btn-outline" type="button" onclick="deleteSaved(' + idx + ')">Remove</button></div>';
+      }).join('');
+    }
+
+    function saveShipment() {
+      const r = calc();
+      const items = getSaved();
+      items.unshift({ label: r.label, qty: r.qty, unitNet: r.unitNet, totalCashOutlay: r.totalCashOutlay, savedAt: new Date().toISOString().slice(0, 10) });
+      localStorage.setItem(DP_KEY, JSON.stringify(items.slice(0, 12)));
+      renderSaved();
+      setStatus('Saved "' + r.label + '" locally.');
+    }
+
+    function deleteSaved(idx) {
+      const items = getSaved();
+      items.splice(idx, 1);
+      localStorage.setItem(DP_KEY, JSON.stringify(items));
+      renderSaved();
+    }
+
+    function exportCsv() {
+      const r = calc();
+      const rows = [
+        ['Metric', 'Value'],
+        ['Shipment Label', r.label],
+        ['Quantity', r.qty],
+        ['Assessable CIF (INR)', Math.round(r.cif)],
+        ['Bank FX Markup (INR)', Math.round(r.bankFxFee)],
+        ['BCD (INR)', Math.round(r.bcd)],
+        ['SWS (INR)', Math.round(r.sws)],
+        ['IGST ITC (INR)', Math.round(r.igst)],
+        ['CHA & Port Charges (INR)', Math.round(r.chaInr)],
+        ['Net Landed Total (INR)', Math.round(r.netLandedTotal)],
+        ['Cash Outlay Incl IGST (INR)', Math.round(r.totalCashOutlay)],
+        ['Net Landed COGS per Unit (INR)', Math.round(r.unitNet)],
+        ['Gross Margin (%)', r.marginPct.toFixed(1)]
+      ];
+      const csv = rows.map(function(row) {
+        return row.map(function(cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'dutypulse-landed-cost.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus('Exported dutypulse-landed-cost.csv.');
+    }
+
+    function copyBrief() {
+      const r = calc();
+      navigator.clipboard.writeText(r.brief).then(function() {
+        setStatus('Copied landed cost brief to clipboard.');
+      }).catch(function() {
+        setStatus('Copy blocked by browser permissions.');
+      });
+    }
+
+    document.querySelectorAll('input').forEach(function(el) {
+      el.addEventListener('input', calc);
+    });
+    calc();
+    renderSaved();
+  </script>
+</body>
+</html>
