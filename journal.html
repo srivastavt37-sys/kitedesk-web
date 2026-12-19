@@ -64,11 +64,11 @@
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex:1;min-width:240px;">
           <input type="search" id="journalSearch" placeholder="Search playbooks (GST, RTO, UPI...)" aria-label="Search playbooks by keyword" oninput="renderJournalPage()" class="search-input" style="flex:1;" />
-          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('journalSearch').value='';filterPosts('All', document.querySelector('.pill-btn'));" aria-label="Clear search and filters">Clear</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('journalSearch').value='';filterPosts('All', document.querySelector('.pill'));" aria-label="Clear search and filters">Clear</button>
         </div>
       </div>
       <div class="journal-status-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:-10px 0 22px 0;">
-        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 267 of 267 Playbooks</div>
+        <div id="playbookCounter" style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;font-weight:600;color:var(--ink-secondary,#475569);">Showing 268 of 268 Playbooks</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span style="font-size:0.8rem;color:var(--muted,#64748b);">Quick keywords:</span>
           <button type="button" class="pill" style="padding:3px 10px;font-size:0.78rem;" onclick="applyJournalKeyword('GST')">GST</button>
@@ -79,7 +79,21 @@
         </div>
       </div>
                         <div class="cards-3" id="journalGrid">
-                                        <article class="post-card" data-category="Growth &amp; SEO">
+                                                <article class="post-card" data-category="Operations &amp; Logistics">
+          <a href="articles/3pl-warehouse-vs-self-fulfillment-pick-pack-storage-cost-math-indian-d2c.html" class="post-thumb-link">
+            <img src="images/post-3pl-logistics.jpg" alt="3PL Warehouse vs. Self-Fulfillment: Pick-Pack, Storage &amp; Multi-Hub Shipping Cost Math for Indian D2C Brands" loading="lazy" width="960" height="540" />
+          </a>
+          <div class="post-body">
+            <span class="badge">OPERATIONS &amp; LOGISTICS</span>
+            <h3><a href="articles/3pl-warehouse-vs-self-fulfillment-pick-pack-storage-cost-math-indian-d2c.html">3PL Warehouse vs. Self-Fulfillment: Pick-Pack, Storage &amp; Multi-Hub Shipping Cost Math for Indian D2C Brands</a></h3>
+            <p class="muted">Exact Indian rupee break-even math comparing in-house garage/dark-store fulfillment vs. 3PL warehouses (Shiprocket Fulfillment, Delhivery, WareIQ) across pick-pack fees, pallet storage, GST, and Zone-A/B multi-hub shipping.</p>
+            <div class="post-meta">
+              <span>2026-12-19 &middot; 10 min read</span>
+              <a href="articles/3pl-warehouse-vs-self-fulfillment-pick-pack-storage-cost-math-indian-d2c.html" class="read-more">Read Guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="post-card" data-category="Growth &amp; SEO">
           <a href="articles/brand-name-trademark-copyright-design-patent-ip-valuation-india.html" class="post-thumb-link">
             <img src="images/post-trademark-ip.jpg" alt="Trademark vs. Copyright vs. Design Registration vs. Patent Cost Math for Indian D2C &amp; SaaS Founders" loading="lazy" width="960" height="540" />
           </a>
