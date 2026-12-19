@@ -36,6 +36,14 @@
     }
   }
   </script>
+  <style>
+    .workspace-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .field { min-width: 0; }
+    .form-grid .field.full { grid-column: 1 / -1; }
+    .form-grid .field input, .form-grid .field select, .form-grid .field textarea { width: 100%; box-sizing: border-box; }
+    @media (max-width: 860px) { .workspace-grid, .form-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <header class="site-header">
