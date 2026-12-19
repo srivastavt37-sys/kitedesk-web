@@ -1649,3 +1649,17 @@ html, body {
 .tool-card .tool-card-top .mini-badge, .tool-card .tool-head .mini-badge {
   flex-shrink: 0;
 }
+
+/* Daily QA Fix: BillFold QR caption */
+.qr-box, .prev-qr-box, #prevQrWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.qr-box span, .qr-box small, .prev-qr-box span, #prevQrWrap span {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
