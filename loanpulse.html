@@ -208,7 +208,7 @@
         '<strong>Prepayment Impact (+' + lpInr(m.prepay) + '/mo):</strong> Saves ' + lpInr(m.intSaved) + ' interest &amp; finishes <strong>' + lpEscape(m.monthsSaved) + ' months early</strong>.',
         '<strong>Term Loan vs. CC/OD (' + lpEscape(m.ccUtil) + '% avg util.):</strong> CC/OD costs ~' + lpInr(m.ccAnnualInt) + '/yr vs ~' + lpInr(m.termYr1Int) + '/yr avg Term Loan interest.'
       ];
-      document.getElementById('lpDetailSummary').innerHTML = lines.map(lpEsc).join('<br/>');
+      document.getElementById('lpDetailSummary').innerHTML = lines.join('<br/>');
     }
     function buildLoanBriefText() {
       const m = getLoanMetrics();
