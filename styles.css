@@ -1666,3 +1666,6 @@ html, body {
 
 /* Cycle #278 equal-height walkthrough & tool card polish */
 .walkthrough-grid > *, .demo-grid > * { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* Cycle #279 portrait-safe journal thumbnail framing */
+.post-card img, .post-thumb-link img { object-fit: cover; object-position: center 20%; }
