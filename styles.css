@@ -1663,3 +1663,6 @@ html, body {
   width: 100%;
   text-align: center;
 }
+
+/* Cycle #278 equal-height walkthrough & tool card polish */
+.walkthrough-grid > *, .demo-grid > * { display: flex; flex-direction: column; justify-content: space-between; }
