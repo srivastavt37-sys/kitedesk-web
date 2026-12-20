@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>FssaiPulse — India FSSAI License, Lab-Testing &amp; Compliance Cost Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free client-side India FSSAI Basic vs. State vs. Central License fee calculator. Compare 1–5 year govt fees, NABL lab testing per SKU, FoSTaC training, Form D-1 late penalties, and D2C e-commerce triggers." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/fssaipulse.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FssaiPulse",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "description": "Free 100% client-side India FSSAI Basic, State & Central license tier recommender, NABL lab-testing cost estimator, and Form D-1 penalty calculator."
+  }
+  </script>
+  <style>
+    .fp-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .fp-grid { grid-template-columns: 1fr; } }
+    .fp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .fp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .fp-row { grid-template-columns: 1fr; } }
+    .fp-field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .fp-field input, .fp-field select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #0f172a; background: #fff; box-sizing: border-box; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preset-btn { padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .preset-btn:hover, .preset-btn.active { background: #0f4c5c; color: #fff; border-color: #0f4c5c; }
+    .fp-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    @media (max-width: 560px) { .fp-kpi-grid { grid-template-columns: 1fr; } }
+    .fp-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .fp-kpi .k-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 700; }
+    .fp-kpi .k-val { font-size: 20px; font-weight: 800; color: #0f4c5c; margin-top: 4px; }
+    .fp-badge-tier { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e6f4f6; color: #0f4c5c; margin-bottom: 8px; }
+    .fp-detail { font-size: 13.5px; line-height: 1.65; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+    .fp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html">KiteDesk<span>Studio</span></a>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="tools.html" class="active">Tools (25)</a>
+        <a href="journal.html">Playbooks</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 32px 16px 56px;">
+    <span class="badge">FREE CLIENT-SIDE TOOL &middot; NO LOGIN</span>
+    <h1 style="margin:8px 0 6px;">FssaiPulse &mdash; India FSSAI License &amp; Food Compliance Lab</h1>
+    <p class="muted" style="max-width:70ch;margin-bottom:22px;">Pick your exact FSSAI tier (Basic, State, or Central), estimate 1&ndash;5 year government fees, NABL nutrition lab testing per SKU, FoSTaC supervisor training, and Form D-1 late penalties in rupees. 100% browser-side.</p>
+
+    <div class="preset-row" id="fpPresets">
+      <button type="button" class="preset-btn active" data-preset="bakery">Home Baker (&le;₹12L)</button>
+      <button type="button" class="preset-btn" data-preset="kitchen">Cloud Kitchen (₹45L)</button>
+      <button type="button" class="preset-btn" data-preset="d2c">D2C Packaged Snacks</button>
+      <button type="button" class="preset-btn" data-preset="exporter">Food &amp; Tea Exporter</button>
+    </div>
+
+    <div class="fp-grid">
+      <section class="fp-card">
+        <h2 style="margin-top:0;font-size:18px;">Business &amp; Compliance Inputs</h2>
+        <div class="fp-row">
+          <div class="fp-field">
+            <label for="fpTurnover">Annual Food Turnover (₹)</label>
+            <input id="fpTurnover" type="number" min="0" step="50000" value="800000" />
+          </div>
+          <div class="fp-field">
+            <label for="fpYears">License Validity (Years)</label>
+            <select id="fpYears">
+              <option value="1">1 Year</option>
+              <option value="2">2 Years</option>
+              <option value="3">3 Years</option>
+              <option value="5" selected>5 Years</option>
+            </select>
+          </div>
+        </div>
+        <div class="fp-row">
+          <div class="fp-field">
+            <label for="fpTrigger">Special Business Trigger</label>
+            <select id="fpTrigger">
+              <option value="none">Local / Single-State Only</option>
+              <option value="ecommerce">Pan-India E-Commerce / D2C</option>
+              <option value="multistate">Units in 2+ Indian States</option>
+              <option value="export">Import / Export Food Goods</option>
+            </select>
+          </div>
+          <div class="fp-field">
+            <label for="fpSkus">Packaged SKUs for Lab Testing</label>
+            <input id="fpSkus" type="number" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+        <div class="fp-row">
+          <div class="fp-field">
+            <label for="fpLabCost">NABL Lab Test / SKU (₹)</label>
+            <input id="fpLabCost" type="number" min="0" step="500" value="6500" />
+          </div>
+          <div class="fp-field">
+            <label for="fpSupervisors">FoSTaC Supervisors Needed</label>
+            <input id="fpSupervisors" type="number" min="0" max="20" step="1" value="0" />
+          </div>
+        </div>
+        <div class="fp-row">
+          <div class="fp-field">
+            <label for="fpLateDays">Missed Form D-1 Days (₹100/day)</label>
+            <input id="fpLateDays" type="number" min="0" max="365" step="1" value="0" />
+          </div>
+          <div class="fp-field">
+            <label for="fpConsultant">Include Consultant Filing Fee?</label>
+            <select id="fpConsultant">
+              <option value="yes" selected>Yes (typical agency fee)</option>
+              <option value="no">No (DIY on FoSCoS)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="fp-card">
+        <span class="fp-badge-tier" id="fpTierBadge">Basic Registration (Form A)</span>
+        <h2 style="margin:2px 0 8px;font-size:18px;">Estimated Rupee Breakdown</h2>
+        <div class="fp-kpi-grid">
+          <div class="fp-kpi">
+            <div class="k-lbl">Govt Fee (Total)</div>
+            <div class="k-val" id="fpGovtOut">₹500</div>
+          </div>
+          <div class="fp-kpi">
+            <div class="k-lbl">All-In Year-1 Budget</div>
+            <div class="k-val" id="fpAllInOut">₹1,300</div>
+          </div>
+          <div class="fp-kpi">
+            <div class="k-lbl">D-1 Penalty Risk</div>
+            <div class="k-val" id="fpPenOut">₹0</div>
+          </div>
+        </div>
+        <div class="fp-detail" id="fpSummary"></div>
+        <div class="fp-actions">
+          <button type="button" class="btn btn-primary" id="fpCopyBtn">Copy Compliance Brief</button>
+          <a class="btn btn-secondary" id="fpWaBtn" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="muted">&copy; 2026 KiteDesk Studio &middot; 25 free client-side operator tools. Zero tracking, zero uploads.</p>
+      <div class="footer-links">
+        <a href="tools.html">All 25 Tools</a>
+        <a href="journal.html">Playbooks</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function fpEscape(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fpInr(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+
+    const PRESETS = {
+      bakery: { turnover: 800000, years: 5, trigger: 'none', skus: 0, labCost: 6500, supervisors: 0, lateDays: 0, consultant: 'yes' },
+      kitchen: { turnover: 4500000, years: 3, trigger: 'none', skus: 0, labCost: 6500, supervisors: 1, lateDays: 0, consultant: 'yes' },
+      d2c: { turnover: 2800000, years: 2, trigger: 'ecommerce', skus: 4, labCost: 6500, supervisors: 1, lateDays: 0, consultant: 'yes' },
+      exporter: { turnover: 15000000, years: 5, trigger: 'export', skus: 6, labCost: 8500, supervisors: 2, lateDays: 0, consultant: 'yes' }
+    };
+
+    function fpCalc() {
+      const turnover = Math.max(0, Number(document.getElementById('fpTurnover').value) || 0);
+      const years = Math.max(1, Number(document.getElementById('fpYears').value) || 1);
+      const trigger = document.getElementById('fpTrigger').value;
+      const skus = Math.max(0, Math.round(Number(document.getElementById('fpSkus').value) || 0));
+      const labCost = Math.max(0, Number(document.getElementById('fpLabCost').value) || 0);
+      const supervisors = Math.max(0, Math.round(Number(document.getElementById('fpSupervisors').value) || 0));
+      const lateDays = Math.max(0, Math.round(Number(document.getElementById('fpLateDays').value) || 0));
+      const consultant = document.getElementById('fpConsultant').value === 'yes';
+
+      let tier = 'Basic Registration (Form A)';
+      let govtPerYr = 100;
+      let consFee = 800;
+      let d1Req = false;
+      let timeline = '7–15 working days';
+
+      if (trigger !== 'none' || turnover > 200000000) {
+        tier = 'Central License (Form B)';
+        govtPerYr = 7500;
+        consFee = 7000;
+        d1Req = true;
+        timeline = '30–60 working days';
+      } else if (turnover > 1200000) {
+        tier = 'State License (Form B)';
+        govtPerYr = 2000;
+        consFee = 3500;
+        d1Req = true;
+        timeline = '20–45 working days';
+      }
+
+      const govtTotal = govtPerYr * years;
+      const labTotal = skus * labCost;
+      const fostacTotal = supervisors * 2000;
+      const consTotal = consultant ? consFee : 0;
+      const penalty = d1Req ? (lateDays * 100) : 0;
+      const allIn = govtTotal + consTotal + labTotal + fostacTotal + penalty;
+
+      document.getElementById('fpTierBadge').textContent = tier;
+      document.getElementById('fpGovtOut').textContent = fpInr(govtTotal);
+      document.getElementById('fpAllInOut').textContent = fpInr(allIn);
+      document.getElementById('fpPenOut').textContent = fpInr(penalty);
+
+      const lines = [
+        '<strong>Recommended Tier:</strong> ' + fpEscape(tier) + ' (' + fpInr(govtPerYr) + '/yr &times; ' + fpEscape(years) + ' yr = ' + fpInr(govtTotal) + ')',
+        '<strong>Approval Timeline:</strong> ~' + fpEscape(timeline) + ' via FoSCoS portal',
+        '<strong>Consultant Filing:</strong> ' + fpInr(consTotal) + ' &middot; <strong>FoSTaC Training:</strong> ' + fpInr(fostacTotal),
+        '<strong>NABL Lab Testing (' + fpEscape(skus) + ' SKUs):</strong> ' + fpInr(labTotal),
+        '<strong>Form D-1 Annual Return:</strong> ' + (d1Req ? 'Mandatory by <strong>May 31</strong> (₹100/day late fine)' : 'Not required for Basic Registration')
+      ];
+      document.getElementById('fpSummary').innerHTML = lines.join('<br/>');
+
+      const brief = [
+        'FssaiPulse Compliance Brief',
+        'Tier: ' + tier,
+        'Govt Fee (' + years + ' yr): ' + fpInr(govtTotal),
+        'Consultant: ' + fpInr(consTotal) + ' | FoSTaC: ' + fpInr(fostacTotal),
+        'NABL Lab Testing (' + skus + ' SKUs): ' + fpInr(labTotal),
+        'Form D-1 Penalty: ' + fpInr(penalty),
+        'Total Budget: ' + fpInr(allIn)
+      ].join('
+');
+      document.getElementById('fpWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(brief);
+      window.__fpLastBrief = brief;
+    }
+
+    document.querySelectorAll('#fpPresets .preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#fpPresets .preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById('fpTurnover').value = p.turnover;
+        document.getElementById('fpYears').value = p.years;
+        document.getElementById('fpTrigger').value = p.trigger;
+        document.getElementById('fpSkus').value = p.skus;
+        document.getElementById('fpLabCost').value = p.labCost;
+        document.getElementById('fpSupervisors').value = p.supervisors;
+        document.getElementById('fpLateDays').value = p.lateDays;
+        document.getElementById('fpConsultant').value = p.consultant;
+        fpCalc();
+      });
+    });
+
+    ['fpTurnover','fpYears','fpTrigger','fpSkus','fpLabCost','fpSupervisors','fpLateDays','fpConsultant'].forEach(id => {
+      document.getElementById(id).addEventListener('input', fpCalc);
+      document.getElementById(id).addEventListener('change', fpCalc);
+    });
+
+    document.getElementById('fpCopyBtn').addEventListener('click', () => {
+      if (navigator.clipboard && window.__fpLastBrief) {
+        navigator.clipboard.writeText(window.__fpLastBrief);
+        const btn = document.getElementById('fpCopyBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Compliance Brief'; }, 1600);
+      }
+    });
+
+    fpCalc();
+  </script>
+</body>
+</html>

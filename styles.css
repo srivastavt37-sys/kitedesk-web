@@ -1669,3 +1669,7 @@ html, body {
 
 /* Cycle #279 portrait-safe journal thumbnail framing */
 .post-card img, .post-thumb-link img { object-fit: cover; object-position: center 20%; }
+
+/* Cycle #280 25-tool refinement sprint mobile guard */
+html, body { max-width: 100%; overflow-x: hidden; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
