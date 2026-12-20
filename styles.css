@@ -1673,3 +1673,6 @@ html, body {
 /* Cycle #280 25-tool refinement sprint mobile guard */
 html, body { max-width: 100%; overflow-x: hidden; }
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Cycle #282 clean print/PDF export rule */
+@media print { .site-header, .site-footer, .preset-row, .btn-row, .fp-actions { display: none !important; } body { background: #fff !important; } }
