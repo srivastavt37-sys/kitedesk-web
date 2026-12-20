@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>India Payment Gateway Fees Compared: UPI, Cards, EMI &amp; International FX Math (Razorpay vs. Cashfree vs. PhonePe PG) | KiteDesk Studio</title>
+  <meta name="description" content="Real Indian rupee math on checkout MDR, 18% GST on gateway fees, international card FX markups, COD vs. prepaid savings, and blended take-rate across ₹5L–₹50L monthly GMV for Indian D2C brands and SaaS founders." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/articles/india-payment-gateway-fees-upi-credit-card-razorpay-cashfree-math.html" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "India Payment Gateway Fees Compared: UPI, Cards, EMI &amp; International FX Math (Razorpay vs. Cashfree vs. PhonePe PG)", "description": "Honest Indian rupee infrastructure math comparing AWS/GCP vs. Vercel + Supabase + Cloudflare Pages/R2 from 0 to 100k monthly users, including 18% GST RCM, 2\u20133.5% foreign card FX markup, and bandwidth egress traps.", "image": "https://srivastavt37-sys.github.io/kitedesk-web/images/post-gst-invoicing.jpg", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "author": {"@type": "Organization", "name": "KiteDesk Studio"}, "publisher": {"@type": "Organization", "name": "KiteDesk Studio"}, "mainEntityOfPage": "https://srivastavt37-sys.github.io/kitedesk-web/articles/india-payment-gateway-fees-upi-credit-card-razorpay-cashfree-math.html"}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand"><strong>KiteDesk</strong></a>
+      <nav class="nav-links">
+        <a href="../index.html">Studio</a>
+        <a href="../tools.html">Tools (25)</a>
+        <a href="../journal.html" class="active">Journal</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container section article-page">
+    <div class="article-header">
+      <span class="badge">FINANCE &amp; CASHFLOW</span>
+      <h1>India Payment Gateway Fees Compared: UPI, Cards, EMI &amp; International FX Math (Razorpay vs. Cashfree vs. PhonePe PG)</h1>
+      <p class="muted">2026-12-19 &middot; 10 min read &middot; KiteDesk Studio Playbook #269</p>
+    </div>
+    <img src="../images/post-gst-invoicing.jpg" alt="India Payment Gateway Fees Compared: UPI, Cards, EMI &amp; International FX Math (Razorpay vs. Cashfree vs. PhonePe PG)" width="960" height="540" style="width:100%;height:auto;border-radius:14px;margin:18px 0;" />
+    <div id="aiVideoSlot" data-video-key="kitedesk-studio"></div>
+    <article class="article-content">
+      <p>Most Indian D2C founders and SaaS builders quote "2% payment gateway fee" inside their unit-economics spreadsheet and move on. Then the monthly payout reconciliation arrives and reveals a blended deduction closer to <strong>2.6% to 3.4%</strong>—because of <strong>18% GST charged on the gateway fee itself</strong>, 2.95%–3.5% corporate/Diners/Amex card slabs, BNPL commissions, and 3%–4.5% international card markups.</p>
+
+<p>On ₹20,00,000 in monthly sales, a hidden 0.8% fee drift quietly drains <strong>₹16,000 every single month (₹1,92,000/year)</strong> right off your bottom line. This playbook breaks down exact Indian rupee checkout math across UPI, RuPay debit, Visa/Mastercard credit, corporate cards, international cards, and settlement speed across major Indian payment gateways.</p>
+
+<h2>1. Payment Method MDR + 18% GST Breakdown (Per ₹1,000 Order)</h2>
+
+<p>Always remember: gateway fees attract <strong>18% GST</strong>. A quoted "2.0% fee" actually deducts <strong>2.36% cash</strong> from your payout (if you are GST-registered, you claim the 0.36% as ITC; if unregistered, it is a permanent sunk cost!):</p>
+
+<div class="table-wrap"><table><thead><tr><th>Payment Mode</th><th>Typical Gateway MDR</th><th>With 18% GST</th><th>Deducted on ₹1,000</th><th>Settlement Speed</th></tr></thead><tbody><tr><td>UPI / RuPay Debit (direct / PG)</td><td>0% – 0.50%*</td><td>0% – 0.59%</td><td><strong>₹0 – ₹5.90</strong></td><td>T+1 or T+2 business days</td></tr><tr><td>Standard Visa / Mastercard Debit</td><td>0.40% – 0.90%</td><td>0.47% – 1.06%</td><td>₹4.72 – ₹10.62</td><td>T+2 business days</td></tr><tr><td>Domestic Credit Card (Visa/MC)</td><td>1.85% – 2.00%</td><td>2.18% – 2.36%</td><td><strong>₹21.83 – ₹23.60</strong></td><td>T+2 business days</td></tr><tr><td>Corporate / Amex / Diners Cards</td><td>2.75% – 3.50%</td><td>3.25% – 4.13%</td><td>₹32.45 – ₹41.30</td><td>T+2 to T+3 business days</td></tr><tr><td>Netbanking (Major Banks)</td><td>1.50% – 2.00%</td><td>1.77% – 2.36%</td><td>₹17.70 – ₹23.60</td><td>T+2 business days</td></tr><tr><td>Wallets / PayLater / BNPL</td><td>2.00% – 3.00%</td><td>2.36% – 3.54%</td><td>₹23.60 – ₹35.40</td><td>T+2 to T+3 business days</td></tr><tr><td>International Cards (USD/EUR)</td><td>3.00% – 3.50% + FX</td><td>3.54% – 4.13%+</td><td><strong>₹35.40 – ₹45.00+</strong></td><td>T+3 to T+7 business days</td></tr></tbody></table></div>
+
+<p><em>*Zero-MDR rules apply to person-to-merchant UPI at the bank/NPCI rail level, though several payment gateways charge platform/orchestration fees on UPI once promotional credits expire or on custom checkout tiers. Always check your live merchant agreement for UPI fees separately!</em></p>
+
+<h2>2. Realistic Blended Gateway Cost Across ₹20,00,000 Monthly GMV</h2>
+
+<p>A typical Indian D2C brand selling ₹1,000–₹2,000 lifestyle or skincare products sees roughly <strong>55% UPI</strong>, <strong>20% domestic credit cards</strong>, <strong>10% debit/netbanking</strong>, <strong>8% BNPL/wallets</strong>, and <strong>7% international/corporate cards</strong> among prepaid orders:</p>
+
+<ul><li><strong>Scenario A — Flat 2% Blended Gateway Plan:</strong> Base fee = ₹40,000 + 18% GST (₹7,200) = <strong>₹47,200/month cash deducted</strong> (2.36% gross cash drag).</li><li><strong>Scenario B — Pass-Through / UPI-Low Negotiated Plan (0.2% UPI, 1.9% CC, 2.8% BNPL, 3.2% intl):</strong> UPI (₹11L &times; 0.2%) = ₹2,200; CC (₹4L &times; 1.9%) = ₹7,600; Debit/NB (₹2L &times; 0.8%) = ₹1,600; BNPL (₹1.6L &times; 2.8%) = ₹4,480; Intl/Corp (₹1.4L &times; 3.2%) = ₹4,480. Subtotal = ₹20,360 + 18% GST (₹3,665) = <strong>₹24,025/month cash deducted</strong>!</li><li><strong>Annual Cash Saved Simply by Switching Out of Flat-2%:</strong> (₹47,200 &minus; ₹24,025) &times; 12 = <strong>₹2,78,100 saved every single year</strong>—with zero extra ad spend!</li></ul>
+
+<h2>3. Razorpay vs. Cashfree vs. PhonePe PG: What to Negotiate</h2>
+
+<p>All three major Indian gateways support UPI Intent (opens GPay/PhonePe/Paytm cleanly on mobile), saved cards, refunds, and Shopify/WooCommerce plugins. Differences show up when monthly GMV crosses <strong>₹10,00,000</strong>:</p>
+
+<ul><li><strong>Razorpay:</strong> Widest SaaS/subscription ecosystem (e-Mandates, UPI Autopay, Magic Checkout, international invoicing). Standard starter list rates hover near 2% domestic / 3% international—always negotiate volume pricing once you cross ₹15L/month.</li><li><strong>Cashfree Payments:</strong> Strong payouts/vendor-settlement APIs, competitive custom UPI/card pricing for high-volume D2C brands, and flexible split settlements for marketplaces.</li><li><strong>PhonePe Payment Gateway:</strong> Often runs aggressive zero/low-MDR introductory slabs and fast mobile UPI Intent conversion because PhonePe already owns huge consumer wallet share in Tier-2/Tier-3 India.</li></ul>
+
+<p><strong>One-email negotiation move:</strong> Once trailing 90-day GMV clears ₹10L/month, email your account manager with a competing screenshot asking for: (a) explicit UPI pricing (0%–0.2%), (b) domestic credit cards at 1.65%–1.80%, and (c) T+1 settlement without extra fees.</p>
+
+<h2>4. Prepaid UPI Incentives vs. COD Cash-Handling Charges</h2>
+
+<p>Even paying a 2.36% gateway fee on prepaid orders is dramatically cheaper than Cash on Delivery (COD) for Indian e-commerce:</p>
+
+<ul><li><strong>COD Order (₹1,000):</strong> Courier COD fee (₹35–₹45 flat or 2% higher) + 25% typical RTO probability (&times; ₹155 round-trip freight) = <strong>₹74 to ₹84 expected cost per order (7.4%–8.4% drag!)</strong>—plus cash locked 5–10 days in remittance cycles.</li><li><strong>Prepaid UPI Order (₹1,000):</strong> Gateway fee = <strong>₹0 to ₹5.90</strong>; RTO probability drops below <strong>3%</strong> (~₹5 expected freight drag) = <strong>₹5 to ₹11 total expected cost</strong>!</li><li><strong>Net Math on Offering ₹50 Off for Prepaid UPI:</strong> Giving a ₹50 instant UPI discount still leaves you <strong>+₹18 to +₹28 richer per order</strong> while dramatically shrinking return-to-origin losses and warehouse restocking clutter.</li></ul>
+
+<h2>5. Chargebacks, Refund Fee Leakage &amp; International FX Traps</h2>
+
+<p>Three silent lines buried inside settlement CSV exports catch founders off guard every quarter:</p>
+
+<ol><li><strong>Original MDR Is Usually Non-Refundable:</strong> When a customer cancels a ₹2,000 credit-card order before dispatch and you issue a full refund, most gateways still keep the original <strong>₹47.20 fee</strong> (2% + GST). Multiply that by 100 monthly cancellations = <strong>₹4,720/month lost silently</strong>.</li><li><strong>Chargeback Dispute Fees &amp; Evidence Window:</strong> When a cardholder files a "product not received" dispute, you typically get only 5–7 business days to upload signed courier POD screenshots—and losing an avoidable ₹3,000 chargeback loses the goods, the cash, <em>and</em> a ₹400–₹1,000 dispute fee.</li><li><strong>International Card FX Spread:</strong> Accepting USD/EUR SaaS or export orders through a domestic Indian PG at 3.5% MDR + 1.5%–2% hidden FX conversion spread loses <strong>5%–5.5% of gross revenue</strong>. Once foreign revenue passes $3,000/month, compare direct multi-currency bank rails (EEFC/Wise Business/Skydo/PingPong) to reclaim 2%–3% net margin immediately.</li></ol>
+
+<h2>6. Multi-Gateway Routing &amp; Redundancy (Never Lose a Sale to Downtime)</h2>
+
+<p>On big festive sale days (Diwali, Black Friday, payday weekends), even a 30-minute bank/gateway UPI outage can stall 15% of daily revenue. Keeping <strong>one primary gateway and one backup gateway</strong> configured on your Shopify/WooCommerce store costs ₹0 fixed monthly fee—and lets you switch checkout rails in under 60 seconds if success rates dip below 80%.</p>
+
+<p>Monitor three health metrics weekly: <strong>UPI Intent success rate</strong> (healthy target: 85%–92%), <strong>credit card 3DS OTP drop-off</strong>, and <strong>T+2 settlement accuracy</strong>. Even a 4% lift in checkout success rate across 2,000 monthly checkout attempts saves <strong>80 orders/month</strong>—worth ₹80,000 to ₹1,20,000 in recovered top-line sales with zero extra ad budget.</p>
+
+<h2>7. UPI Autopay vs. Card e-Mandates for Indian SaaS &amp; Subscriptions</h2>
+
+<p>Recurring D2C coffee/supplement clubs and Indian SaaS apps face unique RBI e-mandate limits. <strong>UPI Autopay</strong> handles recurring debits up to ₹15,000 without Additional Factor Authentication (AFA) on every cycle—converting significantly better than credit card mandates for ₹199–₹1,999/month consumer subscriptions. Remember to trigger clear automated pre-debit SMS/WhatsApp reminders 24 hours before renewal so customers never block the mandate out of surprise.</p>
+
+
+<h2>8. The "No-Cost EMI" Subvention Cost Trap (High-AOV Electronics &amp; Furniture)</h2>
+
+<p>Offering 3-month or 6-month "No-Cost EMI" on a ₹15,000 mattress, air purifier, or online course lifts checkout conversion—yet most founders misunderstand who pays the interest. Under RBI rules, banks legally charge the customer interest (~15%–16% p.a.), and the merchant funds an upfront <strong>subvention discount</strong> deducted straight from your payout:</p>
+
+<ul><li><strong>3-Month No-Cost EMI (~₹15,000 ticket):</strong> Upfront bank subvention ~2.4%–2.8% (₹390) + standard 2% MDR (₹300) + 18% GST on gateway fee = <strong>~₹744 deducted (4.96% effective fee!)</strong>.</li><li><strong>6-Month No-Cost EMI (~₹15,000 ticket):</strong> Upfront subvention ~4.3%–5.0% (₹690) + 2% MDR (₹300) + GST = <strong>~₹1,044 deducted (6.96% effective fee!)</strong>.</li><li><strong>Decision rule:</strong> Only turn on 6-month No-Cost EMI for SKUs with <strong>45%+ gross margin</strong> where lifting conversion rate by 18%+ outweighs the extra 5% payout haircut. For thinner-margin electronics, keep 3-month low-cost EMI or customer-paid EMI active instead.</li></ul>
+
+<h2>9. Monthly Payment Gateway Audit Checklist (10 Minutes)</h2>
+
+<ul><li>Download last month's settlement CSV and divide <code>Total Fees + GST</code> by <code>Gross Captured Prepaid GMV</code> to track your <strong>true blended take-rate %</strong>.</li><li>Check your share of <strong>UPI vs. Credit Card vs. BNPL</strong>—if BNPL passes 12% of orders without lifting AOV, verify whether its 3% fee is eroding margin.</li><li>Verify GSTR-2B every month to make sure the payment gateway uploaded its <strong>18% GST tax invoice</strong> against your GSTIN so you actually recover the ITC cash!</li><li>Run a test refund on your checkout once a quarter to confirm webhook updates mark orders cancelled cleanly inside your ERP/ledger.</li></ul>
+
+<h2>10. Free KiteDesk Checkout &amp; Cashflow Workflow</h2>
+
+<ol><li>Test how blended gateway fees, COD vs. prepaid share, and RTO drag affect true net profit per order inside <a href="../marginmint.html">MarginMint</a>.</li><li>Compare USD/EUR export wire fees vs. card FX markups side by side in <a href="../exportpulse.html">ExportPulse</a>.</li><li>Collect direct zero-MDR UPI payments right from customer invoices with live embedded QR codes using <a href="../billfold.html">BillFold</a>.</li><li>Track settlement-cycle working capital gaps between T+2 prepaid and T+8 COD payouts inside <a href="../cashpulse.html">CashPulse</a>.</li></ol>
+
+<p><strong>Instant settlement (T+0) fee trap:</strong> Gateways often pitch same-day T+0 payouts at an extra <strong>0.15%–0.30% + GST</strong>. That equals roughly <strong>36%–54% annualized interest</strong> for getting cash two days early! Keep standard T+2 settlements on and only use T+0 during genuine festive inventory crunches.</p>
+<p><em>Disclaimer: Payment gateway MDR bands, UPI rules, and settlement timelines vary by merchant category, risk score, and negotiated volume contract. Confirm exact fee schedules and GST ITC invoices inside your live Razorpay, Cashfree, or PhonePe PG merchant agreement.</em></p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 KiteDesk Studio &middot; <a href="../tools.html">All 25 Tools</a> &middot; <a href="../journal.html">All Playbooks</a></p>
+    </div>
+  </footer>
+  <script src="../app.js"></script>
+</body>
+</html>

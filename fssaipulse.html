@@ -145,6 +145,7 @@
         <div class="fp-actions">
           <button type="button" class="btn btn-primary" id="fpCopyBtn">Copy Compliance Brief</button>
           <a class="btn btn-secondary" id="fpWaBtn" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          <button type="button" class="btn btn-secondary" id="fpResetBtn">Reset</button>
         </div>
       </section>
     </div>
@@ -275,6 +276,9 @@
       }
     });
 
+    document.getElementById('fpResetBtn').addEventListener('click', () => {
+      document.querySelector('#fpPresets .preset-btn[data-preset="bakery"]').click();
+    });
     fpCalc();
   </script>
 </body>
