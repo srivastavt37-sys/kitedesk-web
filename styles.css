@@ -1679,3 +1679,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* Cycle #283 keyboard focus-visible accessibility polish */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
+
+/* Cycle #284 smooth scroll & sticky-header anchor offset */
+html { scroll-behavior: smooth; }
+h2, h3, section[id] { scroll-margin-top: 76px; }
