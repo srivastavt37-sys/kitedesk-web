@@ -1686,3 +1686,6 @@ h2, h3, section[id] { scroll-margin-top: 76px; }
 
 /* Cycle #285 tabular numerals for jitter-free calculator KPIs & tables */
 .k-val, .kpi-val, .kpi-value, td, th, input[type="number"] { font-variant-numeric: tabular-nums; }
+
+/* Cycle #286 prefers-reduced-motion accessibility guard */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
