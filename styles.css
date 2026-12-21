@@ -1696,3 +1696,7 @@ h2, h3, section[id] { scroll-margin-top: 76px; }
 /* Cycle #288 responsive image & selection highlight polish */
 img { max-width: 100%; height: auto; }
 ::selection { background: rgba(15, 76, 92, 0.16); color: #0f172a; }
+
+/* Cycle #289 long-form playbook typography polish */
+.article-content p, .article-content li { line-height: 1.72; }
+.article-content h2 { margin-top: 2rem; }
