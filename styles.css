@@ -1676,3 +1676,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* Cycle #282 clean print/PDF export rule */
 @media print { .site-header, .site-footer, .preset-row, .btn-row, .fp-actions { display: none !important; } body { background: #fff !important; } }
+
+/* Cycle #283 keyboard focus-visible accessibility polish */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
