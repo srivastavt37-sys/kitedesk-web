@@ -1683,3 +1683,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Cycle #284 smooth scroll & sticky-header anchor offset */
 html { scroll-behavior: smooth; }
 h2, h3, section[id] { scroll-margin-top: 76px; }
+
+/* Cycle #285 tabular numerals for jitter-free calculator KPIs & tables */
+.k-val, .kpi-val, .kpi-value, td, th, input[type="number"] { font-variant-numeric: tabular-nums; }
