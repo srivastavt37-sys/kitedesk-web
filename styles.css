@@ -1692,3 +1692,7 @@ h2, h3, section[id] { scroll-margin-top: 76px; }
 
 /* Cycle #287 mobile table touch-scroll guard */
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Cycle #288 responsive image & selection highlight polish */
+img { max-width: 100%; height: auto; }
+::selection { background: rgba(15, 76, 92, 0.16); color: #0f172a; }
