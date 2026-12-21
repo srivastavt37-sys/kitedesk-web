@@ -1689,3 +1689,6 @@ h2, h3, section[id] { scroll-margin-top: 76px; }
 
 /* Cycle #286 prefers-reduced-motion accessibility guard */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Cycle #287 mobile table touch-scroll guard */
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
