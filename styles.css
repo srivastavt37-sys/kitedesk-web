@@ -1724,3 +1724,6 @@ h2, h3 { scroll-margin-top: 84px; }
 
 /* Cycle #297 tabular numeral alignment for INR tables & KPIs */
 table td, .k-val { font-variant-numeric: tabular-nums; }
+
+/* Cycle #298 smooth touch scrolling on comparison tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
