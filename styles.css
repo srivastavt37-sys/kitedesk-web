@@ -1710,3 +1710,7 @@ img { max-width: 100%; height: auto; }
 /* Cycle #293 mobile preset tap targets & clean underline offsets */
 a { text-underline-offset: 3px; }
 @media (max-width: 640px) { .preset-btn { min-height: 38px; padding: 0.45rem 0.9rem; } }
+
+/* Cycle #294 scannable rupee table polish */
+.table-wrap tbody tr:nth-child(even) { background: rgba(248, 250, 252, 0.72); }
+.table-wrap th { white-space: nowrap; }
