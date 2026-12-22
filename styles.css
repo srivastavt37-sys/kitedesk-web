@@ -1700,3 +1700,6 @@ img { max-width: 100%; height: auto; }
 /* Cycle #289 long-form playbook typography polish */
 .article-content p, .article-content li { line-height: 1.72; }
 .article-content h2 { margin-top: 2rem; }
+
+/* Cycle #291 WCAG focus-visible keyboard navigation rings */
+:focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
