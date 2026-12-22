@@ -1721,3 +1721,6 @@ h2, h3 { scroll-margin-top: 84px; }
 
 /* Cycle #296 WCAG prefers-reduced-motion guard */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Cycle #297 tabular numeral alignment for INR tables & KPIs */
+table td, .k-val { font-variant-numeric: tabular-nums; }
