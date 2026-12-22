@@ -1706,3 +1706,7 @@ img { max-width: 100%; height: auto; }
 
 /* Cycle #292 clean print/PDF export guard */
 @media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+
+/* Cycle #293 mobile preset tap targets & clean underline offsets */
+a { text-underline-offset: 3px; }
+@media (max-width: 640px) { .preset-btn { min-height: 38px; padding: 0.45rem 0.9rem; } }
