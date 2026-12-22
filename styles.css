@@ -1703,3 +1703,6 @@ img { max-width: 100%; height: auto; }
 
 /* Cycle #291 WCAG focus-visible keyboard navigation rings */
 :focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
+
+/* Cycle #292 clean print/PDF export guard */
+@media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
