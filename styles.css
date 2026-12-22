@@ -1714,3 +1714,7 @@ a { text-underline-offset: 3px; }
 /* Cycle #294 scannable rupee table polish */
 .table-wrap tbody tr:nth-child(even) { background: rgba(248, 250, 252, 0.72); }
 .table-wrap th { white-space: nowrap; }
+
+/* Cycle #295 smooth anchor scrolling & sticky-header offset */
+html { scroll-behavior: smooth; }
+h2, h3 { scroll-margin-top: 84px; }
