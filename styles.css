@@ -1718,3 +1718,6 @@ a { text-underline-offset: 3px; }
 /* Cycle #295 smooth anchor scrolling & sticky-header offset */
 html { scroll-behavior: smooth; }
 h2, h3 { scroll-margin-top: 84px; }
+
+/* Cycle #296 WCAG prefers-reduced-motion guard */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
