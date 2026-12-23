@@ -1727,3 +1727,6 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 
 /* Cycle #298 smooth touch scrolling on comparison tables */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Cycle #299 prevent iOS auto-zoom on calculator inputs */
+@media (max-width: 640px) { input, select, textarea { font-size: 16px; } }
