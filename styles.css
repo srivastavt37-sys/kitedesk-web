@@ -1730,3 +1730,7 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 
 /* Cycle #299 prevent iOS auto-zoom on calculator inputs */
 @media (max-width: 640px) { input, select, textarea { font-size: 16px; } }
+
+/* Cycle #302 optimal reading measure for playbooks */
+.article-content { max-width: 72ch; margin-inline: auto; }
+.article-content p, .article-content li { line-height: 1.72; }
