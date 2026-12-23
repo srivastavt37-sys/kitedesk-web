@@ -1744,3 +1744,6 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 /* Cycle #305 calm anchor scroll respecting reduced motion */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Cycle #306 clean print-to-PDF layout */
+@media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #111 !important; } }
