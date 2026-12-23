@@ -1737,3 +1737,6 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 
 /* Cycle #303 accessible keyboard focus ring */
 :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+
+/* Cycle #304 crisp comparison table headers */
+.table-wrap th { white-space: nowrap; font-weight: 600; }
