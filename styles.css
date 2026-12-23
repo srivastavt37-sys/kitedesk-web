@@ -1734,3 +1734,6 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 /* Cycle #302 optimal reading measure for playbooks */
 .article-content { max-width: 72ch; margin-inline: auto; }
 .article-content p, .article-content li { line-height: 1.72; }
+
+/* Cycle #303 accessible keyboard focus ring */
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
