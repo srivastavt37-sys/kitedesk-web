@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>DebtPulse — Indian Loan APR, Bank OD &amp; RBF True Cost Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free client-side Indian working capital comparator. Compare Bank OD/CC used-days interest, reducing-balance term loans, flat-rate loans, TReDS invoice discounting, and RBF flat fees with true effective APR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/debtpulse.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DebtPulse by KiteDesk Studio",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/debtpulse.html",
+    "description": "Free Indian business loan, Bank OD/CC, TReDS invoice discounting, and RBF true effective APR calculator."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="index.html"><strong>KiteDesk</strong> Studio</a>
+      <nav class="nav-links">
+        <a href="tools.html">Tools (27)</a>
+        <a href="journal.html">Playbooks</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding:2rem 0 3rem;">
+    <span class="badge">TOOL #27 &middot; WORKING CAPITAL &amp; APR</span>
+    <h1 style="margin:0.5rem 0;">DebtPulse — True Indian Business Loan &amp; OD APR</h1>
+    <p class="muted" style="max-width:720px;">Compare Bank Overdraft (OD/CC), Reducing Term Loan, Flat-Rate Loan, TReDS Invoice Discounting, and RBF advances side by side in exact rupees. 100% browser-side — zero uploads.</p>
+
+    <div class="preset-row" style="margin:1.25rem 0;">
+      <button type="button" class="preset-btn" data-amt="1000000" data-days="60" data-od="10.5" data-term="12" data-flat="10" data-treds="9.5" data-rbf="8">₹10L Festive Stock (60d)</button>
+      <button type="button" class="preset-btn" data-amt="2500000" data-days="90" data-od="11" data-term="13.5" data-flat="11.5" data-treds="10.5" data-rbf="9">₹25L B2B Receivable (90d)</button>
+      <button type="button" class="preset-btn" data-amt="500000" data-days="45" data-od="10" data-term="16" data-flat="12" data-treds="11" data-rbf="7.5">₹5L Quick Ad Bridge (45d)</button>
+    </div>
+
+    <div class="tool-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;">
+      <label class="card">Principal Needed (₹)<input id="dpAmt" type="number" min="10000" step="10000" value="1000000" /></label>
+      <label class="card">Actual Cash-Use Days<input id="dpDays" type="number" min="1" max="1825" value="60" /></label>
+      <label class="card">Bank OD/CC Rate (% p.a.)<input id="dpOd" type="number" step="0.1" value="10.5" /></label>
+      <label class="card">Term Loan Reducing (% p.a.)<input id="dpTerm" type="number" step="0.1" value="12" /></label>
+      <label class="card">Flat-Rate Loan Quoted (% p.a.)<input id="dpFlat" type="number" step="0.1" value="10" /></label>
+      <label class="card">TReDS Discounting (% p.a.)<input id="dpTreds" type="number" step="0.1" value="9.5" /></label>
+      <label class="card">RBF Flat Fee (% total)<input id="dpRbf" type="number" step="0.1" value="8" /></label>
+      <label class="card">Processing Fee (% + GST)<input id="dpProc" type="number" step="0.1" value="1" /></label>
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+      <div class="table-wrap">
+        <table id="dpTable">
+          <thead>
+            <tr>
+              <th>Facility</th>
+              <th>Interest / Fee (₹)</th>
+              <th>Processing + 18% GST (₹)</th>
+              <th>Total Cost (₹)</th>
+              <th>Effective APR</th>
+            </tr>
+          </thead>
+          <tbody id="dpBody"></tbody>
+        </table>
+      </div>
+      <div class="fp-actions" style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="dpCopy" class="btn">Copy Summary</button>
+        <span id="dpMsg" class="muted" aria-live="polite"></span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="muted">KiteDesk Studio &middot; Free 100% browser-side tools for Indian founders &middot; <a href="tools.html">All 27 Tools</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+    function calc() {
+      const amt = Math.max(0, parseFloat(document.getElementById('dpAmt').value) || 0);
+      const days = Math.max(1, parseFloat(document.getElementById('dpDays').value) || 1);
+      const odR = Math.max(0, parseFloat(document.getElementById('dpOd').value) || 0);
+      const termR = Math.max(0, parseFloat(document.getElementById('dpTerm').value) || 0);
+      const flatR = Math.max(0, parseFloat(document.getElementById('dpFlat').value) || 0);
+      const tredsR = Math.max(0, parseFloat(document.getElementById('dpTreds').value) || 0);
+      const rbfPct = Math.max(0, parseFloat(document.getElementById('dpRbf').value) || 0);
+      const procPct = Math.max(0, parseFloat(document.getElementById('dpProc').value) || 0);
+      const yrs = days / 365;
+      const procFee = amt * (procPct / 100) * 1.18;
+
+      const rows = [
+        { name: 'Bank OD / Cash Credit (Used Days)', interest: amt * (odR / 100) * yrs, proc: procFee * 0.5 },
+        { name: 'TReDS / Invoice Discounting', interest: amt * (tredsR / 100) * yrs, proc: amt * 0.0025 * 1.18 },
+        { name: 'Term Loan (Reducing Avg Balance)', interest: amt * (termR / 100) * yrs * 0.55, proc: procFee },
+        { name: 'Flat-Rate Business Loan', interest: amt * (flatR / 100) * Math.max(yrs, 0.5), proc: procFee },
+        { name: 'RBF Revenue Advance (Flat Fee)', interest: amt * (rbfPct / 100), proc: 0 }
+      ].map(r => {
+        const total = r.interest + r.proc;
+        const apr = amt > 0 ? (total / amt) * (365 / days) * 100 : 0;
+        return Object.assign({}, r, { total, apr });
+      }).sort((a, b) => a.total - b.total);
+
+      const tb = document.getElementById('dpBody');
+      tb.innerHTML = rows.map((r, i) =>
+        '<tr><td><strong>' + escapeHtml(r.name) + (i === 0 ? ' (Lowest)' : '') + '</strong></td>' +
+        '<td>' + escapeHtml(inr(r.interest)) + '</td>' +
+        '<td>' + escapeHtml(inr(r.proc)) + '</td>' +
+        '<td><strong>' + escapeHtml(inr(r.total)) + '</strong></td>' +
+        '<td>' + escapeHtml(r.apr.toFixed(1) + '%') + '</td></tr>'
+      ).join('');
+      window.__dpSummary = 'DebtPulse (' + inr(amt) + ' for ' + days + ' days): ' + rows.map(r => r.name + ' = ' + inr(r.total) + ' (' + r.apr.toFixed(1) + '% APR)').join(' | ');
+    }
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById('dpAmt').value = btn.dataset.amt;
+      document.getElementById('dpDays').value = btn.dataset.days;
+      document.getElementById('dpOd').value = btn.dataset.od;
+      document.getElementById('dpTerm').value = btn.dataset.term;
+      document.getElementById('dpFlat').value = btn.dataset.flat;
+      document.getElementById('dpTreds').value = btn.dataset.treds;
+      document.getElementById('dpRbf').value = btn.dataset.rbf;
+      calc();
+    }));
+    document.getElementById('dpCopy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.__dpSummary || '');
+        document.getElementById('dpMsg').textContent = 'Copied summary!';
+      } catch (e) {
+        document.getElementById('dpMsg').textContent = 'Select table to copy.';
+      }
+    });
+    calc();
+  </script>
+</body>
+</html>
