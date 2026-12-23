@@ -1740,3 +1740,7 @@ table td, .k-val { font-variant-numeric: tabular-nums; }
 
 /* Cycle #304 crisp comparison table headers */
 .table-wrap th { white-space: nowrap; font-weight: 600; }
+
+/* Cycle #305 calm anchor scroll respecting reduced motion */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
