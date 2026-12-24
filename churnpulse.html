@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>ChurnPulse — SaaS Churn, UPI AutoPay Recovery &amp; LTV Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free client-side Indian SaaS retention calculator. Model voluntary vs. UPI AutoPay involuntary churn, 4-step dunning recovery ₹, annual billing Day-1 cash lift, and LTV:CAC payback." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/churnpulse.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ChurnPulse by KiteDesk Studio",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/churnpulse.html",
+    "description": "Free Indian rupee SaaS churn, UPI AutoPay dunning recovery, annual billing cashflow, and LTV:CAC calculator."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">KiteDesk Studio</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="tools.html">All Tools</a>
+        <a href="journal.html">Playbooks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding:2rem 1rem 4rem; max-width:980px;">
+    <span class="badge">TOOL #28 &middot; SAAS &amp; RETENTION</span>
+    <h1 style="margin:0.5rem 0;">ChurnPulse: SaaS Churn, AutoPay Recovery &amp; LTV Calculator</h1>
+    <p class="muted" style="max-width:68ch;">100% client-side Indian rupee retention math. See how much MRR leaks from involuntary UPI AutoPay failures, what a calm 4-step dunning flow recovers yearly, and how annual plans multiply Day-1 cashflow.</p>
+
+    <div class="preset-row" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.25rem 0;">
+      <button type="button" class="btn preset-btn" data-preset="micro">Micro-SaaS (₹499/mo)</button>
+      <button type="button" class="btn preset-btn" data-preset="b2b">SMB B2B (₹2,499/mo)</button>
+      <button type="button" class="btn preset-btn" data-preset="studio">Studio Plan (₹7,999/mo)</button>
+    </div>
+
+    <section class="card" style="padding:1.25rem; border:1px solid rgba(15,23,42,0.12); border-radius:12px; background:#fff;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem;">
+        <label>Active Subscribers
+          <input id="cpUsers" type="number" min="1" value="1000" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Monthly Price (ARPU ₹)
+          <input id="cpArpu" type="number" min="1" value="499" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Voluntary Churn (%/mo)
+          <input id="cpVol" type="number" min="0" max="100" step="0.1" value="4.0" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>AutoPay / Card Fail (%/mo)
+          <input id="cpInvol" type="number" min="0" max="100" step="0.1" value="3.5" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Dunning Recovery Rate (%)
+          <input id="cpRec" type="number" min="0" max="100" step="1" value="60" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Gross Margin (%)
+          <input id="cpGm" type="number" min="1" max="100" step="1" value="82" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Blended CAC (₹ / user)
+          <input id="cpCac" type="number" min="0" value="1400" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+        <label>Users Choosing Annual (%)
+          <input id="cpAnnual" type="number" min="0" max="100" step="1" value="30" style="width:100%; padding:0.55rem; margin-top:0.25rem;" />
+        </label>
+      </div>
+    </section>
+
+    <section id="cpOut" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; margin-top:1.25rem;"></section>
+
+    <div class="fp-actions" style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
+      <button type="button" id="cpCopy" class="btn btn-primary">Copy Summary</button>
+      <button type="button" id="cpPrint" class="btn">Print / Save PDF</button>
+    </div>
+
+    <p class="muted" style="margin-top:1.5rem; font-size:0.9rem;">
+      Related guide: <a href="articles/india-saas-subscription-churn-upi-autopay-failure-dunning-annual-math.html">Indian SaaS Subscription Churn &amp; AutoPay Dunning Math</a> &middot;
+      <a href="articles/india-saas-ltv-cac-payback-nrr-burn-multiple-rule-of-40-math.html">SaaS LTV:CAC, Payback &amp; Rule of 40 Playbook</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="muted">&copy; KiteDesk Studio &middot; Built 100% client-side with zero data sent to any server.</p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function inr(n) {
+      var val = Math.round(Number(n) || 0);
+      return '₹' + val.toLocaleString('en-IN');
+    }
+    var presets = {
+      micro: { users: 1000, arpu: 499, vol: 4.0, invol: 3.5, rec: 60, gm: 82, cac: 1400, annual: 30 },
+      b2b:   { users: 250,  arpu: 2499, vol: 2.5, invol: 2.0, rec: 65, gm: 80, cac: 9500, annual: 45 },
+      studio:{ users: 80,   arpu: 7999, vol: 1.5, invol: 1.2, rec: 70, gm: 76, cac: 24000, annual: 55 }
+    };
+    function getVal(id) { return Math.max(0, parseFloat(document.getElementById(id).value) || 0); }
+    var lastSummary = '';
+    function render() {
+      var users = Math.max(1, getVal('cpUsers'));
+      var arpu = getVal('cpArpu');
+      var vol = Math.min(100, getVal('cpVol')) / 100;
+      var invol = Math.min(100, getVal('cpInvol')) / 100;
+      var rec = Math.min(100, getVal('cpRec')) / 100;
+      var gm = Math.max(0.01, Math.min(100, getVal('cpGm')) / 100);
+      var cac = getVal('cpCac');
+      var annualPct = Math.min(100, getVal('cpAnnual')) / 100;
+
+      var mrr = users * arpu;
+      var involLostMrr = mrr * invol;
+      var recoveredMrrMo = involLostMrr * rec;
+      var recoveredYr = recoveredMrrMo * 12;
+
+      var netChurn = Math.max(0.001, vol + invol * (1 - rec));
+      var ltv = (arpu * gm) / netChurn;
+      var ltvCac = cac > 0 ? (ltv / cac) : 0;
+      var paybackMo = (arpu * gm) > 0 ? (cac / (arpu * gm)) : 0;
+
+      var monthlyCohortCash = users * arpu;
+      var mixedCohortCash = users * ((1 - annualPct) * arpu + annualPct * arpu * 10);
+      var cashLiftPct = monthlyCohortCash > 0 ? ((mixedCohortCash - monthlyCohortCash) / monthlyCohortCash) * 100 : 0;
+
+      var cards = [
+        ['Current MRR', inr(mrr), 'ARR: ' + inr(mrr * 12)],
+        ['AutoPay Recovery / Yr', inr(recoveredYr), inr(recoveredMrrMo) + ' saved/mo via dunning'],
+        ['Net Monthly Churn', (netChurn * 100).toFixed(2) + '%', 'After ' + Math.round(rec * 100) + '% recovery'],
+        ['Customer LTV', inr(ltv), 'Gross-margin adjusted'],
+        ['LTV : CAC Ratio', ltvCac.toFixed(2) + 'x', ltvCac >= 3 ? 'Healthy (>3x)' : 'Watch efficiency'],
+        ['CAC Payback', paybackMo.toFixed(1) + ' mo', paybackMo <= 12 ? 'Fast recovery' : 'Long payback'],
+        ['Mixed Day-1 Cash', inr(mixedCohortCash), '+' + Math.round(cashLiftPct) + '% vs all-monthly (10-mo annual)']
+      ];
+      document.getElementById('cpOut').innerHTML = cards.map(function (c) {
+        return '<div class="card" style="padding:1rem; border:1px solid rgba(15,23,42,0.12); border-radius:10px; background:#fff;">' +
+          '<div class="muted" style="font-size:0.82rem;">' + escapeHtml(c[0]) + '</div>' +
+          '<div style="font-size:1.35rem; font-weight:700; margin:0.25rem 0;">' + escapeHtml(c[1]) + '</div>' +
+          '<div class="muted" style="font-size:0.8rem;">' + escapeHtml(c[2]) + '</div></div>';
+      }).join('');
+
+      lastSummary = 'ChurnPulse Summary | MRR: ' + inr(mrr) +
+        ' | Net Churn: ' + (netChurn * 100).toFixed(2) + '%/mo' +
+        ' | AutoPay Recovered/yr: ' + inr(recoveredYr) +
+        ' | LTV: ' + inr(ltv) +
+        ' | LTV:CAC: ' + ltvCac.toFixed(2) + 'x' +
+        ' | Payback: ' + paybackMo.toFixed(1) + ' mo' +
+        ' | Mixed Day-1 Cash: ' + inr(mixedCohortCash) + ' (+' + Math.round(cashLiftPct) + '%)';
+    }
+    ['cpUsers','cpArpu','cpVol','cpInvol','cpRec','cpGm','cpCac','cpAnnual'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', render);
+    });
+    document.querySelectorAll('.preset-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = presets[btn.getAttribute('data-preset')];
+        if (!p) return;
+        document.getElementById('cpUsers').value = p.users;
+        document.getElementById('cpArpu').value = p.arpu;
+        document.getElementById('cpVol').value = p.vol;
+        document.getElementById('cpInvol').value = p.invol;
+        document.getElementById('cpRec').value = p.rec;
+        document.getElementById('cpGm').value = p.gm;
+        document.getElementById('cpCac').value = p.cac;
+        document.getElementById('cpAnnual').value = p.annual;
+        render();
+      });
+    });
+    document.getElementById('cpCopy').addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastSummary);
+        this.textContent = 'Copied!';
+        var b = this; setTimeout(function () { b.textContent = 'Copy Summary'; }, 1400);
+      }
+    });
+    document.getElementById('cpPrint').addEventListener('click', function () { window.print(); });
+    render();
+  })();
+  </script>
+</body>
+</html>
