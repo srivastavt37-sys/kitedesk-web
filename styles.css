@@ -1750,3 +1750,7 @@ html { scroll-behavior: smooth; }
 
 /* Cycle #307 responsive image safety */
 .post-card img, .article-content img { max-width: 100%; height: auto; display: block; }
+
+/* Cycle #308 tactile button feedback */
+button:active, .btn:active, .preset-btn:active { transform: translateY(1px); }
+button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
