@@ -1754,3 +1754,6 @@ html { scroll-behavior: smooth; }
 /* Cycle #308 tactile button feedback */
 button:active, .btn:active, .preset-btn:active { transform: translateY(1px); }
 button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Cycle #309 smooth form control focus transitions */
+input, select, textarea { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
