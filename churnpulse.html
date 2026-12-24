@@ -79,6 +79,7 @@
     <div class="fp-actions" style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
       <button type="button" id="cpCopy" class="btn btn-primary">Copy Summary</button>
       <button type="button" id="cpPrint" class="btn">Print / Save PDF</button>
+      <button type="button" id="cpCsv" class="btn">Download CSV</button>
       <button type="button" id="cpShare" class="btn">Copy Share Link</button>
       <button type="button" id="cpReset" class="btn">Reset Defaults</button>
     </div>
@@ -188,6 +189,31 @@
       }
     });
     document.getElementById('cpPrint').addEventListener('click', function () { window.print(); });
+    document.getElementById('cpCsv').addEventListener('click', function () {
+      var rows = [
+        ['Metric', 'Value'],
+        ['Active Subscribers', document.getElementById('cpUsers').value],
+        ['Monthly ARPU (INR)', document.getElementById('cpArpu').value],
+        ['Voluntary Churn (%/mo)', document.getElementById('cpVol').value],
+        ['AutoPay Fail (%/mo)', document.getElementById('cpInvol').value],
+        ['Dunning Recovery (%)', document.getElementById('cpRec').value],
+        ['Gross Margin (%)', document.getElementById('cpGm').value],
+        ['Blended CAC (INR)', document.getElementById('cpCac').value],
+        ['Annual Plan Share (%)', document.getElementById('cpAnnual').value],
+        ['Summary', lastSummary]
+      ];
+      var csv = rows.map(function (r) {
+        return r.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kitedesk-churnpulse-model.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
     var CP_KEY = 'kitedesk_churnpulse_v1';
     var CP_IDS = ['cpUsers','cpArpu','cpVol','cpInvol','cpRec','cpGm','cpCac','cpAnnual'];
     function loadSaved() {
