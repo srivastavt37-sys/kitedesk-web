@@ -79,6 +79,7 @@
     <div class="fp-actions" style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
       <button type="button" id="cpCopy" class="btn btn-primary">Copy Summary</button>
       <button type="button" id="cpPrint" class="btn">Print / Save PDF</button>
+      <button type="button" id="cpReset" class="btn">Reset Defaults</button>
     </div>
 
     <p class="muted" style="margin-top:1.5rem; font-size:0.9rem;">
@@ -186,7 +187,44 @@
       }
     });
     document.getElementById('cpPrint').addEventListener('click', function () { window.print(); });
+    var CP_KEY = 'kitedesk_churnpulse_v1';
+    var CP_IDS = ['cpUsers','cpArpu','cpVol','cpInvol','cpRec','cpGm','cpCac','cpAnnual'];
+    function loadSaved() {
+      try {
+        var raw = localStorage.getItem(CP_KEY);
+        if (!raw) return;
+        var obj = JSON.parse(raw);
+        CP_IDS.forEach(function (id) {
+          if (obj && obj[id] !== undefined && obj[id] !== '') document.getElementById(id).value = obj[id];
+        });
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        var obj = {};
+        CP_IDS.forEach(function (id) { obj[id] = document.getElementById(id).value; });
+        localStorage.setItem(CP_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+    CP_IDS.forEach(function (id) {
+      document.getElementById(id).addEventListener('input', saveState);
+    });
+    document.getElementById('cpReset').addEventListener('click', function () {
+      try { localStorage.removeItem(CP_KEY); } catch (e) {}
+      var p = presets.micro;
+      document.getElementById('cpUsers').value = p.users;
+      document.getElementById('cpArpu').value = p.arpu;
+      document.getElementById('cpVol').value = p.vol;
+      document.getElementById('cpInvol').value = p.invol;
+      document.getElementById('cpRec').value = p.rec;
+      document.getElementById('cpGm').value = p.gm;
+      document.getElementById('cpCac').value = p.cac;
+      document.getElementById('cpAnnual').value = p.annual;
+      render();
+    });
+    loadSaved();
     render();
+
   })();
   </script>
 </body>
