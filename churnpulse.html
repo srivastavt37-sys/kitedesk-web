@@ -79,6 +79,7 @@
     <div class="fp-actions" style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
       <button type="button" id="cpCopy" class="btn btn-primary">Copy Summary</button>
       <button type="button" id="cpPrint" class="btn">Print / Save PDF</button>
+      <button type="button" id="cpShare" class="btn">Copy Share Link</button>
       <button type="button" id="cpReset" class="btn">Reset Defaults</button>
     </div>
 
@@ -223,7 +224,37 @@
       render();
     });
     loadSaved();
+
+    var PARAM_MAP = { u:'cpUsers', a:'cpArpu', v:'cpVol', i:'cpInvol', r:'cpRec', g:'cpGm', c:'cpCac', n:'cpAnnual' };
+    function loadFromQuery() {
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        Object.keys(PARAM_MAP).forEach(function (k) {
+          var raw = qs.get(k);
+          if (raw !== null) {
+            var num = parseFloat(raw);
+            if (!isNaN(num) && isFinite(num) && num >= 0) {
+              document.getElementById(PARAM_MAP[k]).value = String(num);
+            }
+          }
+        });
+      } catch (e) {}
+    }
+    document.getElementById('cpShare').addEventListener('click', function () {
+      var parts = Object.keys(PARAM_MAP).map(function (k) {
+        var v = parseFloat(document.getElementById(PARAM_MAP[k]).value) || 0;
+        return k + '=' + encodeURIComponent(String(v));
+      });
+      var url = window.location.origin + window.location.pathname + '?' + parts.join('&');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url);
+        this.textContent = 'Link Copied!';
+        var b = this; setTimeout(function () { b.textContent = 'Copy Share Link'; }, 1400);
+      }
+    });
+    loadFromQuery();
     render();
+
 
   })();
   </script>
