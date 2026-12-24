@@ -1757,3 +1757,6 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Cycle #309 smooth form control focus transitions */
 input, select, textarea { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+
+/* Cycle #314 accessible keyboard focus ring */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
