@@ -1747,3 +1747,6 @@ html { scroll-behavior: smooth; }
 
 /* Cycle #306 clean print-to-PDF layout */
 @media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #111 !important; } }
+
+/* Cycle #307 responsive image safety */
+.post-card img, .article-content img { max-width: 100%; height: auto; display: block; }
