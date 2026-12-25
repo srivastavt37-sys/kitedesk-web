@@ -1774,3 +1774,7 @@ input[type="number"], .table-wrap td, .table-wrap th { font-variant-numeric: tab
 
 /* Cycle #318 respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* Cycle #319 balanced headings & sticky-nav anchor offset */
+h1, h2 { text-wrap: balance; }
+h2, h3 { scroll-margin-top: 84px; }
