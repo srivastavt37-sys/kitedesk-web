@@ -1771,3 +1771,6 @@ input[type="number"], .table-wrap td, .table-wrap th { font-variant-numeric: tab
 
 /* Cycle #317 clean print/PDF export layout */
 @media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+
+/* Cycle #318 respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
