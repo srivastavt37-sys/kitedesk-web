@@ -1768,3 +1768,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Cycle #316 tabular numerals for aligned INR tables & smooth scroll */
 html { scroll-behavior: smooth; }
 input[type="number"], .table-wrap td, .table-wrap th { font-variant-numeric: tabular-nums; }
+
+/* Cycle #317 clean print/PDF export layout */
+@media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
