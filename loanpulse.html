@@ -3,316 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>LoanPulse — Indian SMB Business Loan EMI, Prepayment &amp; Tax-Shield Calculator | KiteDesk Studio</title>
-  <meta name="description" content="Calculate Indian SMB business loan EMI, 18% GST processing fee, Section 36(1)(iii) post-tax interest rate, prepayment savings, and CC/OD comparison in INR." />
+  <title>LoanPulse — Indian Business Loan vs. Bank OD vs. RBF Effective APR Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Compare real Indian rupee interest costs across MSME reducing-balance term loans, bank overdraft (OD) limits, and flat-fee revenue-based financing (RBF). 100% private client-side calculator." />
   <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/loanpulse.html" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="HSNPulse &mdash; HSN/SAC Code Finder &amp; Composition vs Regular GST Lab" />
-  <meta property="og:description" content="Look up Indian HSN/SAC GST slabs in seconds and compare Composition Scheme (1%/5%/6%) vs Regular GST + ITC cash outflow in INR." />
-  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/billfold-preview.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "LoanPulse — Indian SMB Business Loan & Tax-Shield Calculator",
-    "applicationCategory": "BusinessApplication",
+    "name": "LoanPulse by KiteDesk Studio",
+    "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
-    "url": "https://srivastavt37-sys.github.io/kitedesk-web/loanpulse.html",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-    "publisher": { "@type": "Organization", "name": "KiteDesk Studio" }
+    "description": "Free client-side Indian business loan vs. bank overdraft vs. flat-fee RBF effective APR and total repayment calculator.",
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/loanpulse.html"
   }
   </script>
+  <style>
+    .lp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+    .lp-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    .lp-field input { width: 100%; padding: 10px 12px; border: 1px solid var(--border, #d1d5db); border-radius: 10px; font-size: 0.98rem; background: var(--surface, #fff); color: inherit; }
+    .lp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+    .lp-card { border: 1px solid var(--border, #e5e7eb); border-radius: 14px; padding: 16px; background: var(--surface, #fff); }
+    .lp-card .k { font-size: 0.8rem; opacity: 0.72; text-transform: uppercase; letter-spacing: 0.04em; }
+    .lp-card .v { font-size: 1.45rem; font-weight: 800; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .lp-card .s { font-size: 0.84rem; opacity: 0.82; }
+    .lp-best { border-color: #16a34a; }
+    .preset-row, .fp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border, #d1d5db); background: var(--surface, #fff); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .btn-primary { background: #111827; color: #fff; border-color: #111827; }
+    .lp-note { font-size: 0.84rem; opacity: 0.8; margin-top: 10px; }
+  </style>
 </head>
 <body>
   <header class="site-header">
-    <div class="container nav-wrap">
-      <a href="index.html" class="brand">
-        <span class="brand-mark" style="background:#0f4c5c;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/><circle cx="18" cy="17" r="3"/></svg></span>
-        <span>LoanPulse</span>
-        <span class="studio-pill">BY KITEDESK</span>
-      </a>
-      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
-      <nav class="site-nav" id="siteNav">
-        <a href="index.html">Studio</a>
-        <a href="billfold.html">BillFold</a>
-        <a href="tapping.html">TapPing</a>
-        <a href="marginmint.html">MarginMint</a>
-        <a href="copycraft.html">CopyCraft</a>
-        <a href="loanpulse.html" class="active">LoanPulse</a>
-        <a href="tools.html">Tools (27)</a>
-        <a href="journal.html">Journal</a>
+    <div class="container nav-row">
+      <a class="brand" href="index.html">KiteDesk Studio</a>
+      <nav class="nav-links">
+        <a href="tools.html">All Tools</a>
+        <a href="journal.html">Playbooks</a>
+        <a href="churnpulse.html">ChurnPulse</a>
+        <a href="cashpulse.html">CashPulse</a>
       </nav>
     </div>
   </header>
-  <main class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Tool #21 &middot; Finance &amp; Credit</span>
-        <h1>LoanPulse &mdash; Business Loan EMI, Prepayment &amp; Tax-Shield Calculator</h1>
-        <p class="lead">Model reducing-balance EMI, processing fees + 18% GST, Section 36(1)(iii) post-tax effective cost, extra monthly prepayment savings, and CC/OD vs Term Loan delta in INR.</p>
-      </div>
 
-      <div class="tool-presets" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
-        <button type="button" class="btn btn-sm btn-outline" onclick="applyLoanPreset(1500000, 11.25, 36, 1.0, 25.17, 5000, 55)">₹15L CGTMSE Working Capital (11.25%, 36m)</button>
-        <button type="button" class="btn btn-sm btn-outline" onclick="applyLoanPreset(4000000, 9.8, 60, 0.75, 25.17, 15000, 60)">₹40L Machinery Term Loan (9.8%, 60m)</button>
-        <button type="button" class="btn btn-sm btn-outline" onclick="applyLoanPreset(2500000, 16.5, 24, 2.0, 31.2, 10000, 50)">₹25L NBFC Unsecured Line (16.5%, 24m)</button>
-      </div>
+  <main class="container" style="padding: 32px 16px 64px; max-width: 980px;">
+    <span class="badge">TOOL #29 &middot; 100% PRIVATE CLIENT-SIDE</span>
+    <h1 style="margin: 10px 0 8px;">LoanPulse: True APR &amp; Working Capital Comparator (&#8377;)</h1>
+    <p class="muted" style="max-width: 720px;">Compare real total interest + processing fees side by side across a reducing-balance <strong>MSME Term Loan</strong>, a flexible <strong>Bank Overdraft (OD)</strong>, and a short <strong>Flat-Fee RBF Advance</strong> — zero data ever leaves your browser.</p>
 
-      <div class="tool-layout">
-        <div class="card form-card">
-          <h3>1. Loan Terms &amp; Tax Shield</h3>
-          <div class="form-row">
-            <label>Loan Principal (&#8377;)
-              <input type="number" id="lpPrincipal" value="1500000" min="50000" step="10000" oninput="calcLoanPulse()" />
-            </label>
-            <label>Interest Rate (% p.a. Reducing)
-              <input type="number" id="lpRate" value="11.25" min="1" max="45" step="0.05" oninput="calcLoanPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Tenure (Months)
-              <input type="number" id="lpMonths" value="36" min="3" max="240" step="1" oninput="calcLoanPulse()" />
-            </label>
-            <label>Processing Fee (% + 18% GST)
-              <input type="number" id="lpFeePct" value="1.0" min="0" max="10" step="0.1" oninput="calcLoanPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Business Tax Bracket (%)
-              <select id="lpTaxPct" onchange="calcLoanPulse()">
-                <option value="25.17" selected>25.17% (Pvt Ltd Sec 115BAA)</option>
-                <option value="31.2">31.20% (Prop / LLP 30% + Cess)</option>
-                <option value="20.8">20.80% (20% Slab + Cess)</option>
-                <option value="0">0% (Loss / Exempt)</option>
-              </select>
-            </label>
-            <label>Extra Monthly Prepayment (&#8377;)
-              <input type="number" id="lpPrepay" value="5000" min="0" step="1000" oninput="calcLoanPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Avg CC/OD Utilization (%) for Comparison
-              <input type="number" id="lpCcUtil" value="55" min="10" max="100" step="5" oninput="calcLoanPulse()" />
-            </label>
-          </div>
-        </div>
-
-        <div class="card result-card">
-          <h3>2. True Cost &amp; Cashflow Output</h3>
-          <div class="kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0;">
-            <div class="kpi-box" style="padding:12px;border:1px solid var(--border);border-radius:10px;">
-              <div class="muted" style="font-size:0.78rem;">Monthly EMI</div>
-              <div id="lpEmiOut" style="font-size:1.35rem;font-weight:700;">&#8377;0</div>
-            </div>
-            <div class="kpi-box" style="padding:12px;border:1px solid var(--border);border-radius:10px;">
-              <div class="muted" style="font-size:0.78rem;">Total Interest Paid</div>
-              <div id="lpIntOut" style="font-size:1.35rem;font-weight:700;">&#8377;0</div>
-            </div>
-            <div class="kpi-box" style="padding:12px;border:1px solid var(--border);border-radius:10px;">
-              <div class="muted" style="font-size:0.78rem;">Effective Post-Tax Rate</div>
-              <div id="lpPostTaxRate" style="font-size:1.35rem;font-weight:700;">0%</div>
-            </div>
-            <div class="kpi-box" style="padding:12px;border:1px solid var(--border);border-radius:10px;">
-              <div class="muted" style="font-size:0.78rem;">Fee + 18% GST</div>
-              <div id="lpFeeOut" style="font-size:1.35rem;font-weight:700;">&#8377;0</div>
-            </div>
-          </div>
-
-          <div id="lpDetailSummary" style="padding:12px 14px;background:var(--bg-soft,#f8fafc);border-radius:10px;font-size:0.9rem;line-height:1.55;"></div>
-
-          <div class="tool-actions" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn btn-primary" onclick="copyLoanPulseBrief(this)">Copy Lender / CA Brief</button>
-            <button type="button" class="btn btn-outline" onclick="openLoanPulseWa()">Send Brief on WhatsApp</button>
-            <button type="button" class="btn btn-outline" onclick="exportLoanPulseCsv()">Export Schedule (.csv)</button>
-            <button type="button" class="btn btn-outline" onclick="copyLoanPulseLink()">Share Scenario Link</button>
-            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
-          </div>
-          <p class="muted" id="lpActionNote" style="margin:6px 0 0;font-size:0.82rem;"></p>
-        </div>
-      </div>
+    <div class="preset-row">
+      <button type="button" class="btn" id="lpPresetD2C">D2C Festive Stock (&#8377;10L)</button>
+      <button type="button" class="btn" id="lpPresetAgency">Agency Bridge (&#8377;5L)</button>
+      <button type="button" class="btn" id="lpPresetFactory">Equipment Loan (&#8377;25L)</button>
     </div>
+
+    <div class="lp-grid">
+      <div class="lp-field"><label for="lpAmt">Principal Needed (&#8377;)</label><input id="lpAmt" type="number" min="10000" step="10000" value="1000000" /></div>
+      <div class="lp-field"><label for="lpMonths">Tenure (Months)</label><input id="lpMonths" type="number" min="1" max="120" step="1" value="12" /></div>
+      <div class="lp-field"><label for="lpTermRate">Term Loan Rate (% p.a.)</label><input id="lpTermRate" type="number" min="0" max="60" step="0.1" value="12.5" /></div>
+      <div class="lp-field"><label for="lpFee">Bank Proc. Fee (% + 18% GST)</label><input id="lpFee" type="number" min="0" max="10" step="0.1" value="1.2" /></div>
+      <div class="lp-field"><label for="lpOdRate">Bank OD Rate (% p.a.)</label><input id="lpOdRate" type="number" min="0" max="60" step="0.1" value="11.0" /></div>
+      <div class="lp-field"><label for="lpOdUtil">Avg OD Utilization (%)</label><input id="lpOdUtil" type="number" min="5" max="100" step="5" value="50" /></div>
+      <div class="lp-field"><label for="lpRbfFlat">Flat Fee / Advance (%)</label><input id="lpRbfFlat" type="number" min="0" max="60" step="0.5" value="8.0" /></div>
+      <div class="lp-field"><label for="lpRbfMos">RBF Sweep Tenure (Months)</label><input id="lpRbfMos" type="number" min="1" max="36" step="1" value="6" /></div>
+    </div>
+
+    <div class="lp-cards" id="lpCards"></div>
+    <p id="lpVerdict" style="font-weight: 700; margin-top: 8px;"></p>
+
+    <div class="fp-actions">
+      <button type="button" id="lpCopy" class="btn btn-primary">Copy Summary</button>
+      <button type="button" id="lpCsv" class="btn">Download CSV</button>
+      <button type="button" id="lpShare" class="btn">Copy Share Link</button>
+      <button type="button" id="lpPrint" class="btn">Print / Save PDF</button>
+    </div>
+
+    <p class="lp-note">Note: Estimates exclude stamp duty, insurance add-ons, and prepayment penalties. Always verify the official RBI <strong>Key Facts Statement (KFS)</strong> showing true all-inclusive APR before signing any Indian bank or NBFC sanction letter. Read the full <a href="articles/india-business-loan-vs-overdraft-vs-revenue-based-financing-10-lakh-apr-math.html">&#8377;10L Business Loan vs. OD vs. RBF Playbook &rarr;</a></p>
   </main>
-  <script>
-    function lpEscape(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function lpInr(n) {
-      return '&#8377;' + Math.round(n).toLocaleString('en-IN');
-    }
-    function lpInrPlain(n) {
-      return '₹' + Math.round(n).toLocaleString('en-IN');
-    }
-    function applyLoanPreset(p, r, m, f, t, pre, cc) {
-      document.getElementById('lpPrincipal').value = p;
-      document.getElementById('lpRate').value = r;
-      document.getElementById('lpMonths').value = m;
-      document.getElementById('lpFeePct').value = f;
-      document.getElementById('lpTaxPct').value = String(t);
-      document.getElementById('lpPrepay').value = pre;
-      document.getElementById('lpCcUtil').value = cc;
-      calcLoanPulse();
-    }
-    function getLoanMetrics() {
-      const P = Math.max(0, Number(document.getElementById('lpPrincipal').value) || 0);
-      const annualR = Math.max(0, Number(document.getElementById('lpRate').value) || 0);
-      const N = Math.max(1, Math.round(Number(document.getElementById('lpMonths').value) || 1));
-      const feePct = Math.max(0, Number(document.getElementById('lpFeePct').value) || 0);
-      const taxPct = Math.max(0, Number(document.getElementById('lpTaxPct').value) || 0);
-      const prepay = Math.max(0, Number(document.getElementById('lpPrepay').value) || 0);
-      const ccUtil = Math.min(100, Math.max(1, Number(document.getElementById('lpCcUtil').value) || 55));
 
-      const r = annualR / 12 / 100;
-      const emi = r > 0 ? (P * r * Math.pow(1 + r, N)) / (Math.pow(1 + r, N) - 1) : P / N;
-      const totalInt = Math.max(0, emi * N - P);
-      const feeTotal = P * (feePct / 100) * 1.18;
-      const taxShield = totalInt * (taxPct / 100);
-      const postTaxRate = annualR * (1 - taxPct / 100);
-
-      // Simulate prepayment
-      let bal = P, monthsPrepay = 0, intPrepay = 0;
-      while (bal > 0.5 && monthsPrepay < N + 120) {
-        const interest = bal * r;
-        intPrepay += interest;
-        const pay = Math.min(bal + interest, emi + prepay);
-        bal = Math.max(0, bal + interest - pay);
-        monthsPrepay++;
-      }
-      const intSaved = Math.max(0, totalInt - intPrepay);
-      const monthsSaved = Math.max(0, N - monthsPrepay);
-
-      const ccAnnualInt = P * (ccUtil / 100) * (annualR / 100);
-      const termYr1Int = totalInt / (N / 12);
-
-      return { P, annualR, N, feePct, taxPct, prepay, ccUtil, emi, totalInt, feeTotal, taxShield, postTaxRate, intSaved, monthsSaved, ccAnnualInt, termYr1Int };
-    }
-    function calcLoanPulse() {
-      const m = getLoanMetrics();
-      document.getElementById('lpEmiOut').textContent = lpInr(m.emi);
-      document.getElementById('lpIntOut').textContent = lpInr(m.totalInt);
-      document.getElementById('lpPostTaxRate').textContent = m.postTaxRate.toFixed(2) + '%';
-      document.getElementById('lpFeeOut').textContent = lpInr(m.feeTotal);
-
-      const lines = [
-        '<strong>Section 36(1)(iii) Tax Shield:</strong> ' + lpInr(m.taxShield) + ' saved over tenure (' + lpEscape(m.taxPct) + '% bracket).',
-        '<strong>Prepayment Impact (+' + lpInr(m.prepay) + '/mo):</strong> Saves ' + lpInr(m.intSaved) + ' interest &amp; finishes <strong>' + lpEscape(m.monthsSaved) + ' months early</strong>.',
-        '<strong>Term Loan vs. CC/OD (' + lpEscape(m.ccUtil) + '% avg util.):</strong> CC/OD costs ~' + lpInr(m.ccAnnualInt) + '/yr vs ~' + lpInr(m.termYr1Int) + '/yr avg Term Loan interest.'
-      ];
-      document.getElementById('lpDetailSummary').innerHTML = lines.join('<br/>');
-    }
-    function buildLoanBriefText() {
-      const m = getLoanMetrics();
-      return [
-        'LoanPulse Summary (KiteDesk Studio)',
-        'Principal: ' + lpInrPlain(m.P) + ' @ ' + m.annualR + '% p.a. for ' + m.N + ' months',
-        'Monthly EMI: ' + lpInrPlain(m.emi),
-        'Total Interest: ' + lpInrPlain(m.totalInt) + ' (Tax Shield: ' + lpInrPlain(m.taxShield) + ')',
-        'Effective Post-Tax Rate: ' + m.postTaxRate.toFixed(2) + '%',
-        'Processing Fee incl. 18% GST: ' + lpInrPlain(m.feeTotal),
-        'Prepayment (+' + lpInrPlain(m.prepay) + '/mo): Saves ' + lpInrPlain(m.intSaved) + ' & ' + m.monthsSaved + ' months'
-      ].join('\n');
-    }
-    function copyLoanPulseBrief(btn) {
-      navigator.clipboard.writeText(buildLoanBriefText()).then(() => {
-        document.getElementById('lpActionNote').textContent = 'Copied LoanPulse brief to clipboard.';
-      });
-    }
-    function openLoanPulseWa() {
-      window.open('https://wa.me/?text=' + encodeURIComponent(buildLoanBriefText()), '_blank', 'noopener,noreferrer');
-    }
-    function exportLoanPulseCsv() {
-      const m = getLoanMetrics();
-      const rows = [
-        ['Metric', 'Value'],
-        ['Principal (INR)', Math.round(m.P)],
-        ['Rate (% p.a.)', m.annualR],
-        ['Tenure (Months)', m.N],
-        ['Monthly EMI (INR)', Math.round(m.emi)],
-        ['Total Interest (INR)', Math.round(m.totalInt)],
-        ['Processing Fee + 18% GST (INR)', Math.round(m.feeTotal)],
-        ['Tax Shield (INR)', Math.round(m.taxShield)],
-        ['Post-Tax Effective Rate (%)', m.postTaxRate.toFixed(2)],
-        ['Prepayment Interest Saved (INR)', Math.round(m.intSaved)],
-        ['Months Saved', m.monthsSaved]
-      ];
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'loanpulse-schedule.csv';
-      a.click();
-    }
-    function saveLoanPulseState(m) {
-      try {
-        localStorage.setItem('kitedesk_loanpulse_v1', JSON.stringify({
-          p: m.P, r: m.annualR, m: m.N, f: m.feePct, t: m.taxPct, pre: m.prepay, cc: m.ccUtil
-        }));
-      } catch (e) {}
-    }
-    function copyLoanPulseLink() {
-      const m = getLoanMetrics();
-      const qs = new URLSearchParams({
-        p: Math.round(m.P),
-        r: m.annualR,
-        m: m.N,
-        f: m.feePct,
-        t: m.taxPct,
-        pre: Math.round(m.prepay),
-        cc: m.ccUtil
-      }).toString();
-      const url = window.location.origin + window.location.pathname + '?' + qs;
-      navigator.clipboard.writeText(url).then(() => {
-        document.getElementById('lpActionNote').textContent = 'Copied shareable LoanPulse scenario link.';
-      });
-    }
-    const _origCalcLoanPulse = calcLoanPulse;
-    calcLoanPulse = function() {
-      _origCalcLoanPulse();
-      saveLoanPulseState(getLoanMetrics());
-    };
-    document.addEventListener('DOMContentLoaded', function() {
-      const sp = new URLSearchParams(window.location.search);
-      let loaded = null;
-      if (sp.has('p')) {
-        loaded = {
-          p: Math.max(0, Number(sp.get('p')) || 1500000),
-          r: Math.max(0, Math.min(60, Number(sp.get('r')) || 12.5)),
-          m: Math.max(1, Math.min(360, Math.round(Number(sp.get('m')) || 36))),
-          f: Math.max(0, Math.min(10, Number(sp.get('f')) || 1.5)),
-          t: [0, 22, 25, 30].includes(Number(sp.get('t'))) ? Number(sp.get('t')) : 25,
-          pre: Math.max(0, Number(sp.get('pre')) || 0),
-          cc: Math.max(1, Math.min(100, Number(sp.get('cc')) || 55))
-        };
-      } else {
-        try { loaded = JSON.parse(localStorage.getItem('kitedesk_loanpulse_v1') || 'null'); } catch (e) {}
-      }
-      if (loaded) {
-        applyLoanPreset(loaded.p, loaded.r, loaded.m, loaded.f, loaded.t, loaded.pre, loaded.cc);
-      } else {
-        calcLoanPulse();
-      }
-    });
-  </script>
-<footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <div class="brand" style="margin-bottom:10px;"><span class="brand-mark" style="background:#0f4c5c;">K</span><span>KiteDesk Studio</span></div>
-        <p class="small muted">21 free client-side business tools for Indian D2C founders, MSMEs, and creators: BillFold, TapPing, MarginMint, CopyCraft, TaxPulse, CashPulse, ShipPulse, StockPulse, PackPulse, ReturnPulse, AdPulse, PricePulse, StaffPulse, CreditPulse, CreatorPulse, BundlePulse, MarketPulse, RetainPulse, RentPulse, HSNPulse &amp; LoanPulse.</p>
-      </div>
-      <div class="footer-links">
-        <a href="tools.html">All 27 Tools</a>
-        <a href="journal.html">Daily Playbooks</a>
-        <a href="about.html">About</a>
-        <a href="privacy.html">Privacy</a>
-      </div>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 KiteDesk Studio &middot; Built for Indian founders. 100% client-side, zero uploads.</p>
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script>
+  (function () {
+    function inr(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+    function el(id) { return document.getElementById(id); }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+    var lastSummary = '';
+
+    function calc() {
+      var P = Math.max(0, Number(el('lpAmt').value) || 0);
+      var n = Math.max(1, Number(el('lpMonths').value) || 12);
+      var rTerm = Math.max(0, Number(el('lpTermRate').value) || 0) / 100 / 12;
+      var feePct = Math.max(0, Number(el('lpFee').value) || 0) / 100;
+      var rOd = Math.max(0, Number(el('lpOdRate').value) || 0) / 100;
+      var odUtil = Math.min(100, Math.max(0, Number(el('lpOdUtil').value) || 50)) / 100;
+      var rbfFlat = Math.max(0, Number(el('lpRbfFlat').value) || 0) / 100;
+      var rbfMos = Math.max(1, Number(el('lpRbfMos').value) || 6);
+
+      var procFee = P * feePct * 1.18;
+      var emi = rTerm > 0 ? P * rTerm * Math.pow(1 + rTerm, n) / (Math.pow(1 + rTerm, n) - 1) : P / n;
+      var termInterest = Math.max(0, emi * n - P);
+      var termTotalCost = termInterest + procFee;
+      var termApr = P > 0 ? (termTotalCost / (P * (n / 12) * 0.55)) * 100 : 0;
+
+      var odInterest = P * odUtil * rOd * (n / 12);
+      var odTotalCost = odInterest + procFee;
+
+      var rbfSingleCost = P * rbfFlat;
+      var rbfAnnualizedCost = rbfSingleCost * (12 / rbfMos);
+      var rbfTrueApr = rbfFlat * (12 / rbfMos) * 1.8 * 100;
+
+      var best = Math.min(termTotalCost, odTotalCost, rbfSingleCost * (n / rbfMos));
+      var termClass = termTotalCost === best ? 'lp-card lp-best' : 'lp-card';
+      var odClass = odTotalCost === best ? 'lp-card lp-best' : 'lp-card';
+      var rbfClass = rbfSingleCost * (n / rbfMos) === best ? 'lp-card lp-best' : 'lp-card';
+
+      var cardsHtml =
+        '<div class="' + termClass + '"><div class="k">MSME Term Loan</div><div class="v">' + escapeHtml(inr(termTotalCost)) + '</div><div class="s">EMI: ' + escapeHtml(inr(emi)) + '/mo &middot; Fee+GST: ' + escapeHtml(inr(procFee)) + ' &middot; Est. APR ~' + escapeHtml(termApr.toFixed(1)) + '%</div></div>' +
+        '<div class="' + odClass + '"><div class="k">Bank OD / CC (' + escapeHtml(Math.round(odUtil * 100)) + '% used)</div><div class="v">' + escapeHtml(inr(odTotalCost)) + '</div><div class="s">Interest: ' + escapeHtml(inr(odInterest)) + ' &middot; Fee+GST: ' + escapeHtml(inr(procFee)) + '</div></div>' +
+        '<div class="' + rbfClass + '"><div class="k">Flat-Fee RBF (' + escapeHtml(rbfMos) + ' mo)</div><div class="v">' + escapeHtml(inr(rbfSingleCost)) + '</div><div class="s">Annualized Cost: ' + escapeHtml(inr(rbfAnnualizedCost)) + ' &middot; True Eff. APR ~' + escapeHtml(rbfTrueApr.toFixed(1)) + '%</div></div>';
+
+      el('lpCards').innerHTML = cardsHtml;
+      var winner = odTotalCost <= termTotalCost && odTotalCost <= rbfSingleCost * (n / rbfMos) ? 'Bank OD / CC' : (termTotalCost <= rbfSingleCost * (n / rbfMos) ? 'MSME Term Loan' : 'Flat-Fee RBF');
+      lastSummary = 'LoanPulse (' + inr(P) + ', ' + n + 'm): Term Loan cost ' + inr(termTotalCost) + ' (EMI ' + inr(emi) + '/mo) | Bank OD cost ' + inr(odTotalCost) + ' | RBF single-cycle ' + inr(rbfSingleCost) + ' (~' + rbfTrueApr.toFixed(1) + '% eff. APR). Lowest cost: ' + winner + '.';
+      el('lpVerdict').textContent = 'Lowest estimated total cost over ' + n + ' months: ' + winner + ' (RBF effective APR ~' + rbfTrueApr.toFixed(1) + '% p.a.).';
+    }
+
+    ['lpAmt','lpMonths','lpTermRate','lpFee','lpOdRate','lpOdUtil','lpRbfFlat','lpRbfMos'].forEach(function (id) {
+      el(id).addEventListener('input', calc);
+    });
+    el('lpPresetD2C').addEventListener('click', function () {
+      el('lpAmt').value = 1000000; el('lpMonths').value = 12; el('lpTermRate').value = 12.5; el('lpFee').value = 1.2; el('lpOdRate').value = 11.0; el('lpOdUtil').value = 50; el('lpRbfFlat').value = 8.0; el('lpRbfMos').value = 6; calc();
+    });
+    el('lpPresetAgency').addEventListener('click', function () {
+      el('lpAmt').value = 500000; el('lpMonths').value = 6; el('lpTermRate').value = 13.5; el('lpFee').value = 1.5; el('lpOdRate').value = 11.5; el('lpOdUtil').value = 40; el('lpRbfFlat').value = 7.5; el('lpRbfMos').value = 6; calc();
+    });
+    el('lpPresetFactory').addEventListener('click', function () {
+      el('lpAmt').value = 2500000; el('lpMonths').value = 48; el('lpTermRate').value = 10.5; el('lpFee').value = 1.0; el('lpOdRate').value = 10.5; el('lpOdUtil').value = 85; el('lpRbfFlat').value = 10.0; el('lpRbfMos').value = 12; calc();
+    });
+    el('lpCopy').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(lastSummary);
+    });
+    el('lpPrint').addEventListener('click', function () { window.print(); });
+    el('lpShare').addEventListener('click', function () {
+      var u = new URL(window.location.href);
+      ['lpAmt','lpMonths','lpTermRate','lpFee','lpOdRate','lpOdUtil','lpRbfFlat','lpRbfMos'].forEach(function (id) { u.searchParams.set(id, el(id).value); });
+      if (navigator.clipboard) navigator.clipboard.writeText(u.toString());
+    });
+    el('lpCsv').addEventListener('click', function () {
+      var rows = [
+        ['Field', 'Value'],
+        ['Principal (INR)', el('lpAmt').value],
+        ['Tenure (Months)', el('lpMonths').value],
+        ['Term Loan Rate (%)', el('lpTermRate').value],
+        ['Bank Fee (%)', el('lpFee').value],
+        ['OD Rate (%)', el('lpOdRate').value],
+        ['OD Avg Utilization (%)', el('lpOdUtil').value],
+        ['RBF Flat Fee (%)', el('lpRbfFlat').value],
+        ['RBF Tenure (Months)', el('lpRbfMos').value],
+        ['Summary', lastSummary]
+      ];
+      var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'kitedesk-loanpulse-comparison.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+
+    // Hydrate from URL params safely
+    var sp = new URLSearchParams(window.location.search);
+    ['lpAmt','lpMonths','lpTermRate','lpFee','lpOdRate','lpOdUtil','lpRbfFlat','lpRbfMos'].forEach(function (id) {
+      var val = sp.get(id);
+      if (val !== null && /^\d+(\.\d+)?$/.test(val)) el(id).value = val;
+    });
+    calc();
+  })();
+  </script>
 </body>
 </html>

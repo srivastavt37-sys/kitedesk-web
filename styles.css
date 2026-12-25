@@ -1778,3 +1778,7 @@ input[type="number"], .table-wrap td, .table-wrap th { font-variant-numeric: tab
 /* Cycle #319 balanced headings & sticky-nav anchor offset */
 h1, h2 { text-wrap: balance; }
 h2, h3 { scroll-margin-top: 84px; }
+
+/* Cycle #320 20-article refinement: clean responsive media & input sizing */
+img { max-width: 100%; height: auto; }
+input, select, textarea { box-sizing: border-box; }
