@@ -1760,3 +1760,7 @@ input, select, textarea { transition: border-color 0.15s ease, box-shadow 0.15s 
 
 /* Cycle #314 accessible keyboard focus ring */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+/* Cycle #315 mobile-safe horizontal table scroll */
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap table { width: 100%; border-collapse: collapse; }
