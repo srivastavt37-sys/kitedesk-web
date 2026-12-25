@@ -1764,3 +1764,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Cycle #315 mobile-safe horizontal table scroll */
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-wrap table { width: 100%; border-collapse: collapse; }
+
+/* Cycle #316 tabular numerals for aligned INR tables & smooth scroll */
+html { scroll-behavior: smooth; }
+input[type="number"], .table-wrap td, .table-wrap th { font-variant-numeric: tabular-nums; }
