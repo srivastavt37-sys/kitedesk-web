@@ -155,14 +155,23 @@
     el('lpPresetFactory').addEventListener('click', function () {
       el('lpAmt').value = 2500000; el('lpMonths').value = 48; el('lpTermRate').value = 10.5; el('lpFee').value = 1.0; el('lpOdRate').value = 10.5; el('lpOdUtil').value = 85; el('lpRbfFlat').value = 10.0; el('lpRbfMos').value = 12; calc();
     });
+    function flashBtn(btn, label) {
+      var orig = btn.textContent;
+      btn.textContent = label;
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
     el('lpCopy').addEventListener('click', function () {
+      var b = this;
       if (navigator.clipboard) navigator.clipboard.writeText(lastSummary);
+      flashBtn(b, 'Copied!');
     });
     el('lpPrint').addEventListener('click', function () { window.print(); });
     el('lpShare').addEventListener('click', function () {
       var u = new URL(window.location.href);
       ['lpAmt','lpMonths','lpTermRate','lpFee','lpOdRate','lpOdUtil','lpRbfFlat','lpRbfMos'].forEach(function (id) { u.searchParams.set(id, el(id).value); });
+      var b = this;
       if (navigator.clipboard) navigator.clipboard.writeText(u.toString());
+      flashBtn(b, 'Link Copied!');
     });
     el('lpCsv').addEventListener('click', function () {
       var rows = [
