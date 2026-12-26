@@ -1797,3 +1797,7 @@ table { border-collapse: collapse; }
 
 /* Cycle #326 clean Print / Save PDF export chrome removal */
 @media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+
+/* Cycle #327 reduced-motion-safe smooth scroll */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
