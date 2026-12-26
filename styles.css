@@ -1782,3 +1782,7 @@ h2, h3 { scroll-margin-top: 84px; }
 /* Cycle #320 20-article refinement: clean responsive media & input sizing */
 img { max-width: 100%; height: auto; }
 input, select, textarea { box-sizing: border-box; }
+
+/* Cycle #323 crisp keyboard focus-visible ring */
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+button, [role="button"] { cursor: pointer; }
