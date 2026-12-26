@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>RiskPulse — Indian Business Insurance &amp; Average-Clause Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free 100% client-side Indian business insurance calculator. Check under-insurance Average Clause claim cuts, Fire+STFI monsoon flood cover, Group Health, and Tech E&O/Cyber annual budgets in INR." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/riskpulse.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "RiskPulse",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "description": "Free client-side Indian business insurance coverage, under-insurance Average Clause, and annual premium estimator."
+  }
+  </script>
+  <style>
+    .rp-wrap { max-width: 980px; margin: 2rem auto; padding: 0 1rem; }
+    .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.25rem; }
+    @media (max-width: 780px) { .rp-grid { grid-template-columns: 1fr; } }
+    .rp-card { background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 14px; padding: 1.25rem; }
+    .rp-field { margin-bottom: 0.9rem; }
+    .rp-field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .rp-field input, .rp-field select { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border, #cbd5e1); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+    .rp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+    .rp-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem; }
+    .rp-kpi .lbl { font-size: 0.78rem; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+    .rp-kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+    .rp-alert { padding: 0.8rem 1rem; border-radius: 10px; font-size: 0.92rem; margin-bottom: 1rem; }
+    .rp-alert.ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .rp-alert.warn { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .preset-btn { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .preset-btn:hover { background: #f1f5f9; }
+    .fp-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">KiteDesk Studio</a>
+      <nav class="nav">
+        <a href="tools.html">All Tools</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="loanpulse.html">LoanPulse</a>
+        <a href="riskpulse.html" aria-current="page">RiskPulse</a>
+        <a href="journal.html">Journal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rp-wrap">
+    <span class="badge">TOOL #30 &middot; 100% CLIENT-SIDE</span>
+    <h1>RiskPulse: Indian Business Insurance &amp; Average-Clause Calculator</h1>
+    <p class="muted">Check under-insurance claim cuts instantly and estimate calm annual INR premiums for Fire + STFI monsoon flood, Burglary, Group Health, General Liability, and Tech E&amp;O / Cyber cover. Zero server uploads.</p>
+
+    <div class="preset-row" aria-label="Quick presets">
+      <button type="button" class="preset-btn" data-preset="d2c">D2C Godown (₹25L)</button>
+      <button type="button" class="preset-btn" data-preset="under">Under-Insured Alert (50%!)</button>
+      <button type="button" class="preset-btn" data-preset="saas">SaaS Export (₹2Cr)</button>
+      <button type="button" class="preset-btn" data-preset="sme">Growing SME (15 Staff)</button>
+    </div>
+
+    <div class="rp-grid">
+      <section class="rp-card" aria-label="Coverage inputs">
+        <h2 style="margin-top:0;">1. Your Stock &amp; Team Inputs</h2>
+        <div class="rp-field">
+          <label for="rpBizType">Business Type</label>
+          <select id="rpBizType">
+            <option value="d2c">D2C Warehouse / E-Commerce</option>
+            <option value="retail">Retail Shop / Office</option>
+            <option value="mfg">Light Manufacturing / Workshop</option>
+            <option value="saas">SaaS / IT Export Agency</option>
+          </select>
+        </div>
+        <div class="rp-field">
+          <label for="rpPeak">Peak Stock / Physical Asset Value (₹)</label>
+          <input type="number" id="rpPeak" min="0" step="50000" value="2500000" />
+        </div>
+        <div class="rp-field">
+          <label for="rpInsured">Actual Policy Sum Insured (₹)</label>
+          <input type="number" id="rpInsured" min="0" step="50000" value="2500000" />
+        </div>
+        <div class="rp-field">
+          <label for="rpClaim">Hypothetical Claim Loss (₹)</label>
+          <input type="number" id="rpClaim" min="0" step="25000" value="1000000" />
+        </div>
+        <div class="rp-field">
+          <label for="rpTeam">Full-Time Employees (Group Health)</label>
+          <input type="number" id="rpTeam" min="0" max="500" step="1" value="6" />
+        </div>
+        <div class="rp-field">
+          <label for="rpExport">Annual US / EU Export Revenue (₹)</label>
+          <input type="number" id="rpExport" min="0" step="100000" value="0" />
+        </div>
+      </section>
+
+      <section class="rp-card" aria-label="RiskPulse results">
+        <h2 style="margin-top:0;">2. Claim Payout &amp; Annual Estimate</h2>
+        <div id="rpAlert" class="rp-alert ok"></div>
+        <div class="rp-kpi-grid">
+          <div class="rp-kpi">
+            <div class="lbl">Est. Claim Payout</div>
+            <div class="val" id="rpPayout">₹0</div>
+          </div>
+          <div class="rp-kpi">
+            <div class="lbl">Out-of-Pocket Cut</div>
+            <div class="val" id="rpShortfall">₹0</div>
+          </div>
+          <div class="rp-kpi">
+            <div class="lbl">Annual Base Cover</div>
+            <div class="val" id="rpTotalBase">₹0</div>
+          </div>
+          <div class="rp-kpi">
+            <div class="lbl">Incl. 18% GST</div>
+            <div class="val" id="rpTotalGst">₹0</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="width:100%; font-size:0.9rem;">
+            <thead><tr><th style="text-align:left; padding:0.45rem;">Policy Layer</th><th style="text-align:right; padding:0.45rem;">Est. INR / Yr</th></tr></thead>
+            <tbody id="rpBreakdown"></tbody>
+          </table>
+        </div>
+        <div class="fp-actions">
+          <button type="button" id="rpCopy" class="btn btn-primary">Copy Summary</button>
+          <button type="button" id="rpPrint" class="btn">Print / Save PDF</button>
+          <a href="articles/india-business-insurance-math-fire-stock-health-liability-cyber-cost.html" class="btn">Read Insurance Guide &rarr;</a>
+        </div>
+      </section>
+    </div>
+
+    <p class="muted" style="margin-top:1.5rem; font-size:0.85rem;"><em>Disclaimer: Indicative Indian SME premium ranges for planning only. Exact quotes depend on insurer occupancy risk class, deductible excess, STFI/earthquake zone, claims history, and team age band. Confirm GST Section 17(5) Input Tax Credit rules with your CA.</em></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 KiteDesk Studio &middot; Free privacy-first browser tools for Indian founders. <a href="tools.html">All Tools</a> &middot; <a href="journal.html">Journal</a></p>
+    </div>
+  </footer>
+
+  <script>
+  (function(){
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    function inr(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+    var presets = {
+      d2c: { type: 'd2c', peak: 2500000, insured: 2500000, claim: 1000000, team: 6, exp: 0 },
+      under: { type: 'd2c', peak: 4000000, insured: 2000000, claim: 1000000, team: 8, exp: 0 },
+      saas: { type: 'saas', peak: 800000, insured: 800000, claim: 500000, team: 10, exp: 20000000 },
+      sme: { type: 'mfg', peak: 6000000, insured: 6000000, claim: 1500000, team: 15, exp: 0 }
+    };
+
+    var el = {
+      type: document.getElementById('rpBizType'),
+      peak: document.getElementById('rpPeak'),
+      insured: document.getElementById('rpInsured'),
+      claim: document.getElementById('rpClaim'),
+      team: document.getElementById('rpTeam'),
+      exp: document.getElementById('rpExport'),
+      alert: document.getElementById('rpAlert'),
+      payout: document.getElementById('rpPayout'),
+      shortfall: document.getElementById('rpShortfall'),
+      totalBase: document.getElementById('rpTotalBase'),
+      totalGst: document.getElementById('rpTotalGst'),
+      tbody: document.getElementById('rpBreakdown')
+    };
+
+    var lastSummary = '';
+
+    function calc(){
+      var type = el.type.value;
+      var peak = Math.max(0, Number(el.peak.value) || 0);
+      var insured = Math.max(0, Number(el.insured.value) || 0);
+      var claim = Math.max(0, Number(el.claim.value) || 0);
+      var team = Math.max(0, Math.round(Number(el.team.value) || 0));
+      var exp = Math.max(0, Number(el.exp.value) || 0);
+
+      var ratio = peak > 0 ? Math.min(1, insured / peak) : 1;
+      var cappedClaim = Math.min(claim, insured);
+      var payout = peak > 0 ? Math.min(cappedClaim, claim * ratio) : claim;
+      var shortfall = Math.max(0, claim - payout);
+
+      var fireRate = type === 'mfg' ? 0.0034 : type === 'd2c' ? 0.0024 : type === 'retail' ? 0.0021 : 0.0016;
+      var firePrem = Math.round(insured * fireRate);
+      var burgPrem = insured > 0 && type !== 'saas' ? Math.round(insured * 0.0016) : 0;
+      var healthPrem = team >= 5 ? team * 5800 : 0;
+      var cglPrem = (type === 'retail' || type === 'mfg' || team >= 10) ? 14000 : 0;
+      var cyberPrem = exp >= 1000000 ? 32000 : (type === 'saas' ? 24000 : 0);
+
+      var rows = [
+        ['Fire + STFI Monsoon Flood', firePrem],
+        ['Burglary &amp; Theft Stock', burgPrem],
+        ['Group Health Floater (' + team + ' staff)', healthPrem],
+        ['Commercial Gen. Liability (₹1Cr)', cglPrem],
+        ['Tech E&amp;O + Cyber COI', cyberPrem]
+      ];
+      var baseTotal = rows.reduce(function(s, r){ return s + r[1]; }, 0);
+      var gstTotal = Math.round(baseTotal * 1.18);
+
+      el.payout.textContent = inr(payout);
+      el.shortfall.textContent = inr(shortfall);
+      el.totalBase.textContent = inr(baseTotal);
+      el.totalGst.textContent = inr(gstTotal);
+
+      if (peak > 0 && insured < peak) {
+        var pct = Math.round((insured / peak) * 100);
+        el.alert.className = 'rp-alert warn';
+        el.alert.innerHTML = '<strong>Under-Insurance Average Clause Triggered (' + escapeHtml(pct) + '% covered):</strong> On a ' + escapeHtml(inr(claim)) + ' claim, the insurer pays only <strong>' + escapeHtml(inr(payout)) + '</strong> — leaving <strong>' + escapeHtml(inr(shortfall)) + '</strong> out of pocket.';
+      } else {
+        el.alert.className = 'rp-alert ok';
+        el.alert.innerHTML = '<strong>Fully Covered (100% peak stock matched):</strong> Zero Average Clause penalty applies on claims up to ' + escapeHtml(inr(insured)) + '.';
+      }
+
+      el.tbody.innerHTML = rows.map(function(r){
+        return '<tr><td style="padding:0.45rem; border-bottom:1px solid #f1f5f9;">' + r[0] + '</td><td style="padding:0.45rem; text-align:right; border-bottom:1px solid #f1f5f9;">' + escapeHtml(inr(r[1])) + '</td></tr>';
+      }).join('');
+
+      lastSummary = 'RiskPulse Summary | Peak: ' + inr(peak) + ' | Insured: ' + inr(insured) + ' | Claim Payout: ' + inr(payout) + ' (Cut: ' + inr(shortfall) + ') | Est. Annual Base: ' + inr(baseTotal) + ' | Incl. 18% GST: ' + inr(gstTotal);
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var p = presets[btn.getAttribute('data-preset')];
+        if (!p) return;
+        el.type.value = p.type;
+        el.peak.value = p.peak;
+        el.insured.value = p.insured;
+        el.claim.value = p.claim;
+        el.team.value = p.team;
+        el.exp.value = p.exp;
+        calc();
+      });
+    });
+
+    Object.keys(el).forEach(function(k){
+      if (['type','peak','insured','claim','team','exp'].indexOf(k) !== -1) {
+        el[k].addEventListener('input', calc);
+        el[k].addEventListener('change', calc);
+      }
+    });
+
+    document.getElementById('rpCopy').addEventListener('click', function(){
+      if (navigator.clipboard) navigator.clipboard.writeText(lastSummary);
+      this.textContent = 'Copied!';
+      var b = this; setTimeout(function(){ b.textContent = 'Copy Summary'; }, 1500);
+    });
+    document.getElementById('rpPrint').addEventListener('click', function(){ window.print(); });
+
+    calc();
+  })();
+  </script>
+</body>
+</html>
