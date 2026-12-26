@@ -1801,3 +1801,6 @@ table { border-collapse: collapse; }
 /* Cycle #327 reduced-motion-safe smooth scroll */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Cycle #328 crisp tabular-nums alignment in INR tables */
+.num, td, th { font-variant-numeric: tabular-nums; }
