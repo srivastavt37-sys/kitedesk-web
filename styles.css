@@ -1794,3 +1794,6 @@ table { border-collapse: collapse; }
 /* Cycle #325 comfortable playbook line-height & reading measure */
 .article-content p, .article-content li { line-height: 1.65; }
 .article-content p { max-width: 72ch; }
+
+/* Cycle #326 clean Print / Save PDF export chrome removal */
+@media print { .site-header, .site-footer, .preset-row, .fp-actions { display: none !important; } body { background: #fff !important; color: #000 !important; } }
