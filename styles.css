@@ -1822,3 +1822,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Cycle #336 smooth touch table scrolling on mobile */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { border-collapse: collapse; }
+
+/* Cycle #337 gentle smooth scroll honoring reduced motion */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
