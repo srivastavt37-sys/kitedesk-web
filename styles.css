@@ -1826,3 +1826,6 @@ table { border-collapse: collapse; }
 /* Cycle #337 gentle smooth scroll honoring reduced motion */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Cycle #338 clean print layout for playbooks & summaries */
+@media print { header, footer, .site-header, .site-footer, .nav-links, .preset-row { display: none !important; } body { background: #fff !important; color: #000 !important; } }
