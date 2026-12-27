@@ -1804,3 +1804,7 @@ html { scroll-behavior: smooth; }
 
 /* Cycle #328 crisp tabular-nums alignment in INR tables */
 .num, td, th { font-variant-numeric: tabular-nums; }
+
+/* Cycle #332 zero-CLS responsive image & 16:9 card ratio */
+img { max-width: 100%; height: auto; }
+.post-thumb-link img { aspect-ratio: 16 / 9; object-fit: cover; }
