@@ -1811,3 +1811,7 @@ img { max-width: 100%; height: auto; }
 
 /* Cycle #333 keyboard focus-visible ring polish */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+
+/* Cycle #334 article reading rhythm & sticky-header scroll offset */
+.article-content { line-height: 1.72; }
+.article-content h2 { margin-top: 2rem; scroll-margin-top: 5rem; }
