@@ -1815,3 +1815,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Cycle #334 article reading rhythm & sticky-header scroll offset */
 .article-content { line-height: 1.72; }
 .article-content h2 { margin-top: 2rem; scroll-margin-top: 5rem; }
+
+/* Cycle #335 small-phone (<=640px) clean single-column stack */
+@media (max-width: 640px) { .rp-kpi-grid, .cards-2, .cards-3 { grid-template-columns: 1fr; } }
