@@ -1808,3 +1808,6 @@ html { scroll-behavior: smooth; }
 /* Cycle #332 zero-CLS responsive image & 16:9 card ratio */
 img { max-width: 100%; height: auto; }
 .post-thumb-link img { aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Cycle #333 keyboard focus-visible ring polish */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
