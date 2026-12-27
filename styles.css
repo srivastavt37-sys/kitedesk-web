@@ -1818,3 +1818,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* Cycle #335 small-phone (<=640px) clean single-column stack */
 @media (max-width: 640px) { .rp-kpi-grid, .cards-2, .cards-3 { grid-template-columns: 1fr; } }
+
+/* Cycle #336 smooth touch table scrolling on mobile */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; }
