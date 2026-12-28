@@ -1829,3 +1829,6 @@ html { scroll-behavior: smooth; }
 
 /* Cycle #338 clean print layout for playbooks & summaries */
 @media print { header, footer, .site-header, .site-footer, .nav-links, .preset-row { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+
+/* Cycle #339 instant mobile tap response on buttons & presets */
+button, .btn, .preset-btn { touch-action: manipulation; }
