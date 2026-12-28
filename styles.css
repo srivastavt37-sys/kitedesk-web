@@ -1841,3 +1841,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #342 zero-CLS 16:9 thumbnail lock on journal cards */
 .post-card img { aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+
+/* Cycle #343 responsive article images & clean list indentation */
+.article-content img { max-width: 100%; height: auto; border-radius: 10px; }
+.article-content ul, .article-content ol { padding-left: 1.35rem; }
