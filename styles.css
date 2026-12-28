@@ -1845,3 +1845,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 /* Cycle #343 responsive article images & clean list indentation */
 .article-content img { max-width: 100%; height: auto; border-radius: 10px; }
 .article-content ul, .article-content ol { padding-left: 1.35rem; }
+
+/* Cycle #344 smooth mobile horizontal scroll on playbook tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
