@@ -238,8 +238,7 @@
         'NABL Lab Testing (' + skus + ' SKUs): ' + fpInr(labTotal),
         'Form D-1 Penalty: ' + fpInr(penalty),
         'Total Budget: ' + fpInr(allIn)
-      ].join('
-');
+      ].join('\n');
       document.getElementById('fpWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(brief);
       window.__fpLastBrief = brief;
     }
