@@ -1848,3 +1848,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #344 smooth mobile horizontal scroll on playbook tables */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Cycle #345 crisp table alignment inside playbook comparisons */
+.table-wrap table { border-collapse: collapse; width: 100%; }
+.table-wrap th, .table-wrap td { vertical-align: top; }
