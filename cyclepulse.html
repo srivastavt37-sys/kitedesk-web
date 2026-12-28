@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>CyclePulse — MSME Cash Conversion Cycle &amp; Working Capital Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free 100% browser-based Indian MSME Cash Conversion Cycle (DIO + DSO − DPO) calculator. See exact trapped rupees, freeable cash from trimming 15 idle days, and Section 43B(h) tax-disallowance risk." />
+  <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/cyclepulse.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CyclePulse",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+    "description": "Client-side Indian MSME Cash Conversion Cycle (DIO + DSO - DPO), trapped working capital, and Section 43B(h) tax disallowance risk calculator.",
+    "url": "https://srivastavt37-sys.github.io/kitedesk-web/cyclepulse.html"
+  }
+  </script>
+  <style>
+    .cp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+    .cp-card { background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0); padding: 1.15rem; }
+    .cp-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .85rem; margin: 1.25rem 0; }
+    .cp-kpi { background: var(--surface-alt, #f8fafc); border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 1rem; }
+    .cp-kpi small { display: block; color: var(--muted, #64748b); font-size: .8rem; margin-bottom: .25rem; }
+    .cp-kpi strong { font-size: 1.35rem; color: var(--ink, #0f172a); }
+    .cp-field label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; }
+    .cp-field input, .cp-field select { width: 100%; padding: .6rem .75rem; border: 1px solid var(--border, #cbd5e1); border-radius: 8px; font-size: .95rem; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 1.25rem; }
+    .preset-btn { padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--border, #cbd5e1); background: #fff; cursor: pointer; font-size: .85rem; }
+    .preset-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .cp-note { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .9rem 1rem; font-size: .9rem; color: #1e3a8a; }
+    .cp-warn { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">KiteDesk Studio</a>
+      <nav class="nav-links">
+        <a href="tools.html">All Tools</a>
+        <a href="billfold.html">BillFold</a>
+        <a href="marginmint.html">MarginMint</a>
+        <a href="cashpulse.html">CashPulse</a>
+        <a href="journal.html">Playbooks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.25rem 1rem 3.5rem;">
+    <span class="badge">TOOL #31 &middot; WORKING CAPITAL</span>
+    <h1>CyclePulse — Cash Conversion Cycle &amp; 43B(h) Calculator</h1>
+    <p class="muted" style="max-width: 720px;">Find out how many rupees stay trapped in slow warehouse stock, unpaid B2B invoices, and supplier credit — plus check Section 43B(h) tax-disallowance risk instantly. 100% browser-based, zero data uploaded.</p>
+
+    <div class="preset-row" aria-label="Quick business presets">
+      <button type="button" class="preset-btn" data-preset="d2c">Prepaid D2C Store</button>
+      <button type="button" class="preset-btn" data-preset="b2b">B2B Packaging Mill</button>
+      <button type="button" class="preset-btn" data-preset="wholesale">Wholesale Distributor</button>
+      <button type="button" class="preset-btn" data-preset="agency">Service Agency</button>
+    </div>
+
+    <div class="cp-grid">
+      <div class="cp-card cp-field">
+        <label for="monthlySales">Monthly Revenue (₹)</label>
+        <input type="number" id="monthlySales" min="0" max="500000000" step="10000" value="1200000" />
+        <small class="muted">Used to price every 1 idle day in rupees.</small>
+      </div>
+      <div class="cp-card cp-field">
+        <label for="dioDays">Inventory Days (DIO)</label>
+        <input type="number" id="dioDays" min="0" max="365" value="45" />
+        <small class="muted">Days raw/finished stock sits before sale.</small>
+      </div>
+      <div class="cp-card cp-field">
+        <label for="dsoDays">Buyer Receivable Days (DSO)</label>
+        <input type="number" id="dsoDays" min="0" max="365" value="35" />
+        <small class="muted">Days buyers take to pay invoices (UPI ≈ 2).</small>
+      </div>
+      <div class="cp-card cp-field">
+        <label for="dpoDays">Supplier Payable Days (DPO)</label>
+        <input type="number" id="dpoDays" min="0" max="180" value="25" />
+        <small class="muted">Days suppliers give you (&le;45d for MSEs!).</small>
+      </div>
+      <div class="cp-card cp-field">
+        <label for="odApr">Bank OD / Working-Capital APR (%)</label>
+        <input type="number" id="odApr" min="0" max="40" step="0.25" value="11.5" />
+        <small class="muted">Annual interest cost of financing trapped cash.</small>
+      </div>
+      <div class="cp-card cp-field">
+        <label for="mseDue">Overdue Udyam Micro/Small Bills at Mar 31 (₹)</label>
+        <input type="number" id="mseDue" min="0" max="500000000" step="10000" value="400000" />
+        <small class="muted">Unpaid past 15d (no PO) or 45d (written PO).</small>
+      </div>
+    </div>
+
+    <div class="cp-kpi-grid" id="cpKpis"></div>
+    <div id="cpAlert" class="cp-note" style="margin-bottom: 1.25rem;"></div>
+
+    <div class="cp-card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-top:0;">What Happens If You Cut 15 Idle Days?</h2>
+      <p id="cpSavingsText" class="muted" style="margin-bottom:1rem;"></p>
+      <div style="display:flex; flex-wrap:wrap; gap:.6rem;">
+        <button type="button" class="btn primary" id="copyCpSummary">Copy Summary</button>
+        <a href="articles/india-msme-working-capital-cash-conversion-cycle-inventory-days-math.html" class="btn">Read Cash-Cycle Guide &rarr;</a>
+        <a href="articles/india-section-43bh-msme-45-day-payment-rule-income-tax-disallowance-math.html" class="btn">43B(h) Tax Guide &rarr;</a>
+        <a href="articles/india-treds-invoice-discounting-vs-bank-od-vs-factoring-cost-math.html" class="btn">TReDS Guide &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 KiteDesk Studio &middot; Free, privacy-first browser tools for Indian founders.</p>
+    </div>
+  </footer>
+
+  <script>
+  (function() {
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function(c) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+      });
+    }
+    function fmtINR(n) {
+      var v = Math.round(Number(n) || 0);
+      var sign = v < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(v).toLocaleString('en-IN');
+    }
+    function num(id, lo, hi) {
+      var el = document.getElementById(id);
+      var v = parseFloat(el ? el.value : '0');
+      if (!isFinite(v)) v = 0;
+      if (v < lo) v = lo;
+      if (v > hi) v = hi;
+      return v;
+    }
+
+    var lastSummary = '';
+    function calc() {
+      var sales = num('monthlySales', 0, 500000000);
+      var dio = num('dioDays', 0, 365);
+      var dso = num('dsoDays', 0, 365);
+      var dpo = num('dpoDays', 0, 180);
+      var apr = num('odApr', 0, 40);
+      var mse = num('mseDue', 0, 500000000);
+
+      var daily = sales / 30;
+      var ccc = Math.round(dio + dso - dpo);
+      var trapped = daily * Math.max(0, ccc);
+      var annualInt = trapped * (apr / 100);
+      var freed15 = daily * 15;
+      var savedInt15 = freed15 * (apr / 100);
+      var tax25 = mse * 0.2517;
+      var tax31 = mse * 0.312;
+
+      var kpis = [
+        ['Net Cash Cycle (CCC)', ccc + ' days'],
+        ['Value of 1 Idle Day', fmtINR(daily)],
+        ['Cash Trapped Outside Bank', fmtINR(trapped)],
+        ['Est. Annual OD Interest', fmtINR(annualInt)]
+      ];
+      document.getElementById('cpKpis').innerHTML = kpis.map(function(k) {
+        return '<div class="cp-kpi"><small>' + escapeHtml(k[0]) + '</small><strong>' + escapeHtml(k[1]) + '</strong></div>';
+      }).join('');
+
+      var alertEl = document.getElementById('cpAlert');
+      if (dpo > 45 || mse > 0) {
+        alertEl.className = 'cp-note cp-warn';
+        alertEl.innerHTML = '<strong>Section 43B(h) Watch:</strong> ' +
+          (dpo > 45 ? 'Supplier credit (' + escapeHtml(dpo) + 'd) exceeds the 45-day cap for registered Micro/Small enterprises. ' : '') +
+          (mse > 0 ? 'Overdue MSE bills of <strong>' + escapeHtml(fmtINR(mse)) + '</strong> at Mar 31 can trigger an early cash income tax hit of <strong>' + escapeHtml(fmtINR(tax25)) + '</strong> (25.17% Pvt Ltd) to <strong>' + escapeHtml(fmtINR(tax31)) + '</strong> (31.2% LLP/30% slab).' : '');
+      } else if (ccc <= 0) {
+        alertEl.className = 'cp-note';
+        alertEl.innerHTML = '<strong>Negative Cash Cycle (' + escapeHtml(ccc) + ' days):</strong> Customers finance your operations before supplier invoices fall due.';
+      } else {
+        alertEl.className = 'cp-note';
+        alertEl.innerHTML = '<strong>Healthy Watch:</strong> Your cash returns in <strong>' + escapeHtml(ccc) + ' days</strong> with ₹0 flagged 43B(h) disallowance exposure.';
+      }
+
+      document.getElementById('cpSavingsText').innerHTML =
+        'Trimming just <strong>15 idle days</strong> (e.g. clearing slow SKU stock or nudging B2B buyers with UPI QR links) pulls <strong>' +
+        escapeHtml(fmtINR(freed15)) + '</strong> straight back into your checking account and saves ~<strong>' +
+        escapeHtml(fmtINR(savedInt15)) + '/year</strong> in working-capital interest.';
+
+      lastSummary = 'CyclePulse Working Capital Summary\n'
+        + 'Monthly Revenue: ' + fmtINR(sales) + '\n'
+        + 'DIO: ' + dio + 'd | DSO: ' + dso + 'd | DPO: ' + dpo + 'd\n'
+        + 'Net Cash Conversion Cycle: ' + ccc + ' days\n'
+        + 'Trapped Cash: ' + fmtINR(trapped) + ' (Est. interest: ' + fmtINR(annualInt) + '/yr)\n'
+        + 'Free Cash from -15 days: ' + fmtINR(freed15) + '\n'
+        + 'Sec 43B(h) Risk (' + fmtINR(mse) + ' overdue): ' + fmtINR(tax25) + '–' + fmtINR(tax31);
+    }
+
+    var presets = {
+      d2c: { monthlySales: 1500000, dioDays: 25, dsoDays: 2, dpoDays: 30, odApr: 11.5, mseDue: 0 },
+      b2b: { monthlySales: 1800000, dioDays: 55, dsoDays: 48, dpoDays: 20, odApr: 12.0, mseDue: 500000 },
+      wholesale: { monthlySales: 2500000, dioDays: 40, dsoDays: 32, dpoDays: 45, odApr: 10.5, mseDue: 0 },
+      agency: { monthlySales: 800000, dioDays: 0, dsoDays: 18, dpoDays: 10, odApr: 11.0, mseDue: 100000 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var p = presets[btn.getAttribute('data-preset')];
+        if (!p) return;
+        Object.keys(p).forEach(function(k) { document.getElementById(k).value = p[k]; });
+        calc();
+      });
+    });
+    ['monthlySales','dioDays','dsoDays','dpoDays','odApr','mseDue'].forEach(function(id) {
+      document.getElementById(id).addEventListener('input', calc);
+    });
+    document.getElementById('copyCpSummary').addEventListener('click', function() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastSummary);
+        this.textContent = 'Copied!';
+        var b = this;
+        setTimeout(function() { b.textContent = 'Copy Summary'; }, 1500);
+      }
+    });
+    calc();
+  })();
+  </script>
+</body>
+</html>

@@ -1832,3 +1832,6 @@ html { scroll-behavior: smooth; }
 
 /* Cycle #339 instant mobile tap response on buttons & presets */
 button, .btn, .preset-btn { touch-action: manipulation; }
+
+/* Milestone #340 global refinement: calm focus & crisp card borders */
+.rp-card, .lp-card, .cp-card { border-radius: 14px; transition: border-color .15s ease; }
