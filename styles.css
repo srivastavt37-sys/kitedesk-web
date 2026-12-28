@@ -1838,3 +1838,6 @@ button, .btn, .preset-btn { touch-action: manipulation; }
 
 /* Cycle #341 crisp focus-visible outline on calculator inputs */
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+/* Cycle #342 zero-CLS 16:9 thumbnail lock on journal cards */
+.post-card img { aspect-ratio: 16 / 9; object-fit: cover; display: block; }
