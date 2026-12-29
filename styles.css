@@ -1858,3 +1858,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #347 clean scroll offset for playbook section headings */
 .article-content h2, .article-content h3 { scroll-margin-top: 84px; }
+
+/* Cycle #348 clean post-meta wrapping on narrow mobile cards */
+.post-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
