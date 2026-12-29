@@ -1875,3 +1875,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #353 crisp keyboard focus-visible outlines */
 .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+/* Cycle #354 prevent inline playbook images overflowing mobile */
+.article-content img { max-width: 100%; height: auto; border-radius: 10px; }
