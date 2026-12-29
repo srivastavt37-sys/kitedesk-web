@@ -1855,3 +1855,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #346 crisp inline formula/code pill styling */
 .article-content code { background: #f1f5f9; padding: .12rem .35rem; border-radius: 5px; font-size: .9em; }
+
+/* Cycle #347 clean scroll offset for playbook section headings */
+.article-content h2, .article-content h3 { scroll-margin-top: 84px; }
