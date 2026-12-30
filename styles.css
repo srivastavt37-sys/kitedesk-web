@@ -1891,3 +1891,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #358 clean callout styling for copy-paste scripts */
 .article-content blockquote { border-left: 3px solid #2563eb; background: #f8fafc; padding: 0.85rem 1rem; border-radius: 0 8px 8px 0; margin: 1.25rem 0; }
+
+/* Cycle #359 balanced section heading rhythm in playbooks */
+.article-content h2 { margin-top: 2rem; margin-bottom: 0.75rem; line-height: 1.3; }
