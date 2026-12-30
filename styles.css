@@ -1878,3 +1878,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #354 prevent inline playbook images overflowing mobile */
 .article-content img { max-width: 100%; height: auto; border-radius: 10px; }
+
+/* Cycle #355 crisp inline playbook link underlines */
+.article-content a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
