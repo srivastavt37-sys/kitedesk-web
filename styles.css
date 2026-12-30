@@ -1884,3 +1884,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #356 crisp inline code pill styling */
 .article-content code { background: #f1f5f9; padding: 0.12rem 0.35rem; border-radius: 5px; font-size: 0.9em; }
+
+/* Cycle #357 clean vertical breathing room on playbook lists */
+.article-content ol, .article-content ul { padding-left: 1.35rem; }
+.article-content li + li { margin-top: 0.35rem; }
