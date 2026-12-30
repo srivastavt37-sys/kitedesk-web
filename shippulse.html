@@ -3,359 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>ShipPulse by KiteDesk — Indian D2C Volumetric Weight, Shipping Slab &amp; COD RTO Cost Calculator</title>
-  <meta name="description" content="Free 100% client-side Indian D2C volumetric weight, courier 500g slab, blended COD + RTO logistics cost, and 1-cm box height trim savings calculator." />
+  <title>ShipPulse — D2C Volumetric Weight, Freight &amp; RTO Profit Calculator | KiteDesk Studio</title>
+  <meta name="description" content="Free 100% client-side Indian D2C shipping calculator. Check volumetric weight traps (L×B×H÷5000), 0.5kg billed slabs, COD + double-freight RTO bleed, and prepaid UPI savings." />
   <link rel="canonical" href="https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html" />
-  <meta property="og:title" content="ShipPulse by KiteDesk — Indian D2C Volumetric Weight, Shipping Slab & COD RTO Cost Calculator" />
-  <meta property="og:description" content="Calculate volumetric weight, 500g courier billing slab, blended COD + RTO logistics cost per order, monthly courier spend, and 1-cm height trim annual savings." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html" />
-  <meta property="og:site_name" content="KiteDesk Studio" />
-  <meta property="og:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://srivastavt37-sys.github.io/kitedesk-web/images/post-prepaid-cod.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "ShipPulse Indian D2C Volumetric Weight, Shipping Slab & COD RTO Cost Calculator",
-  "url": "https://srivastavt37-sys.github.io/kitedesk-web/shippulse.html",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web Browser",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "description": "Free 100% client-side volumetric weight, 500g courier slab, blended COD + RTO logistics cost, and 1-cm height trim savings calculator for Indian D2C brands.",
-  "featureList": [
-    "Volumetric weight vs dead weight comparison with 5000 divisor default",
-    "500g courier billing slab and forward shipping cost per order in INR",
-    "Blended COD fee and RTO reverse logistics cost per order and monthly courier spend",
-    "1-cm box height trim annual savings estimator and Slab Status Badge",
-    "3 Indian D2C presets, localStorage Save Box Spec, CSV shipping audit export, and Packaging SOP Brief copy"
-  ]
-}
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ShipPulse by KiteDesk Studio",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "description": "Free client-side Indian D2C shipping, volumetric weight divisor, COD handling, and RTO profit calculator."
+  }
   </script>
+  <style>
+    .sp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+    .sp-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: #334155; }
+    .sp-field input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    .sp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    .sp-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; }
+    .sp-kpi .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
+    .sp-kpi .kpi-value { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem; }
+    .sp-kpi.accent { background: #eff6ff; border-color: #bfdbfe; }
+    .sp-kpi.warn { background: #fef2f2; border-color: #fecaca; }
+    .sp-kpi.good { background: #ecfdf5; border-color: #a7f3d0; }
+  </style>
 </head>
-<body data-brand="shippulse">
+<body>
   <header class="site-header">
     <div class="container nav-wrap">
-      <div class="brand-group">
-        <a href="shippulse.html" class="brand">
-          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
-          <span>ShipPulse</span>
-        </a>
-        <a href="index.html" class="by-kitedesk">by KiteDesk</a>
-      </div>
-      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">&#9776;</button>
-      <nav class="site-nav" id="siteNav">
-        <a href="index.html">Studio</a>
+      <a class="brand" href="index.html">KiteDesk<span>Studio</span></a>
+      <nav class="nav-links">
+        <a href="tools.html">All 33 Tools</a>
+        <a href="journal.html">Playbooks</a>
+        <a href="marginmint.html">MarginMint</a>
         <a href="billfold.html">BillFold</a>
         <a href="tapping.html">TapPing</a>
-        <a href="marginmint.html">MarginMint</a>
-        <a href="copycraft.html">CopyCraft</a>
-        <a href="shippulse.html" class="active">ShipPulse</a>
-        <a href="tools.html">Tools (27)</a>
-        <a href="journal.html">Journal</a>
       </nav>
     </div>
   </header>
 
-  <main class="section">
-    <div class="container">
-      <div class="sub-hero-banner">
-        <div class="sub-hero-left">
-          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
-          <div>
-            <h1>ShipPulse — Volumetric Weight, Shipping Slab &amp; COD RTO Calculator</h1>
-            <p>Catch silent 500g courier slab jumps, blended COD + RTO drag, and 1-cm box trim savings before dispatching a single parcel.</p>
-          </div>
-        </div>
-        <div class="sub-hero-actions" role="group" aria-label="Indian D2C Packaging Presets">
-          <button type="button" class="chip shp-preset-btn active" onclick="applyShipPulsePreset('apparel_polybag', this)">Apparel Polybag 500g</button>
-          <button type="button" class="chip shp-preset-btn" onclick="applyShipPulsePreset('skincare_box', this)">Skincare Rigid Box 1kg</button>
-          <button type="button" class="chip shp-preset-btn" onclick="applyShipPulsePreset('homeware_2kg', this)">Homeware 2kg Slab</button>
-        </div>
-      </div>
+  <main class="container" style="padding:2.5rem 1rem;max-width:960px;">
+    <span class="badge">TOOL #33 &middot; D2C LOGISTICS</span>
+    <h1 style="margin:0.6rem 0 0.5rem;">ShipPulse — Volumetric Weight &amp; RTO Profit Calculator</h1>
+    <p class="muted" style="max-width:68ch;">Catch silent volumetric box penalties (<code>L × B × H ÷ 5,000</code>), double-charged COD return freight, and see exact rupees saved flipping buyers to prepaid UPI. 100% browser-side — zero data leaves your device.</p>
 
-      <div class="bf-history-bar" id="shpSavedBar" aria-label="Saved Box Specs" style="margin-bottom: 14px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;">
-          <span class="mini-badge" style="flex-shrink:0;">Saved Box Specs</span>
-          <div id="shpSavedList" class="bf-saved-chips"></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-outline" onclick="saveShipPulseBox()">+ Save Box Spec</button>
-          <button type="button" id="shpClearSavedBtn" class="btn btn-sm btn-secondary" onclick="clearShipPulseSaved()" style="display:none;">Clear Saved</button>
-        </div>
-      </div>
-
-      <div class="tool-layout">
-        <div class="card form-card">
-          <h3>1. Box Dimensions &amp; Weight Inputs</h3>
-          <div class="form-row">
-            <label>SKU / Box Name
-              <input type="text" id="shpName" value="Cotton Kurta Polybag (32x24x4 cm)" maxlength="48" oninput="calcShipPulse()" />
-            </label>
-            <label>Dead Weight (kg)
-              <input type="number" class="mono-input" id="shpDeadWeight" value="0.38" min="0" step="0.01" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row form-row-3">
-            <label>Length (cm)
-              <input type="number" class="mono-input" id="shpLength" value="32" min="0" step="0.5" oninput="calcShipPulse()" />
-            </label>
-            <label>Width (cm)
-              <input type="number" class="mono-input" id="shpWidth" value="24" min="0" step="0.5" oninput="calcShipPulse()" />
-            </label>
-            <label>Height (cm)
-              <input type="number" class="mono-input" id="shpHeight" value="4" min="0" step="0.5" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Volumetric Divisor
-              <input type="number" class="mono-input" id="shpDivisor" value="5000" min="1000" step="500" oninput="calcShipPulse()" />
-            </label>
-            <label>Monthly Orders
-              <input type="number" class="mono-input" id="shpOrders" value="600" min="0" step="10" oninput="calcShipPulse()" />
-            </label>
-          </div>
-
-          <h3 style="margin-top:8px;">2. Courier Slab, COD &amp; RTO Rates</h3>
-          <div class="form-row">
-            <label>Base 500g Forward Rate (&#8377;)
-              <input type="number" class="mono-input" id="shpBaseRate" value="58" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>Add-on Per 500g Slab (&#8377;)
-              <input type="number" class="mono-input" id="shpAddonRate" value="42" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row form-row-3">
-            <label>COD Share (%)
-              <input type="number" class="mono-input" id="shpCodShare" value="65" min="0" max="100" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>COD Fee (&#8377;)
-              <input type="number" class="mono-input" id="shpCodFee" value="35" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>RTO Rate (%)
-              <input type="number" class="mono-input" id="shpRtoRate" value="18" min="0" max="100" step="1" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Partial-COD UPI Token (&#8377;)
-              <input type="number" class="mono-input" id="shpTokenDeposit" value="99" min="0" step="10" oninput="calcShipPulse()" />
-            </label>
-            <label>Token RTO Drop (%)
-              <input type="number" class="mono-input" id="shpTokenRtoDrop" value="45" min="0" max="90" step="5" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row form-row-3">
-            <label>Weight-Dispute Rate (%)
-              <input type="number" class="mono-input" id="shpWeightDisputePct" value="6" min="0" max="100" step="0.5" oninput="calcShipPulse()" />
-            </label>
-            <label>Dispute Surcharge (&#8377;/parcel)
-              <input type="number" class="mono-input" id="shpDisputeSurcharge" value="42" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>WhatsApp NDR Recovery (%)
-              <input type="number" class="mono-input" id="shpNdrRecoveryPct" value="32" min="0" max="90" step="1" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>Air Express Surcharge (&#8377;/order)
-              <input type="number" class="mono-input" id="shpAirExtra" value="28" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>Air Delivery Speed RTO Drop (%)
-              <input type="number" class="mono-input" id="shpAirRtoDropPct" value="22" min="0" max="80" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>National Zone-D/E Share (%)
-              <input type="number" class="mono-input" id="shpZoneSharePct" value="55" min="0" max="100" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>Zone-D/E vs Local Savings (&#8377;/order)
-              <input type="number" class="mono-input" id="shpZoneDiff" value="26" min="0" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>2nd-Hub Monthly Fixed Fee (&#8377;)
-              <input type="number" class="mono-input" id="shpSplitFixedCost" value="9500" min="0" step="500" oninput="calcShipPulse()" />
-            </label>
-            <label>ODA Pin-Code Share (%)
-              <input type="number" class="mono-input" id="shpOdaSharePct" value="8" min="0" max="100" step="1" oninput="calcShipPulse()" />
-            </label>
-            <label>ODA Courier Surcharge (&#8377;/order)
-              <input type="number" class="mono-input" id="shpOdaFee" value="220" min="0" step="10" oninput="calcShipPulse()" />
-            </label>
-          </div>
-          <p class="muted" style="margin:0;">Indian couriers bill on <strong>max(Dead Weight, Volumetric Weight)</strong> rounded up to the next <strong>500g slab</strong>. Every RTO order also triggers reverse freight.</p>
-        </div>
-
-        <div class="card form-card">
-          <h3>3. Slab Audit, COD + RTO &amp; Savings Output</h3>
-          <div class="kpi-grid">
-            <div class="kpi-box"><span>Volumetric Weight</span><strong id="shpVolWeight">0.000 kg</strong></div>
-            <div class="kpi-box"><span>Chargeable &amp; Slab</span><strong id="shpChargeableSlab">0g (0g slab)</strong></div>
-            <div class="kpi-box"><span>Forward Shipping / Order</span><strong id="shpForwardCost">&#8377;0</strong></div>
-            <div class="kpi-box"><span>Slab Status</span><strong id="shpSlabStatus">Dead-Weight Optimal</strong></div>
-          </div>
-
-          <div class="inv-totals" style="align-items:stretch;width:100%;margin:0;">
-            <div style="width:100%;border-top:2px solid var(--brand);padding-top:8px;"><span>Blended COD + RTO Logistics Cost / Order</span><strong id="shpBlendedLogistics" style="color:var(--brand);">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Monthly Total Courier Spend</span><strong id="shpMonthlySpend">&#8377;0</strong></div>
-            <div style="width:100%;"><span>1-cm Height Trim Annual Savings</span><strong id="shpHeightTrimSavings" style="color:#059669;">&#8377;0</strong></div>
-            <div style="width:100%;"><span>Blended COD Fee / Order</span><strong id="shpBlendedCodFee">&#8377;0</strong></div>
-            <div style="width:100%;"><span>RTO Reverse Freight Drag / Order</span><strong id="shpRtoReverseDrag">&#8377;0</strong></div>
-          </div>
-
-          <div class="tool-actions">
-            <button type="button" class="btn btn-primary" onclick="copyShipPulseBrief(this)">Copy Packaging SOP Brief</button>
-            <button type="button" class="btn btn-outline" onclick="openShipPulseWhatsAppBrief()">Send Brief on WhatsApp</button>
-            <button type="button" class="btn btn-outline" onclick="exportShipPulseCsv()">Export Shipping Audit (.csv)</button>
-            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" id="shpSimBtn" class="btn btn-outline" onclick="simulateShipPulseOptimization()">Simulate -1 cm + 20% UPI</button>
-            <button type="button" id="shpSimResetBtn" class="btn btn-secondary" onclick="resetShipPulseSim()" style="display:none;">Reset Baseline</button>
-          </div>
-          <div class="sp-guard-stack">
-            <div id="spSlabAlert" class="sp-guard-card"></div>
-            <div id="spCodCutoffGuard" class="sp-guard-card"></div>
-            <div id="spPartialCodGuard" class="sp-guard-card"></div>
-            <div id="spWeightDisputeGuard" class="sp-guard-card"></div>
-            <div id="spAirVsSurfaceGuard" class="sp-guard-card"></div>
-            <div id="spZoneSplitGuard" class="sp-guard-card"></div>
-            <div id="spOdaSurchargeGuard" class="sp-guard-card"></div>
-          </div>
-          <div id="shpSimBanner" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.86rem;line-height:1.45;"></div>
-          <p class="muted" id="shpActionNote" style="margin:6px 0 0;"></p>
-        </div>
-      </div>
-
-      <section class="card" style="margin-top: 28px;">
-        <span class="eyebrow">Indian D2C Courier Benchmarks</span>
-        <h2 style="margin-top:4px;">Volumetric Slab &amp; Packaging Guardrails by Category</h2>
-        <div class="table-wrap" style="overflow-x:auto;margin-top:14px;">
-          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border);text-align:left;">
-                <th style="padding:10px 8px;">D2C Category</th>
-                <th style="padding:10px 8px;">Common Packaging Leak</th>
-                <th style="padding:10px 8px;">Target Slab</th>
-                <th style="padding:10px 8px;">Companion Studio Check</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 8px;"><strong>Apparel &amp; Softlines</strong></td>
-                <td style="padding:10px 8px;">Loose polybag air pocket inflating height to 4&ndash;5 cm</td>
-                <td style="padding:10px 8px;">500g (compress to &le;3 cm)</td>
-                <td style="padding:10px 8px;">Model full SKU margin in <a href="marginmint.html">MarginMint</a></td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 8px;"><strong>Skincare &amp; Cosmetics</strong></td>
-                <td style="padding:10px 8px;">Oversized mono-cartons with 35% honeycomb void fill</td>
-                <td style="padding:10px 8px;">500g&ndash;1000g</td>
-                <td style="padding:10px 8px;">Check COD cash lag in <a href="cashpulse.html">CashPulse</a></td>
-              </tr>
-              <tr>
-                <td style="padding:10px 8px;"><strong>Homeware &amp; Fragile</strong></td>
-                <td style="padding:10px 8px;">Single 26&times;20&times;16 cm box jumping from 1.5 kg to 2.0 kg slab</td>
-                <td style="padding:10px 8px;">1500g&ndash;2000g</td>
-                <td style="padding:10px 8px;">Generate GST waybill invoices in <a href="billfold.html">BillFold</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+    <div class="sp-grid">
+      <div class="sp-field"><label for="deadW">Dead Weight (grams)</label><input id="deadW" type="number" min="10" value="350" /></div>
+      <div class="sp-field"><label for="lenCm">Box Length (cm)</label><input id="lenCm" type="number" min="1" value="24" /></div>
+      <div class="sp-field"><label for="widCm">Box Breadth (cm)</label><input id="widCm" type="number" min="1" value="20" /></div>
+      <div class="sp-field"><label for="heiCm">Box Height (cm)</label><input id="heiCm" type="number" min="1" value="12" /></div>
+      <div class="sp-field"><label for="baseRate">Base Freight / 500g (₹)</label><input id="baseRate" type="number" min="0" value="58" /></div>
+      <div class="sp-field"><label for="codFee">COD Fee / Order (₹)</label><input id="codFee" type="number" min="0" value="35" /></div>
+      <div class="sp-field"><label for="rtoPct">COD RTO Rate (%)</label><input id="rtoPct" type="number" min="0" max="80" value="22" /></div>
+      <div class="sp-field"><label for="codShare">COD Order Share (%)</label><input id="codShare" type="number" min="0" max="100" value="65" /></div>
+      <div class="sp-field"><label for="monthlyOrders">Monthly Orders</label><input id="monthlyOrders" type="number" min="1" value="1000" /></div>
+      <div class="sp-field"><label for="aovInr">Order Value AOV (₹)</label><input id="aovInr" type="number" min="1" value="1299" /></div>
     </div>
+
+    <div class="sp-kpis" id="spResults"></div>
+
+    <p class="muted" style="margin-top:1.5rem;font-size:0.88rem;" id="spNote"></p>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <a href="index.html" class="brand footer-brand">
-          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 10 12 22 2 10 12 2"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
-          <span>KiteDesk</span><span class="studio-pill">Studio</span>
-        </a>
-        <p class="footer-note">Zero-signup, browser-first business micro-brands: BillFold, TapPing, MarginMint, CopyCraft, CashPulse, StockPulse, AdPulse, ShipPulse, TaxPulse, RetainPulse, PricePulse, ReturnPulse, StaffPulse, PackPulse, and CreditPulse.</p>
-      </div>
-      <div>
-        <h4>Sub-Brands</h4>
-        <ul>
-          <li><a href="billfold.html">BillFold &mdash; GST &amp; UPI Invoicing</a></li>
-          <li><a href="tapping.html">TapPing &mdash; WhatsApp &amp; QR</a></li>
-          <li><a href="marginmint.html">MarginMint &mdash; D2C Profit &amp; RTO</a></li>
-          <li><a href="copycraft.html">CopyCraft &mdash; Bio &amp; SERP Studio</a></li>
-          <li><a href="cashpulse.html">CashPulse &mdash; 90-Day Cashflow &amp; COD Lag</a></li>
-          <li><a href="stockpulse.html">StockPulse &mdash; Inventory Reorder &amp; PO Cash</a></li>
-          <li><a href="adpulse.html">AdPulse &mdash; Meta &amp; Google Ad MER Planner</a></li>
-          <li><a href="shippulse.html">ShipPulse &mdash; Volumetric &amp; RTO Slab Audit</a></li>
-          <li><a href="taxpulse.html">TaxPulse &mdash; GST &amp; Advance Tax Estimator</a></li>
-          <li><a href="retainpulse.html">RetainPulse &mdash; Customer LTV &amp; Retention ROI</a></li>
-          <li><a href="pricepulse.html">PricePulse &mdash; D2C Pricing &amp; Charm MRP</a></li>
-          <li><a href="returnpulse.html">ReturnPulse &mdash; D2C Returns &amp; Store-Credit Recovery</a></li>
-          <li><a href="staffpulse.html">StaffPulse &mdash; Payroll, PF/ESIC &amp; Hiring Break-Even</a></li>
-          <li><a href="packpulse.html">PackPulse &mdash; Packaging Cost &amp; 5-Ply Box ROI</a></li>
-          <li><a href="creatorpulse.html">CreatorPulse &mdash; Influencer &amp; UGC ROI</a></li>
-          <li><a href="creditpulse.html">CreditPulse &mdash; B2B Trade Credit &amp; MSME 43B(h)</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Resources</h4>
-        <ul>
-          <li><a href="tools.html">All Studio Tools</a></li>
-          <li><a href="journal.html">Daily Growth Journal</a></li>
-          <li><a href="about.html">About KiteDesk</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
-          <li><a href="terms.html">Terms of Use</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <span>&copy; 2026 KiteDesk Studio. All tools run locally in your browser.</span>
-      <a href="sitemap.xml">Sitemap</a>
+    <div class="container" style="padding:1.5rem 1rem;text-align:center;">
+      <p class="muted">&copy; 2026 KiteDesk Studio &middot; <a href="tools.html">All 33 Tools</a> &middot; <a href="journal.html">Playbooks</a></p>
     </div>
   </footer>
 
   <script>
-    const SHIPPULSE_PRESETS = {
-      apparel_polybag: { name: 'Cotton Kurta Polybag (32x24x4 cm)', length: 32, width: 24, height: 4,  deadWeight: 0.38, divisor: 5000, baseRate: 58, addonRate: 42, codShare: 65, codFee: 35, rtoRate: 18, orders: 600, tokenDeposit: 99, tokenRtoDrop: 45, weightDisputePct: 6, disputeSurcharge: 42, ndrRecoveryPct: 32 },
-      skincare_box:    { name: 'Serum Trio Rigid Box (22x18x12 cm)', length: 22, width: 18, height: 12, deadWeight: 0.62, divisor: 5000, baseRate: 62, addonRate: 45, codShare: 45, codFee: 30, rtoRate: 12, orders: 900, tokenDeposit: 99, tokenRtoDrop: 45, weightDisputePct: 8, disputeSurcharge: 45, ndrRecoveryPct: 35 },
-      homeware_2kg:    { name: 'Brass Decor Carton (26x20x16 cm)',   length: 26, width: 20, height: 16, deadWeight: 1.85, divisor: 5000, baseRate: 65, addonRate: 48, codShare: 55, codFee: 40, rtoRate: 14, orders: 350, tokenDeposit: 149, tokenRtoDrop: 50, weightDisputePct: 10, disputeSurcharge: 48, ndrRecoveryPct: 28 }
-    };
-
-    function applyShipPulsePreset(key, btnEl) {
-      const p = SHIPPULSE_PRESETS[key];
-      if (!p) return;
-      document.getElementById('shpName').value = p.name;
-      document.getElementById('shpLength').value = p.length;
-      document.getElementById('shpWidth').value = p.width;
-      document.getElementById('shpHeight').value = p.height;
-      document.getElementById('shpDeadWeight').value = p.deadWeight;
-      document.getElementById('shpDivisor').value = p.divisor;
-      document.getElementById('shpBaseRate').value = p.baseRate;
-      document.getElementById('shpAddonRate').value = p.addonRate;
-      document.getElementById('shpCodShare').value = p.codShare;
-      document.getElementById('shpCodFee').value = p.codFee;
-      document.getElementById('shpRtoRate').value = p.rtoRate;
-      document.getElementById('shpOrders').value = p.orders;
-      document.getElementById('shpTokenDeposit').value = p.tokenDeposit;
-      document.getElementById('shpTokenRtoDrop').value = p.tokenRtoDrop;
-      document.getElementById('shpWeightDisputePct').value = p.weightDisputePct;
-      document.getElementById('shpDisputeSurcharge').value = p.disputeSurcharge;
-      document.getElementById('shpNdrRecoveryPct').value = p.ndrRecoveryPct;
-
-      document.querySelectorAll('.shp-preset-btn').forEach(function(b) {
-        b.classList.remove('active');
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
-      if (btnEl) btnEl.classList.add('active');
-
-      if (typeof calcShipPulse === 'function') {
-        calcShipPulse();
-      }
     }
+    function inr(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+    function calc() {
+      var deadKg = Math.max(0.01, (parseFloat(document.getElementById('deadW').value) || 0) / 1000);
+      var l = Math.max(1, parseFloat(document.getElementById('lenCm').value) || 0);
+      var b = Math.max(1, parseFloat(document.getElementById('widCm').value) || 0);
+      var h = Math.max(1, parseFloat(document.getElementById('heiCm').value) || 0);
+      var base500 = Math.max(0, parseFloat(document.getElementById('baseRate').value) || 0);
+      var codFee = Math.max(0, parseFloat(document.getElementById('codFee').value) || 0);
+      var rtoPct = Math.min(80, Math.max(0, parseFloat(document.getElementById('rtoPct').value) || 0)) / 100;
+      var codShare = Math.min(100, Math.max(0, parseFloat(document.getElementById('codShare').value) || 0)) / 100;
+      var orders = Math.max(1, parseInt(document.getElementById('monthlyOrders').value, 10) || 1);
+
+      var volKg = (l * b * h) / 5000;
+      var deadSlab = Math.ceil(deadKg * 2) / 2;
+      var billedSlab = Math.ceil(Math.max(deadKg, volKg) * 2) / 2;
+      var slabs = Math.max(1, Math.round(billedSlab / 0.5));
+      var deadSlabs = Math.max(1, Math.round(deadSlab / 0.5));
+
+      var fwdFreight = base500 * slabs;
+      var deadFreight = base500 * deadSlabs;
+      var volPenalty = Math.max(0, fwdFreight - deadFreight);
+
+      var codOrders = orders * codShare;
+      var rtoOrders = codOrders * rtoPct;
+      var rtoBleedMonthly = rtoOrders * (fwdFreight * 2 + 18);
+      var codFeeMonthly = codOrders * (1 - rtoPct) * codFee;
+      var effFreightPerOrder = fwdFreight + (codFeeMonthly + rtoBleedMonthly) / orders;
+      var prepaidFlipSave = orders * 0.15 * (codFee + rtoPct * (fwdFreight * 2 + 18));
+
+      var cards = [
+        { cls: 'accent', label: 'Volumetric Weight', val: volKg.toFixed(2) + ' kg (billed ' + billedSlab.toFixed(1) + ' kg)' },
+        { cls: volPenalty > 0 ? 'warn' : 'good', label: 'Volumetric Box Penalty', val: inr(volPenalty) + ' / box' },
+        { cls: 'accent', label: 'Forward Freight (Slab)', val: inr(fwdFreight) + ' / order' },
+        { cls: 'warn', label: 'Monthly RTO Freight Bleed', val: inr(rtoBleedMonthly) + ' / mo' },
+        { cls: '', label: 'True Effective Freight', val: inr(effFreightPerOrder) + ' / order' },
+        { cls: 'good', label: '15% COD → UPI Saved', val: inr(prepaidFlipSave) + ' / mo' }
+      ];
+      document.getElementById('spResults').innerHTML = cards.map(function(c) {
+        return '<div class="sp-kpi ' + escapeHtml(c.cls) + '"><div class="label">' + escapeHtml(c.label) + '</div><div class="kpi-value">' + escapeHtml(c.val) + '</div></div>';
+      }).join('');
+      var tip = volPenalty > 0
+        ? 'Your box bills ' + (billedSlab - deadSlab).toFixed(1) + ' kg above actual weight — shrinking carton air saves ' + inr(volPenalty * orders) + '/month!'
+        : 'Clean tight packaging! Zero volumetric penalty on this carton.';
+      document.getElementById('spNote').textContent = tip + ' RTO bleed assumes forward + return freight + ₹18 box damage per failed COD parcel.';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('input'), function(el) {
+      el.addEventListener('input', calc);
+    });
+    calc();
   </script>
-  <script src="app.js"></script>
 </body>
 </html>

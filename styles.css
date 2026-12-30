@@ -1894,3 +1894,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #359 balanced section heading rhythm in playbooks */
 .article-content h2 { margin-top: 2rem; margin-bottom: 0.75rem; line-height: 1.3; }
+
+/* Cycle #360 refinement sprint: stable tabular-nums on live INR outputs */
+.result-value, .stat-value, .kpi-value, .metric-val, output { font-variant-numeric: tabular-nums; }
