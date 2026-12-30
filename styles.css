@@ -1881,3 +1881,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #355 crisp inline playbook link underlines */
 .article-content a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+
+/* Cycle #356 crisp inline code pill styling */
+.article-content code { background: #f1f5f9; padding: 0.12rem 0.35rem; border-radius: 5px; font-size: 0.9em; }
