@@ -1915,3 +1915,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #366 calm vertical breathing room on playbook list items */
 .article-content li { margin-bottom: 0.4rem; }
+
+/* Cycle #367 breathable table cell padding in playbooks */
+.article-content table td { padding: 0.65rem 0.85rem; }
