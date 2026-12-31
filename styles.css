@@ -1903,3 +1903,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #362 comfortable reading measure & line height */
 .article-content p { line-height: 1.72; max-width: 72ch; }
+
+/* Cycle #363 clean responsive image rounding in playbooks */
+.article-content img { border-radius: 10px; height: auto; }
