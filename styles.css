@@ -1909,3 +1909,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #364 clean single-line table headers in playbooks */
 .article-content table th { white-space: nowrap; }
+
+/* Cycle #365 breathable list spacing in playbooks */
+.article-content ol, .article-content ul { padding-left: 1.4rem; line-height: 1.7; }
