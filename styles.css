@@ -1906,3 +1906,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #363 clean responsive image rounding in playbooks */
 .article-content img { border-radius: 10px; height: auto; }
+
+/* Cycle #364 clean single-line table headers in playbooks */
+.article-content table th { white-space: nowrap; }
