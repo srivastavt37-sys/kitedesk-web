@@ -1912,3 +1912,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #365 breathable list spacing in playbooks */
 .article-content ol, .article-content ul { padding-left: 1.4rem; line-height: 1.7; }
+
+/* Cycle #366 calm vertical breathing room on playbook list items */
+.article-content li { margin-bottom: 0.4rem; }
