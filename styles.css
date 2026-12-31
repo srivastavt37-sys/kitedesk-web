@@ -1918,3 +1918,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #367 breathable table cell padding in playbooks */
 .article-content table td { padding: 0.65rem 0.85rem; }
+
+/* Cycle #368 crisp inline code chip styling in playbooks */
+.article-content code { background: #f1f5f9; padding: 0.12rem 0.35rem; border-radius: 5px; font-size: 0.9em; }
