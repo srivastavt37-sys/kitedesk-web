@@ -1942,3 +1942,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #377 balanced list indentation in playbooks */
 .article-content ul, .article-content ol { padding-left: 1.35rem; }
+
+/* Cycle #378 calm list item spacing in playbooks */
+.article-content li { margin-bottom: 0.4rem; }
