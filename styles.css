@@ -1933,3 +1933,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #374 effortless paragraph line-height in playbooks */
 .article-content p { line-height: 1.72; }
+
+/* Cycle #375 balanced bold weight in playbooks */
+.article-content strong { font-weight: 650; }
