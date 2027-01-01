@@ -1924,3 +1924,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #369 clean blockquote callout styling in playbooks */
 .article-content blockquote { border-left: 3px solid #2563eb; padding-left: 1rem; margin: 1.25rem 0; color: #334155; font-style: italic; }
+
+/* Cycle #372 clean underline offset on playbook links */
+.article-content a { text-underline-offset: 3px; }
