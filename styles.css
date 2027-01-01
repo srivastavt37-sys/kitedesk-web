@@ -1927,3 +1927,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #372 clean underline offset on playbook links */
 .article-content a { text-underline-offset: 3px; }
+
+/* Cycle #373 calm section heading rhythm in playbooks */
+.article-content h2 { margin-top: 2rem; margin-bottom: 0.7rem; }
