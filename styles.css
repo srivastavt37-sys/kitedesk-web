@@ -1939,3 +1939,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #376 tabular-nums alignment for rupee tables */
 .article-content table { font-variant-numeric: tabular-nums; }
+
+/* Cycle #377 balanced list indentation in playbooks */
+.article-content ul, .article-content ol { padding-left: 1.35rem; }
