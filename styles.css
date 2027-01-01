@@ -1930,3 +1930,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #373 calm section heading rhythm in playbooks */
 .article-content h2 { margin-top: 2rem; margin-bottom: 0.7rem; }
+
+/* Cycle #374 effortless paragraph line-height in playbooks */
+.article-content p { line-height: 1.72; }
