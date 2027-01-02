@@ -1954,3 +1954,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tool-card, .post-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
 .tool-card:hover, .post-card:hover { transform: translateY(-2px); }
+
+/* Cycle #382 clean blockquote rhythm in playbooks */
+.article-content blockquote { border-left: 3px solid #0f766e; padding-left: 1rem; margin: 1.25rem 0; color: #334155; }
