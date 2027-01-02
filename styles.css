@@ -1957,3 +1957,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #382 clean blockquote rhythm in playbooks */
 .article-content blockquote { border-left: 3px solid #0f766e; padding-left: 1rem; margin: 1.25rem 0; color: #334155; }
+
+/* Cycle #383 clean scroll margin for sticky navbar */
+.article-content h2 { scroll-margin-top: 5rem; }
