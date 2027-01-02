@@ -1960,3 +1960,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #383 clean scroll margin for sticky navbar */
 .article-content h2 { scroll-margin-top: 5rem; }
+
+/* Cycle #384 calm long-form reading line-height */
+.article-content p { line-height: 1.72; }
