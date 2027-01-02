@@ -1948,3 +1948,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Cycle #379 clean inline code badge polish */
 .article-content code { font-size: 0.9em; padding: 0.12rem 0.35rem; border-radius: 4px; background: #f1f5f9; }
+
+/* Milestone #380: 20-article tool-suite refinement sprint */
+:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tool-card, .post-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.tool-card:hover, .post-card:hover { transform: translateY(-2px); }
